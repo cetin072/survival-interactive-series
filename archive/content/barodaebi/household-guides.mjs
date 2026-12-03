@@ -1,7 +1,18 @@
 // Public Korean edition. IDs preserve the approved article and its original URL.
 export const guides = {
   'K-014': {
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'flow', title: '어디에서 불이 꺼졌나요?', rows: [
+        { icon: 'bulb', when: '집 안이 어두워요', text: '한 기기인지, 집 전체인지 봐요', from: 'sections.0.1' },
+        { icon: 'building', when: '공동현관도 꺼졌어요', text: '관리사무소에 문의해요', status: 'contact', from: 'intro.2' },
+        { icon: 'lift', when: '승강기 안에 갇혔어요', text: '인터폰으로 구조를 요청해요', status: 'contact', from: 'sections.1.2' },
+      ] },
+      { type: 'actions', title: '지금 할 일', rows: [
+        { icon: 'light', text: '주변 밝히기', from: 'checks.0' },
+        { icon: 'fridge', text: '냉장고 문 되도록 닫기', from: 'sections.3.2' },
+      ] },
+    ],
     sourceUrls: {
       S2: 'https://www.ready.gov/sites/default/files/2024-08/ready.gov_power-outage_info-sheet.pdf',
       S4: 'https://archive.lib.msu.edu/DMC/extension_publications/e812/e812.pdf',
@@ -34,7 +45,18 @@ export const guides = {
     ],
   },
   'K-003': {
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'steps', title: '가족과 미리 정할 세 가지', rows: [
+        { icon: 'phone', text: '먼저 연락할 사람을 정해요', from: 'intro.0' },
+        { icon: 'place', text: '처음 만날 곳과 다음 장소를 정해요', from: 'checks.1' },
+        { icon: 'people', text: '누가 누구를 도울지 정해요', from: 'checks.2' },
+      ] },
+      { type: 'actions', title: '지금 할 일', rows: [
+        { icon: 'note', text: '가족 번호 적기', from: 'checks.0' },
+        { icon: 'route', text: '만날 곳·길 말해 보기', from: 'checks.3' },
+      ] },
+    ],
     title: '가족과 연락이 안 되면 어디서 만날까요?',
     intro: ['가족 전화번호와 먼저 연락할 사람을 한 장에 적어요.', '첫 약속 장소에 못 갈 때 만날 곳도 정해요.', '누가 아이나 어르신을 챙길지 가족끼리 이야기해요.'],
     checks: ['가족과 친지, 집·학교·직장 전화번호를 적어요.', '첫 약속 장소와 다음 장소를 차례로 정해요.', '누가 누구에게 연락하고 누구를 도울지 정해요.', '가족이 각자 만날 곳과 가는 길을 말해 봐요.'],
@@ -46,7 +68,16 @@ export const guides = {
   },
   'guide-43': {
     sourceCheckedAt: '2026-12-04',
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'facts', title: '손전등 고르고 보관하기', rows: [
+        { icon: 'ruler', label: '크기', text: '손에 쥐기 편한 크기', from: 'sections.1.2' },
+        { icon: 'bag', label: '둘 곳', text: '바로 꺼낼 수 있는 칸', from: 'sections.2.1' },
+        { icon: 'calendar', label: '확인할 때', text: '정한 날에 직접 켜 보기', from: 'sections.2.1' },
+        { icon: 'battery', label: '전원', text: '맞는 건전지나 충전 수단', from: 'checks.1' },
+      ] },
+      { type: 'checklist', title: '내 손전등 확인표', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '정전 대비 손전등, 어떤 걸 골라 어디에 둘까요?',
     intro: ['집이 어두워졌을 때 바로 찾아 켤 수 있는 손전등을 골라요.', '손전등으로 발밑을 비추면 휴대폰 배터리를 아낄 수 있어요.', '생존가방에서 손이 쉽게 닿는 칸에 넣고 한 번 켜 봐요.'],
     checks: ['불을 켜서 버튼과 밝기를 확인해요.', '맞는 예비 건전지나 충전 수단을 확인해요.', '생존가방에서 손이 바로 닿는 칸에 넣어요.'],

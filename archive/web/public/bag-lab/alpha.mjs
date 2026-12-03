@@ -250,7 +250,11 @@ if(record&&PRESETS.some(p=>p.id===requestedPreset)){
   showScreen('bag');$('preset-panel').hidden=false;openEditor('preset',requestedPreset);
 }else if(record&&CATALOG.some(e=>e.id===requestedCatalog)){
   const entry=CATALOG.find(e=>e.id===requestedCatalog),status=entryStatus(entry,record.bag);
-  if(status.registered)focusNotificationItem(status.item.id);
+  if(launch.get('record')==='1'){
+    showScreen('inventory');
+    if(status.registered)openEditor('edit',status.item.id);
+    else openEditor('add',null,null,record,seedFor(entry,familyCount));
+  }else if(status.registered)focusNotificationItem(status.item.id);
   else {catalogGroup=entry.group;showScreen('inventory');draw();$('catalog-panel').open=true;}
 }
 registerBagPwa().catch(()=>{$('pwa-status').textContent='오프라인 준비 실패 · 온라인 기록은 사용할 수 있습니다.';});
