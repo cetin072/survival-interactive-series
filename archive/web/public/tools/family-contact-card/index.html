@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="canonical" href="https://barodaebi.pages.dev/tools/family-contact-card/"><meta name="description" content="가족의 연락 순서와 만날 곳을 한 장에 적어 이미지로 저장하거나 인쇄해요."><title>가족 비상연락 카드 만들기 · 바로대비</title><link rel="stylesheet" href="./card.css"><script type="module" src="./card.js"></script></head>
+<body><header><a href="/">바로대비</a></header><main>
+<a href="/knowledge/family-emergency-contact-plan/">‹ 가족 비상연락 글</a>
+<h1>가족 비상연락 카드 만들기</h1><p>연락할 사람과 만날 곳을 적어 가족에게 건네세요. 입력은 이 화면에서만 처리해요. 새로고침하면 지워져요.</p>
+<noscript>카드를 만들려면 자바스크립트를 켜 주세요.</noscript>
+<div class="columns"><section id="fields" aria-label="카드 내용" autocomplete="off">
+<h2>연락할 사람</h2>
+<label>먼저 연락할 사람<input id="first" autocomplete="off" maxlength="40" placeholder="이름 또는 관계"></label>
+<label>전화번호<input id="phone" type="tel" autocomplete="off" maxlength="32" placeholder="연락 가능한 번호"></label>
+<label>다음 연락처 <small>(선택)</small><input id="backup" autocomplete="off" maxlength="80" placeholder="이름과 전화번호"></label>
+<h2>가족 약속</h2>
+<label>처음 만날 곳<input id="place" autocomplete="off" maxlength="80"></label>
+<label>다음에 만날 곳<input id="alternate" autocomplete="off" maxlength="80"></label>
+<label>도움을 맡을 사람<input id="helper" autocomplete="off" maxlength="80" placeholder="누가 누구를 도울까요?"></label>
+</section><section class="result"><article id="card" aria-labelledby="card-title"><div class="band">바로대비</div><h2 id="card-title">우리 가족 비상연락 카드</h2><dl>
+<dt>먼저 연락할 사람</dt><dd data-key="first">—</dd>
+<dt>전화번호</dt><dd data-key="phone">—</dd>
+<dt>다음 연락처</dt><dd data-key="backup">—</dd>
+<dt>처음 만날 곳</dt><dd data-key="place">—</dd>
+<dt>다음에 만날 곳</dt><dd data-key="alternate">—</dd>
+<dt>도움을 맡을 사람</dt><dd data-key="helper">—</dd></dl></article>
+<div class="actions"><button id="save" disabled>이미지 저장</button><button id="print" disabled>인쇄</button><button id="share" disabled>카드 이미지 공유</button></div><p role="status" id="status"></p></section></div></main></body></html>

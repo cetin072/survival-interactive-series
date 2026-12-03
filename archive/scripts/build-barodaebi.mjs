@@ -176,6 +176,7 @@ for (const entry of all.filter(entry => guides[entry.id])) {
 <section id="checklist" class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
 ${download}${bagCta}
+${entry.id === 'K-003' ? '<p class="actions"><a class="btn primary" href="/tools/family-contact-card/">우리 가족 비상연락 카드 만들기</a></p>' : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${related(relatedEntries(entry))}</article>`
@@ -291,7 +292,7 @@ const searchIndex = [
 await write('barodaebi/search-index.json', JSON.stringify(searchIndex))
 const oldSiteMap = await read('sitemap.xml')
 const previousPaths = [...oldSiteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, href]) => new URL(href).pathname)
-const paths = [...new Set([...previousPaths, organizationPath, ...pages.map(([path]) => path)])]
+const paths = [...new Set([...previousPaths, '/tools/family-contact-card/', organizationPath, ...pages.map(([path]) => path)])]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
 const articleLastmod = new Map(all.map(entry => [entry.href, date(entry.updated_at || entry.published_at || entry.publishedAt)]))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)
