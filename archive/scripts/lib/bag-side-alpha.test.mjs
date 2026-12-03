@@ -155,7 +155,7 @@ test('no invalid record or ID collision can be hidden by merging into a matching
   assert.throws(()=>stockChange(original,'food','put',{batch:batch('X',1,'2027-02-30')}),/달력/);
   assert.throws(()=>stockChange(original,'food','put',{batch:batch('X',1,'2027-04-30'),separate:'false'}),/선택/);
   const almost=bag();almost.items[0].batches[0].quantity=9998;almost.items[0].batches[1].quantity=1;
-  assert.throws(()=>stockChange(almost,'food','put',{batch:batch('X',1,'2027-04-30')}),/총 가방 수량/);
+  assert.throws(()=>stockChange(almost,'food','put',{batch:batch('X',1,'2027-04-30')}),/총 생존가방 수량/);
   assert.equal(JSON.stringify(original),before,'failed refills must not mutate original data');
 });
 test('delete one batch only, preserving other batches, goal and outstanding order',()=>{

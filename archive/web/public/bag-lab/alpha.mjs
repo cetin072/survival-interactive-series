@@ -70,7 +70,7 @@ function draw(){
   drawCatalog(record.bag);
   drawPresets();
   $('lead-note').textContent=`교체 검토일: 표시기한 ${bag.rotationLeadDays}일 전 · 실제 보관 상태 확인 필수`;
-  $('upcoming-list').innerHTML=ordered.slice(0,4).map((item,index)=>`<button type="button" class="upcoming-row" data-focus="${esc(item.id)}"><span class="upcoming-index">${index+1}</span><span class="upcoming-copy"><strong>${esc(item.name)}</strong><small>${esc(schedule(item,bag))}</small></span><span class="upcoming-chip ${shortage(item)?'short':''}">${shortage(item)?`보충 ${shortage(item)}${esc(item.unit)}`:'물품 확인 →'}</span></button>`).join('')||'<div class="items-empty">빈 가방에서 시작합니다. 샘플 물품을 자동으로 넣지 않습니다.</div>';
+  $('upcoming-list').innerHTML=ordered.slice(0,4).map((item,index)=>`<button type="button" class="upcoming-row" data-focus="${esc(item.id)}"><span class="upcoming-index">${index+1}</span><span class="upcoming-copy"><strong>${esc(item.name)}</strong><small>${esc(schedule(item,bag))}</small></span><span class="upcoming-chip ${shortage(item)?'short':''}">${shortage(item)?`보충 ${shortage(item)}${esc(item.unit)}`:'물품 확인 →'}</span></button>`).join('')||'<div class="items-empty">빈 생존가방에서 시작합니다. 샘플 물품을 자동으로 넣지 않습니다.</div>';
   const chosen=ordered.filter(item=>filter==='short'?shortage(item)>0:filter==='soon'?(nextAction(item,bag.rotationLeadDays)&&dayDifference(nextAction(item,bag.rotationLeadDays).due,today)<=30):true);
   $('item-list').innerHTML=chosen.map(item=>{
     const gap=shortage(item);
@@ -88,7 +88,7 @@ function draw(){
 function options(values,current){return Object.entries(values).map(([key,value])=>`<option value="${esc(key)}" ${key===current?'selected':''}>${esc(value)}</option>`).join('');}
 function field(label,name,type,value,extra=''){return `<label class="field">${esc(label)}<input name="${name}" type="${type}" value="${esc(value??'')}" ${extra}></label>`;}
 function batchFields(batch,index,removable=false,legend=null){
-  return `<fieldset class="batch-fields" data-batch="${esc(batch.id)}"><legend>${esc(legend??`묶음 ${index+1}`)}</legend><div class="form-grid">${field('실제 가방 속 수량','quantity','number',batch.quantity,'required min="0" max="9999" step="1"')}<label class="field">표시기한 종류<select name="dateType">${options(DATE_TYPES,batch.dateType)}</select></label>${field('제품에 적힌 표시기한','markedUntil','date',batch.markedUntil,'min="2000-01-01" max="2099-12-31"')}${field('다음 점검일 (선택)','nextInspection','date',batch.nextInspection,'min="2000-01-01" max="2099-12-31"')}</div>${removable?'<button type="button" class="quiet-button" data-command="remove-draft">등록 전 묶음 삭제</button>':''}</fieldset>`;
+  return `<fieldset class="batch-fields" data-batch="${esc(batch.id)}"><legend>${esc(legend??`묶음 ${index+1}`)}</legend><div class="form-grid">${field('실제 생존가방 속 수량','quantity','number',batch.quantity,'required min="0" max="9999" step="1"')}<label class="field">표시기한 종류<select name="dateType">${options(DATE_TYPES,batch.dateType)}</select></label>${field('제품에 적힌 표시기한','markedUntil','date',batch.markedUntil,'min="2000-01-01" max="2099-12-31"')}${field('다음 점검일 (선택)','nextInspection','date',batch.nextInspection,'min="2000-01-01" max="2099-12-31"')}</div>${removable?'<button type="button" class="quiet-button" data-command="remove-draft">등록 전 묶음 삭제</button>':''}</fieldset>`;
 }
 function readBatches(){
   return [...$('editor-body').querySelectorAll('[data-batch]')].map(row=>({id:row.dataset.batch,quantity:Number(row.querySelector('[name="quantity"]').value),dateType:row.querySelector('[name="dateType"]').value,markedUntil:row.querySelector('[name="markedUntil"]').value||null,nextInspection:row.querySelector('[name="nextInspection"]').value||null}));
@@ -107,17 +107,17 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     body=`<p class="preset-dialog-lead">${preset.items.length}종 · 참고 ${preset.budget}kg</p><p id="preset-summary" role="status" aria-live="polite"></p><div class="preset-rows">${rows.map(r=>`<fieldset data-preset-row="${r.entry.id}" data-existing="${!!r.existing}" class="preset-item"><legend><label><input type="checkbox" name="include" checked> ${esc(r.entry.name)}</label> ${r.existing?'<span class="preset-existing-mark">기존 유지</span>':''}</legend><div class="preset-item-line">${field('목표 수량 ('+r.entry.unit+')','target','number',r.existing?.target??r.target,'required min="1" max="9999" step="1"')}<details class="preset-item-detail"><summary>${r.existing?'기존 기록 유지':`점검 ${esc(r.inspection)} · 수정`}</summary>${field('첫 점검 예정일 · 자동 제안, 수정 가능','inspection','date',r.existing?'':r.inspection,'required min="2000-01-01" max="2099-12-31"')}<p>${esc(r.entry.note)}</p><small>${r.existing?'기존 목표·재고·기한 유지':'제품 표시기한은 실제 제품에서 확인'}</small></details></div></fieldset>`).join('')}</div><label class="confirm-check packed-confirm"><input type="checkbox" name="packed"> 이 물품들을 실제로 모두 담았어요</label><details class="subtle-help"><summary>적용 전에 알아둘 점</summary><p>성인 1인 시작 예시입니다. 참고 무게는 실측 무게나 안전 기준이 아닙니다. 기본 적용은 목표 목록만 생성하며 실제 보유 수량은 0입니다. 위 확인을 선택하면 새 물품에만 실재고를 반영합니다.</p><p>첫 점검 예정일은 앱 관리 제안으로 제품 소비기한이 아닙니다. 실제 제품의 표시기한·보관조건은 따로 확인해야 합니다. 기존 물품의 모든 기록은 유지하며, 적용 직전 상태는 이전 저장 복원으로 되돌릴 수 있습니다.</p></details>`;
   }else if(mode==='add'||mode==='edit'){
     const draft=item??{id:newId(),...(seed??{name:'',category:'other',target:1,unit:'개'}),orderedQuantity:0,batches:[newBatch(0)]};itemId=draft.id;
-    title=mode==='add'?'내 물품 등록':'물품 수정';submit=mode==='add'?'가방에 등록':'변경 저장';
-    body=`<div class="form-grid">${field('물품 이름','name','text',draft.name,'required maxlength="80" autofocus')}<label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>${field('내 목표 수량','target','number',draft.target,'required min="1" max="9999" step="1"')}${field('단위','unit','text',draft.unit,'required maxlength="12"')}${field('주문 중 수량 (가방 제외)','orderedQuantity','number',draft.orderedQuantity,'required min="0" max="9999" step="1"')}</div><p class="form-help">실제 가방 안을 확인하고 입력하세요. 아직 없는 물품은 가방 속 수량을 0으로 기록합니다. 같은 제품도 기한이 다르면 묶음을 나눕니다.${seed?' 추천 기본 수량은 예시일 뿐입니다. 충분한 생존 물자량이 아니므로 목표 수량을 직접 조정하세요.':''}</p><div id="batch-fields">${draft.batches.map((b,i)=>batchFields(b,i,mode==='add')).join('')}</div><button type="button" class="quiet-button" data-command="add-batch">＋ 기한이 다른 묶음 추가</button>`;
+    title=mode==='add'?'내 물품 등록':'물품 수정';submit=mode==='add'?'생존가방에 등록':'변경 저장';
+    body=`<div class="form-grid">${field('물품 이름','name','text',draft.name,'required maxlength="80" autofocus')}<label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>${field('내 목표 수량','target','number',draft.target,'required min="1" max="9999" step="1"')}${field('단위','unit','text',draft.unit,'required maxlength="12"')}${field('주문 중 수량 (생존가방 제외)','orderedQuantity','number',draft.orderedQuantity,'required min="0" max="9999" step="1"')}</div><p class="form-help">실제 생존가방 안을 확인하고 입력하세요. 아직 없는 물품은 생존가방 속 수량을 0으로 기록합니다. 같은 제품도 기한이 다르면 묶음을 나눕니다.${seed?' 추천 기본 수량은 예시일 뿐입니다. 충분한 생존 물자량이 아니므로 목표 수량을 직접 조정하세요.':''}</p><div id="batch-fields">${draft.batches.map((b,i)=>batchFields(b,i,mode==='add')).join('')}</div><button type="button" class="quiet-button" data-command="add-batch">＋ 기한이 다른 묶음 추가</button>`;
   }else if(mode==='take'){
     title=`${item.name} · 꺼냈어요`;submit='꺼낸 수량 반영';
     const choices=item.batches.map((b,i)=>[b,i]).filter(([b])=>b.quantity>0);
     body=`<label class="field">꺼낸 묶음<select name="batchId">${choices.map(([b,i])=>`<option value="${esc(b.id)}">묶음 ${i+1} · ${b.quantity}${esc(item.unit)} · ${b.markedUntil??'기한 없음'}</option>`).join('')}</select></label>${field('실제로 꺼낸 수량','quantity','number',1,'required min="1" max="9999" step="1"')}<p class="form-help">선택한 묶음에서만 차감합니다. 부족 수량은 실제 보충 전까지 남습니다.</p>`;
   }else if(mode==='order'){
     title=`${item.name} · 주문했어요`;submit='주문 기록';
-    body=field('주문한 수량','quantity','number',1,'required min="1" max="9999" step="1"')+'<p class="form-help">주문 기록만 추가합니다. 실제 가방 수량과 부족량은 바뀌지 않습니다.</p>';
+    body=field('주문한 수량','quantity','number',1,'required min="1" max="9999" step="1"')+'<p class="form-help">주문 기록만 추가합니다. 실제 생존가방 수량과 부족량은 바뀌지 않습니다.</p>';
   }else if(mode==='put'){
-    title=`${item.name} · 실제로 넣었어요`;submit='가방 보충 반영';
+    title=`${item.name} · 실제로 넣었어요`;submit='생존가방 보충 반영';
     body='<p class="form-help">실제로 넣은 수량만 기록하세요. 표시기한 종류·날짜·점검일이 모두 같으면 기존 묶음에 합산하고, 다르면 새 묶음으로 관리합니다. 이전 묶음의 날짜는 바뀌지 않습니다.</p>'+batchFields(newBatch(1),item.batches.length,false,'추가할 물품')+'<label class="confirm-check"><input name="separate" type="checkbox"> 같은 날짜여도 따로 관리할 묶음입니다</label>';
   }else if(mode==='delete-batch'){
     const index=item.batches.findIndex(batch=>batch.id===activeBatchId);
@@ -130,10 +130,10 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     body=`<p>이 물품과 묶음 ${item.batches.length}개의 기록을 삭제합니다. 실물을 버리라는 뜻은 아닙니다. 삭제 직전 기록은 이전 저장 복원으로 되돌릴 수 있습니다.</p><label class="confirm-check"><input name="confirm" type="checkbox" required>이 물품의 기록을 삭제하겠습니다.</label>`;
   }else if(mode==='restore'||mode==='undo'){
     title=mode==='restore'?'백업 파일 복원':'이전 저장 복원';submit='확인하고 전체 교체';
-    body=`<p>현재 <strong>${base.bag.items.length}종</strong> → 복원할 가방 <strong>${bag.items.length}종</strong></p><p>가방 이름: <strong>${esc(bag.bagName)}</strong></p><p>현재 기록에 합치지 않고 전체 교체합니다. 적용 직전 기록 1개는 이 브라우저에 남깁니다. 중요한 기록은 먼저 파일로 백업하세요.</p><label class="confirm-check"><input name="confirm" type="checkbox" required>현재 가방을 위 기록으로 교체하겠습니다.</label>`;
+    body=`<p>현재 <strong>${base.bag.items.length}종</strong> → 복원할 생존가방 <strong>${bag.items.length}종</strong></p><p>생존가방 이름: <strong>${esc(bag.bagName)}</strong></p><p>현재 기록에 합치지 않고 전체 교체합니다. 적용 직전 기록 1개는 이 브라우저에 남깁니다. 중요한 기록은 먼저 파일로 백업하세요.</p><label class="confirm-check"><input name="confirm" type="checkbox" required>현재 생존가방을 위 기록으로 교체하겠습니다.</label>`;
   }else if(mode==='settings'){
-    title='가방 설정';
-    body=`<div class="form-grid">${field('가방 이름','bagName','text',base.bag.bagName,'required maxlength="60"')}${field('표시기한 며칠 전부터 관리할까요?','rotationLeadDays','number',base.bag.rotationLeadDays,'required min="0" max="365" step="1"')}</div><p class="form-help">여유일은 사용자가 정하는 관리 시점입니다. 식품 안전기준이나 섭취 가능 기간이 아닙니다.</p>`;
+    title='생존가방 설정';
+    body=`<div class="form-grid">${field('생존가방 이름','bagName','text',base.bag.bagName,'required maxlength="60"')}${field('표시기한 며칠 전부터 관리할까요?','rotationLeadDays','number',base.bag.rotationLeadDays,'required min="0" max="365" step="1"')}</div><p class="form-help">여유일은 사용자가 정하는 관리 시점입니다. 식품 안전기준이나 섭취 가능 기간이 아닙니다.</p>`;
   }else return;
   $('editor-title').textContent=title;$('editor-body').innerHTML=body;$('submit').textContent=submit;
   if(mode==='preset')updatePresetSummary();
@@ -158,7 +158,7 @@ $('editor-form').addEventListener('submit',async event=>{
   try{
     const next=candidate();record=await saveBagWithReminders(next,editBase.revision);
     if(editBase.revision===0&&record.revision>0)document.dispatchEvent(new Event('bag-first-save'));
-    const copy=mode==='preset'?'준비할 목록이 만들어졌어요. 실물 수량과 제품 기한을 확인하세요.':mode==='add'?'내 생존가방 관리가 시작됐어요.':mode==='order'?'주문을 기록했어요. 실제 가방 수량은 그대로입니다.':'변경 내용을 기록했어요.';
+    const copy=mode==='preset'?'준비할 목록이 만들어졌어요. 실물 수량과 제품 기한을 확인하세요.':mode==='add'?'내 생존가방 관리가 시작됐어요.':mode==='order'?'주문을 기록했어요. 실제 생존가방 수량은 그대로입니다.':'변경 내용을 기록했어요.';
     $('editor').close();filter='all';showScreen('inventory');draw();message(record.revision===editBase.revision?'변경 사항이 없어 기존 기록을 유지했습니다.':copy+' 이 브라우저에 저장됨 · 버전 '+record.revision);
   }catch(error){$('editor-error').hidden=false;$('editor-error').textContent=error.message;message('저장하지 못했습니다. 기존 기록을 유지했습니다. '+error.message,true);}
   finally{busy=false;readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});}
@@ -174,8 +174,8 @@ async function download(content,name){
 }
 async function refresh(){
   if(busy)return;
-  record=null;readiness();message('저장된 가방을 읽는 중입니다.');
-  try{record=await readBag();$('load-error').hidden=true;draw();message(record.revision?'이 브라우저에 저장됨 · 버전 '+record.revision:'빈 가방입니다. 실제 물품을 직접 등록하면 이 브라우저에 저장합니다.');}
+  record=null;readiness();message('저장된 생존가방을 읽는 중입니다.');
+  try{record=await readBag();$('load-error').hidden=true;draw();message(record.revision?'이 브라우저에 저장됨 · 버전 '+record.revision:'빈 생존가방입니다. 실제 물품을 직접 등록하면 이 브라우저에 저장합니다.');}
   catch(error){$('load-error').hidden=false;['item-count','needs-count','soon-count'].forEach(id=>{$(id).textContent='—';});message('기록을 읽지 못했습니다. '+error.message,true);}
   readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});
 }

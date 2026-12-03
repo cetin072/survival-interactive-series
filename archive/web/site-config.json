@@ -17,9 +17,14 @@
     "accent-tint": "#fcece4"
   },
   "CATEGORIES": {
-    "life": { "name": "생활 대비", "accent": "#26594a", "tint": "#e7f1ed" },
-    "bag": { "name": "물품 가이드", "accent": "#a33b12", "tint": "#fcece4" },
-    "organizations": { "name": "단체·시설 운영", "accent": "#405274", "tint": "#e9eef8" },
-    "story": { "name": "이야기", "accent": "#674071", "tint": "#f2eaf4" }
+    "life": {
+      "name": "생활 대비"
+    },
+    "bag": {
+      "name": "물품 가이드"
+    },
+    "organizations": {
+      "name": "단체·시설 운영"
+    }
   }
 }

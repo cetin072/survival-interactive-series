@@ -6,6 +6,9 @@ import { approvedBagArticles } from './lib/bag-item-publication.mjs'
 import { esc } from './lib/bag-item-article.mjs'
 import { CATALOG } from '../web/public/bag-lab/catalog.mjs'
 
+import { guides, revised } from '../content/barodaebi/household-guides.mjs'
+import { captions } from '../content/barodaebi/list-captions.mjs'
+
 const dist = new URL('../web/dist/', import.meta.url)
 const config = JSON.parse(await readFile(new URL('../web/site-config.json', import.meta.url)))
 const aliases = JSON.parse(await readFile(new URL('../web/public/barodaebi/search-aliases.json', import.meta.url)))
@@ -19,12 +22,22 @@ const bagIntro = '/bag/'
 const data = await loadKnowledge()
 const general = (await publicBriefs(data)).map(brief => ({
   ...brief, href: `/knowledge/${brief.slug}/`, title: brief.label || brief.title,
-  category: brief.topic_id === 'household-emergency-preparedness' ||
-    ['K-008', 'K-011', 'K-021', 'K-031', 'K-033', 'K-048'].includes(brief.id)
+  category: brief.topic_id === 'household-emergency-preparedness' || brief.id === 'K-008'
     ? 'life' : 'organizations',
 }))
 const items = (await approvedBagArticles()).map(item => ({ ...item, category: 'bag' }))
 const all = [...general, ...items]
+const visibleBagTerm = text => text.replace(/비상가방|(?<!생존)가방/g, '생존가방')
+for (const entry of all) {
+  const guide = guides[entry.id]
+  if (guide) {
+    entry.previousTitle = entry.title
+    entry.title = guide.title
+    entry.summary = guide.intro.join(' ')
+    entry.meta_description = entry.summary
+    entry.updated_at = revised
+  }
+}
 const life = general.filter(page => page.category === 'life')
 const organizations = general.filter(page => page.category === 'organizations')
 const dates = all.flatMap(page => [page.published_at, page.updated_at, page.publishedAt]).filter(Boolean).sort()
@@ -38,14 +51,15 @@ const write = async (path, body) => {
 }
 const titleLink = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
 const styles = Object.entries(THEME).map(([key, value]) => `--${key}:${value}`).join(';')
-const palette = Object.entries(CATEGORIES).map(([key, color]) =>
-  `[data-category="${key}"]{--cat-accent:${color.accent};--cat-accent-strong:${color.accent};--cat-tint:${color.tint};--cat-bg:var(--bg)}`).join('\n')
-await write('barodaebi/theme.css', `:root{${styles};--cat-accent:var(--brand);--cat-accent-strong:var(--brand-strong);--cat-tint:var(--brand-tint);--cat-bg:var(--bg)}\n${palette}\n`)
+await write('barodaebi/theme.css', `:root{${styles};--cat-accent:var(--brand);--cat-accent-strong:var(--brand-strong);--cat-tint:var(--brand-tint);--cat-bg:var(--bg)}\n`)
 
-const mainNav = `<header class="site-header"><div class="shell"><a class="wordmark" href="/">${SITE_NAME}</a>
-<nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}${titleLink(organizationPath, '단체·시설 운영')}</nav></div></header>`
+const glyph = path => `<svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="${path}"/></svg>`
+const shield = glyph('M12 3 4 6v5c0 4 3 8 8 10 5-2 8-6 8-10V6z M8.5 12l2.5 2.5 4.5-5')
+const documentIcon = glyph('M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6')
+const mainNav = `<header class="site-header"><div class="shell"><a class="wordmark" href="/" aria-label="${SITE_NAME} 홈"><span class="brandmark">${shield}</span>${SITE_NAME}</a>
+<nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}</nav></div></header>`
 const footer = `<footer class="site-footer"><div class="shell">
-${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
+${titleLink(organizationPath, '단체·시설 운영')}${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
 const css = ['theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
@@ -77,14 +91,14 @@ function page({ path, title, description, body, category = 'life', structured = 
 }
 
 const searchBox = `<form class="site-search" action="/search/" role="search"><label for="site-query">사이트 검색</label>
-<div><input id="site-query" name="q" type="search" placeholder="예: 우비, 비상용품 재고표" required><button class="btn primary">검색</button></div></form>`
+<div class="search-controls"><span class="money-shell"><input id="site-query" name="q" type="search" placeholder="예: 우비, 비상용품 재고표" required></span><button class="btn primary">검색</button></div></form>`
 const heading = (id, title, href, label) => `<div class="section-title"><h2 id="${id}">${title}</h2>${href ? titleLink(href, label) : ''}</div>`
-const rowList = entries => `<ul class="articles">${entries.map(entry => `<li><a class="article-row" href="${esc(entry.href)}">
-<span class="article-mark" aria-hidden="true">▤</span><span><strong>${esc(entry.title)}</strong>${entry.summary ? `<small>${esc(entry.summary)}</small>` : ''}</span><span aria-hidden="true">→</span></a></li>`).join('')}</ul>`
+const row = entry => `<li><a class="article-row" href="${esc(entry.href)}">${documentIcon}<span><strong>${esc(entry.title)}</strong><small>${esc(captions[entry.id] || '')}</small></span><span aria-hidden="true">›</span></a></li>`
+const rowList = entries => `<ul class="articles">${entries.map(row).join('')}</ul>`
 const cards = [
-  [bagApp, '가방 준비하기', '필요한 물품의 수량과 점검일을 내 가방에 기록합니다.', 'bag'],
-  [bagPath, '내 물품 점검하기', '물품별 선택 방법과 점검 항목을 확인합니다.', 'life'],
-  [inventory + '#재고표', '비상용품 재고표 받기', '비상용품의 위치와 재고를 엑셀로 관리합니다.', 'organizations'],
+  [bagApp, '생존가방 준비하기', '챙긴 물건의 개수와 확인할 날을 기록해요.', 'M5 9a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v11H5z M9 5V3h6v2 M8 13h8v5H8z'],
+  [bagPath, '내 물품 확인하기', '물건을 고르고 보관하는 방법을 찾아봐요.', 'M7 5h12v16H5V5h2 M9 3h6v4H9z M8 13l2 2 5-5'],
+  [inventory + '#재고표', '비상용품 재고표 받기', '엑셀에 집 안 물건과 보관 장소를 적어요.', 'M4 4h16v16H4z M4 9h16 M4 14h16 M10 9v11'],
 ]
 const oldHome = await read('index.html')
 const bundle = oldHome.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/)?.[1]
@@ -94,18 +108,17 @@ await write('archive-app.html', oldHome.replace('</head>', '<meta name="robots" 
 const archiveEntry = `<script defer src="/barodaebi/story-entry.js" data-script="${esc(bundle)}" data-style="${esc(oldStyle)}"></script>`
 const buildRef = oldHome.match(/<meta name="archive-build-ref"[^>]+>/)?.[0] ?? ''
 await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, extra: archiveEntry + buildRef,
-  body: `<div class="hero"><div><h1>${SITE_NAME}</h1><p>${DESCRIPTION}</p></div></div>
-<p class="trust-strip">행정안전부·질병관리청 등 공식 자료 기준 · <time datetime="${edition}">${checkedMonth}월 갱신</time> · 가방 기록은 내 브라우저에만 저장</p>
-<section class="section" aria-labelledby="tools">${heading('tools', '준비 도구')}<div class="cards">${cards.map(([href, title, why, category]) =>
-    `<a class="tool-card" data-category="${category}" href="${esc(href)}"><div><h3>${title}</h3><p>${why}</p></div><span class="card-cta">열기 <span aria-hidden="true">↗</span></span></a>`).join('')}</div></section>
+  body: `<div class="home-heading"><h1>재난, 무엇부터 준비할까요?</h1><p>우리 집 비상용품과 가족 연락처를 챙겨요.</p></div>
+<section id="tools" aria-label="준비 도구"><div class="cards">${cards.map(([href, title, why, icon]) =>
+    `<a class="tool-card" href="${esc(href)}"><span class="tool-icon">${glyph(icon)}</span><div><h2>${title}</h2><p>${why}</p></div><span class="card-cta">바로 시작 <span aria-hidden="true">›</span></span></a>`).join('')}</div></section>
+<p class="trust-strip">공식 자료 기준 · <time datetime="${edition}">${checkedMonth}월 갱신</time> · 생존가방 기록은 내 휴대폰·PC 브라우저에만 저장돼요.</p>
 ${searchBox}
-<section class="section" data-category="life">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 글 전체')}${rowList(life.slice(0, 5))}</section>
-<section class="section" data-category="bag">${heading('items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items.slice(0, 5))}</section>
-<p class="minor-links">${titleLink(organizationPath, '단체·시설 운영 자료')}</p>` }))
+<section class="section">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 전체 보기')}${rowList(life)}</section>
+<section class="section">${heading('items', '물품 가이드', bagPath, '물품 가이드 전체 보기')}${rowList(items.slice(0, 5))}</section>` }))
 await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 지식', description: '공식 자료를 바탕으로 정리한 생활 속 재난 대비 가이드입니다.',
-  body: `<h1>생존 지식</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '생활 대비')}${titleLink(bagPath, '물품 가이드')}${titleLink(organizationPath, '단체·시설 운영')}</nav>
+  body: `<h1>생존 지식</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '생활 대비')}${titleLink(bagPath, '물품 가이드')}</nav>
 <section class="section">${heading('life', '생활 대비')}${rowList(life)}</section>
-<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items)}</section>` }))
+<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items)}</section><p class="minor-links">${titleLink(organizationPath, '단체·시설 운영 자료')}</p>` }))
 await write('knowledge/organizations/index.html', page({ path: organizationPath, title: '단체·시설 운영', category: 'organizations',
   description: '소규모 조직과 시설이 비상운영을 준비할 때 참고할 자료 모음입니다.',
   body: `<h1>단체·시설 운영</h1><p class="lead">공동체와 조직의 비상운영 준비 자료를 한곳에 모았습니다.</p><div class="section">${rowList(organizations)}</div>` }))
@@ -137,39 +150,60 @@ function sectionFrom(html, title) {
 const date = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) ? value : undefined
 const metadataGaps = []
 
-for (const brief of general) {
+const linksByPath = new Map(all.map(entry => [entry.href, entry]))
+function relatedEntries(entry) {
+  if (entry.article) return entry.article.internal.map(link => linksByPath.get(link.url)).filter(Boolean)
+  const ids = [...new Set([...(entry.related_brief_ids || []), ...general.map(other => other.id)])]
+  return ids.map(id => general.find(other => other.id === id))
+    .filter(other => other && other.id !== entry.id && other.category === entry.category)
+}
+
+for (const entry of all.filter(entry => guides[entry.id])) {
+  const { intro, checks, sections, sourceUrls } = guides[entry.id]
+  const workbook = entry.tools?.find(tool => tool.path.endsWith('.xlsx'))
+  if (entry.id === 'K-002' && !workbook) throw new Error('K-002 workbook is required')
+  const download = workbook ? `<div class="actions" id="재고표"><a class="btn primary" href="${esc(workbook.path)}" download data-metric="inventory-download">비상용품 재고표 받기 (.xlsx)</a><a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
+  const bagCta = entry.article ? `<section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><a class="btn primary" href="${bagApp}?catalog=${entry.id}">내 생존가방에 기록하기</a></section>` : ''
+  const sources = entry.sources || entry.article.sources
+  const sourceScope = entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
+  const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>
+<section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>
+<section id="checklist" class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
+${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
+${download}${bagCta}
+<section id="sources"><h2>출처와 확인일</h2><p>원고와 근거를 대조한 날 · <time datetime="${revised}">${revised}</time></p>
+${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
+${related(relatedEntries(entry))}</article>`
+  await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
+    description: entry.summary, klass: 'article-shell', extra: workbook ? metricScript : '',
+    structured: articleSchemas(entry, entry.published_at || entry.publishedAt, revised),
+    body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + content }))
+}
+await write('knowledge/bag/index.json', JSON.stringify(items.map(({ id, title, summary, href }) => ({ id, title, summary, href })), null, 2) + '\n')
+
+for (const brief of general.filter(entry => !guides[entry.id])) {
   const path = brief.href.slice(1) + 'index.html'
   const current = await read(path)
   let article = current.match(/<article class="knowledge-guide">([\s\S]*?)<\/article><\/div><\/main>/)?.[1]
   if (!article) throw new Error(`Missing generated general article ${brief.id}`)
   const originalTitle = data.briefs.find(item => item.id === brief.id).title
   const summary = brief.summary || brief.lead
-  const workbook = brief.tools?.find(tool => tool.path?.endsWith('.xlsx'))?.path
-  if (brief.id === 'K-002' && !workbook) throw new Error('K-002 workbook is required')
-  const cta = brief.id === 'K-002' ? `<div class="actions" id="재고표">
-<a class="btn primary" href="${esc(workbook)}" download data-metric="inventory-download">재고표 받기</a>
-<a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
   article = article.replace(/^<header[\s\S]+?<\/header>\s*<section class="knowledge-guide-summary"[\s\S]+?<\/section>/,
-    `<h1>${esc(brief.title)}</h1>${originalTitle !== brief.title ? `<p class="lead">${esc(originalTitle)}</p>` : ''}${articleSummary(summary)}${cta}`)
-  const choices = [...new Set([...(brief.related_brief_ids ?? []), ...general.filter(x => x.category === brief.category).map(x => x.id)])]
-    .filter(id => id !== brief.id).map(id => general.find(x => x.id === id)).filter(Boolean)
+    `<h1>${esc(brief.title)}</h1>${originalTitle !== brief.title ? `<p class="lead">${esc(originalTitle)}</p>` : ''}${articleSummary(summary)}`)
+  const choices = relatedEntries(brief)
   article = article.replace(/<section class="knowledge-guide-related"><h2>관련 글<\/h2>[\s\S]*?<\/section>/, '')
     .replace(/<section class="knowledge-guide-related" aria-label="창작 이야기로 이어보기">[\s\S]*?<\/section>/, '')
     .replace(/<footer class="knowledge-guide-footer"><p>([\s\S]*?)<\/p>[\s\S]*?<\/footer>/, '<p class="article-note">$1</p>')
   const datePublished = date(brief.published_at)
   const dateModified = date(brief.updated_at)
   if (!datePublished || !dateModified) metadataGaps.push([brief.id, !datePublished && 'datePublished', !dateModified && 'dateModified'].filter(Boolean))
-  if (workbook && brief.id === 'K-002') {
-    article = article.replace('href="' + esc(workbook) + '" download>', 'href="' + esc(workbook) + '" download data-metric="inventory-download">')
-  }
-  const legacyCss = '<link rel="stylesheet" href="/knowledge/knowledge.css">' + (brief.id === 'K-002' ? metricScript : '')
   await write(path, page({ path: brief.href, title: brief.title, description: brief.meta_description, category: brief.category, klass: 'article-shell',
-    extra: legacyCss, structured: articleSchemas({ ...brief, originalTitle }, datePublished, dateModified),
+    structured: articleSchemas({ ...brief, originalTitle }, datePublished, dateModified),
     body: crumb(brief, brief.category === 'organizations' ? organizationPath : '/knowledge/', CATEGORIES[brief.category].name) +
-      `<article class="reader">${article}${related(choices.map(({ href, title }) => ({ href, title })))}</article>` }))
+      `<article class="reader">${visibleBagTerm(article)}${related(choices)}</article>` }))
 }
 
-for (const item of items) {
+for (const item of items.filter(entry => !guides[entry.id])) {
   const { article } = item
   const sections = ['지금 30초 점검', '이어서 읽기', '근거 자료'].map(title => sectionFrom(article.content, title))
   if (sections.some(section => !section)) throw new Error(`Missing approved bag sections for ${item.id}`)
@@ -183,13 +217,13 @@ for (const item of items) {
   // does not establish a later published revision.
   const published = date(item.publishedAt)
   metadataGaps.push([item.id, ...(published ? [] : ['datePublished']), 'dateModified'])
-  const links = article.internal.map(link => ({ href: link.url, title: link.title }))
+  const links = relatedEntries(item)
   await write(item.href.slice(1) + 'index.html', page({ path: item.href, title: item.title, description: item.summary,
     category: 'bag', klass: 'article-shell', structured: articleSchemas(item, published),
     body: `${crumb(item, bagPath, '물품 가이드')}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
-<section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><div class="actions"><a class="btn primary" href="${bagApp}?catalog=${item.id}">내 가방에 기록하기</a></div></section>
-<section class="checklist"><h2>지금 30초 점검</h2>${check[1]}</section>${content}
-<section><h2>근거 자료</h2>${checked ? `<p>자료 확인일 <time datetime="${checked}">${checked}</time></p>` : ''}${sources[1]}</section>${related(links)}</article>` }))
+<section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><div class="actions"><a class="btn primary" href="${bagApp}?catalog=${item.id}">내 생존가방에 기록하기</a></div></section>
+<section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}</section>${visibleBagTerm(content)}
+<section><h2>근거 자료</h2>${checked ? `<p>자료 확인일 <time datetime="${checked}">${checked}</time></p>` : ''}${visibleBagTerm(sources[1])}</section>${related(links)}</article>` }))
 }
 
 const bagOriginal = await read('bag/index.html')
@@ -198,7 +232,7 @@ if (!bagBody) throw new Error('Missing bag landing sections')
 const icons = bagOriginal.match(/<svg class="icon-sprite"[\s\S]*?<\/svg>/)?.[0] ?? ''
 const landing = bagBody.replaceAll(oldOrigin, BASE_URL)
   .replace(/<p class="eyebrow">[^<]*<\/p>/, '')
-  .replace('ONE BAG.<br>ONE HABIT.', '가방 하나,<br>점검하는 습관.')
+  .replace('ONE BAG.<br>ONE HABIT.', '생존가방 하나,<br>점검하는 습관.')
 await write('bag/index.html', page({ path: bagIntro, title: '나의 생존가방', category: 'bag',
   description: '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.', klass: 'bag-landing',
   extra: `<link rel="stylesheet" href="/bag/bag.css"><script type="module" src="/bag-lab/pwa.mjs"></script>
@@ -216,14 +250,14 @@ const bagShare = await read('bag-lab/pwa.mjs')
 await write('bag-lab/pwa.mjs', bagShare.replaceAll(oldOrigin, BASE_URL).replace('나의 생존가방 | 생존일기', '나의 생존가방 | ' + SITE_NAME))
 await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
   '<link rel="stylesheet" href="/bag-lab/barodaebi-theme.css"><link rel="stylesheet" href="/bag-lab/barodaebi-app.css">' +
-  '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>').replace('ONE BAG · ONE HABIT', '가방과 점검 습관'))
+  '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>').replace('ONE BAG · ONE HABIT', '생존가방과 확인 습관'))
 await writeBagShell(new URL('bag-lab/', dist), {
   extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js', 'barodaebi-ui.woff2'],
 })
 const pages = [
-  ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 가방 기록과 비상용품 재고표로 준비 상황을 확인할 수 있습니다.'],
-  ['/privacy/', '개인정보처리방침', '가방에 입력한 물품과 수량, 점검일은 사용한 브라우저에 저장됩니다. 이 버전은 광고를 송출하거나 광고용 쿠키를 사용하지 않습니다. 방문 통계를 사용할 때는 입력한 물품과 수량을 전송하지 않습니다.'],
-  ['/contact/', '문의', '글의 오류나 접근 문제는 공개 이슈에서 알려 주세요. 연락처나 가방 기록 등 개인 정보는 공개 글에 남기지 마세요.'],
+  ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 생존가방 기록과 비상용품 재고표로 준비 상황을 확인할 수 있습니다.'],
+  ['/privacy/', '개인정보처리방침', '생존가방에 입력한 물품과 수량, 점검일은 사용한 브라우저에 저장됩니다. 이 버전은 광고를 송출하거나 광고용 쿠키를 사용하지 않습니다. 방문 통계를 사용할 때는 입력한 물품과 수량을 전송하지 않습니다.'],
+  ['/contact/', '문의', '글의 오류나 접근 문제는 공개 이슈에서 알려 주세요. 연락처나 생존가방 기록 등 개인 정보는 공개 글에 남기지 마세요.'],
   ['/updates/', '업데이트 기록', '바로대비 1단계에서 생활 대비, 물품 가이드와 준비 도구를 한곳에 모았습니다.'],
 ]
 for (const [path, title, description] of pages) {
@@ -234,7 +268,7 @@ await write('404.html', page({ path: '/404.html', title: '페이지를 찾을 �
   body: `<h1>페이지를 찾을 수 없습니다</h1><p>주소를 확인하거나 지식 목록에서 필요한 글을 찾으세요.</p><p>${titleLink('/knowledge/', '생존 지식 보기')}</p>` }))
 await write('search/index.html', page({ path: '/search/', title: '검색', description: '지식과 물품 가이드를 찾습니다.', index: false,
   extra: '<script type="module" src="/barodaebi/search.js"></script>',
-  body: `<h1>검색</h1>${searchBox}<p id="search-status" aria-live="polite"></p><ul class="articles" id="search-results"></ul>
+  body: `<h1>검색</h1>${searchBox}<template id="result-row">${row({ href: '/search/', title: '' })}</template><p id="search-status" aria-live="polite"></p><ul class="articles" id="search-results"></ul>
 <noscript><p>검색에는 JavaScript가 필요합니다. ${titleLink('/knowledge/', '지식 목록')}에서도 글을 찾을 수 있습니다.</p></noscript>` }))
 
 const names = Object.fromEntries(CATALOG.map(item => [item.id, item.name]))
@@ -243,10 +277,10 @@ const searchIndex = [
   { href: bagIntro, title: '생존가방 준비하기', aliases: ['체크리스트', '생존가방 준비물', '생존가방 체크리스트'] },
   ...all.map(entry => ({
     href: entry.href, title: entry.title,
-    summary: entry.summary,
-    aliases: entry.id === 'K-002' ? ['엑셀', '비상용품 엑셀', '재고표', '양식'] :
+    summary: entry.summary, caption: captions[entry.id],
+    aliases: [entry.previousTitle, ...(entry.id === 'K-002' ? ['엑셀', '비상용품 엑셀', '재고표', '양식'] :
       entry.id === 'K-003' ? ['가족 비상연락망', '비상연락망'] :
-        names[entry.id] ? [names[entry.id], ...aliases[entry.id]] : [],
+        names[entry.id] ? [names[entry.id], ...aliases[entry.id]] : [])].filter(Boolean),
   })),
   ...CATALOG.filter(entry => !items.some(item => item.id === entry.id)).map(entry => ({
     href: bagApp + '?catalog=' + entry.id, title: entry.name, summary: '생존가방 물품', aliases: aliases[entry.id],

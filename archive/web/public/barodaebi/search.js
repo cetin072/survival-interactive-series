@@ -30,19 +30,10 @@ else {
       .filter(match => match.score > 0).sort((a, b) => b.score - a.score)
     status.textContent = matches.length ? `${matches.length}개를 찾았습니다.` : '검색 결과가 없습니다.'
     results.replaceChildren(...matches.slice(0, 25).map(({ entry }) => {
-      const item = document.createElement('li')
-      const link = document.createElement('a')
-      link.className = 'article-row'
-      link.href = entry.href
-      const title = document.createElement('strong')
-      title.textContent = entry.title
-      link.append(title)
-      if (entry.summary) {
-        const summary = document.createElement('small')
-        summary.textContent = entry.summary
-        link.append(summary)
-      }
-      item.append(link)
+      const item = document.querySelector('#result-row').content.firstElementChild.cloneNode(true)
+      item.querySelector('a').href = entry.href
+      item.querySelector('strong').textContent = entry.title
+      item.querySelector('small').textContent = entry.caption || ''
       return item
     }))
   } catch {

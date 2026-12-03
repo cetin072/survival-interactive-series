@@ -39,11 +39,15 @@ def home(page,base,label,width):
         page.screenshot(path=str(REPORT/f'before-home-{width}.png'),full_page=True)
         return
 
-    expect(page.get_by_role('heading',name='바로대비',exact=True)).to_be_visible()
+    expect(page.get_by_role('heading',name='재난, 무엇부터 준비할까요?',exact=True)).to_be_visible()
     expect(page.get_by_role('searchbox',name='사이트 검색')).to_be_visible()
-    expect(page.get_by_role('heading',name='준비 도구',exact=True)).to_be_visible()
+    tools=page.get_by_role('region',name='준비 도구',exact=True)
+    expect(tools.get_by_role('link')).to_have_count(3)
+    box=tools.get_by_role('link').first.bounding_box()
+    assert box and box['y']+box['height']<=page.viewport_size['height']
     menu=page.locator('.site-header nav')
-    for href in ['/knowledge/','/knowledge/bag/','/bag/','/knowledge/organizations/']:
+    expect(menu.get_by_role('link')).to_have_count(3)
+    for href in ['/knowledge/','/knowledge/bag/','/bag/']:
         assert menu.locator(f'a[href="{href}"]').count()==1
     assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
@@ -92,7 +96,7 @@ def landing(browser,base,width,height,label):
         r=ctx.request.get(base+href)
         assert r.status==200,(href,r.status)
         if href.startswith('/knowledge/'):
-            text=r.text();assert '비상용품 관리' in text if 'emergency-supplies' in href else '생존 지식' in text
+            text=r.text();assert '집에 둔 비상용품, 어디에 몇 개 있는지 어떻게 적을까요?' in text if 'emergency-supplies' in href else '생존 지식' in text
     # Native details via keyboard; focus rings and JS-free navigation.
     for summary in page.locator('summary').all():
         summary.focus();page.keyboard.press('Enter')

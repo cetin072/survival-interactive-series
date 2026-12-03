@@ -328,7 +328,7 @@ def audit_world_wiki(page, base: str, width: int, screenshots: str | None):
 
     page.goto(base)
     static_home = page.locator('.site-header')
-    expect(page.get_by_role('heading', name='바로대비', exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='재난, 무엇부터 준비할까요?', exact=True)).to_be_visible()
     expect(page.get_by_role('searchbox', name='사이트 검색')).to_be_visible()
     assert page.locator('#root').count() == 0, 'Static home must not load the story app'
 

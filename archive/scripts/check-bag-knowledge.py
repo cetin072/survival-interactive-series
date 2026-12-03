@@ -37,14 +37,15 @@ def main():
             response=page.goto(url(item['href']),wait_until='networkidle')
             assert response.status==200,item
             expect(page.locator('h1')).to_have_text(item['title'])
-            expect(page.get_by_role('heading',name='지금 30초 점검')).to_be_visible()
+            revised=item['id'] in {'guide-07','guide-43'}
+            expect(page.get_by_role('heading',name='지금 바로 할 일' if revised else '지금 30초 점검')).to_be_visible()
             expect(page.get_by_role('heading',name='이 물품을 직접 준비하고 관리하려면?')).to_be_visible()
             assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://barodaebi.pages.dev'+item['href']
             assert page.locator('meta[name="robots"]').get_attribute('content')=='index,follow'
             if preview:assert 'noindex' in response.headers.get('x-robots-tag','')
             body=page.locator('body').inner_text()
             assert not re.search(r'DRAFT|reviewedAt|guide-\d|게시 후 연결|Automation C|앱 연결|변경 이력|자료·링크 확인|발행 승인 대기',body),item
-            assert page.locator('section').filter(has=page.get_by_text('근거 자료',exact=True)).count()>=1
+            assert page.locator('section').filter(has=page.get_by_text('출처와 확인일' if revised else '근거 자료',exact=True)).count()>=1
             from urllib.parse import urlsplit,parse_qs
             link=page.locator('.bag-article-cta a[href*="catalog=guide-"]')
             assert link.count()==1,item

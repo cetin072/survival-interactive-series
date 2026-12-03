@@ -27,9 +27,9 @@ function date(value) {
   if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0,10) !== value) fail('달력에 없는 날짜입니다.');
 }
 export function validateBag(value) {
-  object(value, ['schemaVersion','sampleOnly','bagName','rotationLeadDays','items'], '가방');
-  if (value.schemaVersion !== 1 || value.sampleOnly !== false) fail('지원하는 개인 가방 형식이 아닙니다. 샘플 또는 다른 버전은 가져올 수 없습니다.');
-  text(value.bagName,60,'가방 이름'); number(value.rotationLeadDays,0,365,'관리 여유일');
+  object(value, ['schemaVersion','sampleOnly','bagName','rotationLeadDays','items'], '생존가방');
+  if (value.schemaVersion !== 1 || value.sampleOnly !== false) fail('지원하는 개인 생존가방 형식이 아닙니다. 샘플 또는 다른 버전은 가져올 수 없습니다.');
+  text(value.bagName,60,'생존가방 이름'); number(value.rotationLeadDays,0,365,'관리 여유일');
   if (!Array.isArray(value.items) || value.items.length > 200) fail('물품은 최대 200종까지 기록할 수 있습니다.');
   const ids = new Set(), names = new Set();
   const uniqueId = value => { id(value); if (ids.has(value)) fail('중복된 물품·묶음 ID가 있습니다.'); ids.add(value); };
@@ -44,13 +44,13 @@ export function validateBag(value) {
     let total = 0;
     for (const batch of item.batches) {
       object(batch, ['id','quantity','dateType','markedUntil','nextInspection'], '묶음');
-      uniqueId(batch.id); number(batch.quantity,0,9999,'가방 속 수량'); total += batch.quantity;
+      uniqueId(batch.id); number(batch.quantity,0,9999,'생존가방 속 수량'); total += batch.quantity;
       date(batch.markedUntil); date(batch.nextInspection);
       if (typeof batch.dateType !== 'string' || !Object.hasOwn(DATE_TYPES,batch.dateType) || ((batch.dateType === 'none') !== (batch.markedUntil === null))) fail('표시기한 종류와 날짜를 함께 확인하세요.');
     }
-    number(total,0,9999,'물품의 총 가방 수량');
+    number(total,0,9999,'물품의 총 생존가방 수량');
   }
-  if (new TextEncoder().encode(JSON.stringify(value,null,2)).length > 256*1024) fail('가방 기록은 256KB 이하여야 합니다. 백업 가능한 크기를 초과했습니다.');
+  if (new TextEncoder().encode(JSON.stringify(value,null,2)).length > 256*1024) fail('생존가방 기록은 256KB 이하여야 합니다. 백업 가능한 크기를 초과했습니다.');
   return copy(value);
 }
 export function newId() {
@@ -123,7 +123,7 @@ export function backupText(bag,now=new Date()) {
 export function parseBackup(raw) {
   if(typeof raw!=='string' || new TextEncoder().encode(raw).length>MAX_BACKUP_BYTES) fail('백업은 1MB 이하의 JSON 파일이어야 합니다.');
   let parsed;
-  try { parsed=JSON.parse(raw); } catch { fail('JSON 파일을 읽을 수 없습니다. 기존 가방은 변경하지 않았습니다.'); }
+  try { parsed=JSON.parse(raw); } catch { fail('JSON 파일을 읽을 수 없습니다. 기존 생존가방은 변경하지 않았습니다.'); }
   object(parsed,['app','formatVersion','exportedAt','bag'],'백업');
   if(parsed.app!==APP_ID || parsed.formatVersion!==1) fail('BAG-SIDE-01 백업 버전 1만 복원할 수 있습니다.');
   if(typeof parsed.exportedAt!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(parsed.exportedAt) || !Number.isFinite(Date.parse(parsed.exportedAt)) || new Date(parsed.exportedAt).toISOString()!==parsed.exportedAt) fail('백업 생성 시간이 올바르지 않습니다.');
