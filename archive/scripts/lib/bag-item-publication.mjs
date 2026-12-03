@@ -25,6 +25,8 @@ export async function approvedBagArticles(){
     const source=new URL(item.file,drafts);
     const raw=await readFile(source,'utf8');
     const article=articleFromDraft(raw,id);
+    const verification=raw.match(/^sourceReview: VERIFIED_PAGE_CONTENT_(\d{4})_(\d{2})_(\d{2})$/m);
+    const sourceCheckedAt=verification?.slice(1).join('-');
     const expected='/knowledge/bag/'+article.slug+'/';
     if(href!==expected||slugs.has(article.slug))throw new Error('BAG_PUBLICATION_WRONG_SLUG:'+id);
     const catalog=CATALOG.find(entry=>entry.id===id);
@@ -34,7 +36,7 @@ export async function approvedBagArticles(){
     if(!summary||summary.length>320)throw new Error('BAG_PUBLICATION_INVALID_SUMMARY:'+id);
     found.add(id);slugs.add(article.slug);
     result.push({id,slug:article.slug,href,title:article.title,summary,group:catalog.group,keyword:catalog.name,
-      publishedAt:item.approvedAt??'2026-10-13',article,source:fileURLToPath(source)});
+      publishedAt:item.approvedAt,sourceCheckedAt,article,source:fileURLToPath(source)});
   }
   for(const [id,item] of Object.entries(queue.articles)){
     if(item.state==='USER_APPROVED_FOR_PUBLICATION'&&!found.has(id))

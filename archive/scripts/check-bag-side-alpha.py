@@ -135,12 +135,16 @@ def check_more_screen(page,width):
     expect(page.locator('#import')).to_have_attribute('accept','.json,application/json')
     assert 'JSON' not in page.locator('#panel-settings').inner_text()
     # Public article/catalog must be real HTML responses, without leaving or writing the BAG.
+    public_origin=json.loads((ROOT.parent/'site-config.json').read_text())['BASE_URL']
     for link in page.locator('a.settings-link').all():
         assert link.get_attribute('target')=='_blank' and 'noopener' in link.get_attribute('rel')
-        with urllib.request.urlopen('https://survival-diary-archive.netlify.app'+link.get_attribute('href'),timeout=20) as response:
+        href=link.get_attribute('href')
+        with urllib.request.urlopen(public_origin+href,timeout=20) as response:
             assert response.status==200 and 'text/html' in response.headers.get('content-type','')
-            title='비상용품 관리' if link.get_attribute('href')=='/knowledge/emergency-supplies-inventory/' else '생존 지식'
-            assert f'<title>{title} | 생존일기</title>' in response.read().decode(),'HTTP 200 must be the intended article/catalog, not a fallback page'
+            document=response.read().decode()
+            assert f'<link rel="canonical" href="{public_origin}{href}">' in document,'must reach the linked page'
+            expected_content='<article class="reader' if href.endswith('emergency-supplies-inventory/') else '<h1>생존 지식</h1>'
+            assert expected_content in document,'article or catalog content is missing'
         with page.expect_popup() as popup_info: link.click()
         popup=popup_info.value;popup.wait_for_load_state('domcontentloaded')
         assert popup.url.endswith(link.get_attribute('href'))
