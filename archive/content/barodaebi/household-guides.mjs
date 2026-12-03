@@ -4,7 +4,7 @@ export const guides = {
     modified: '2026-12-04',
     visuals: [
       { type: 'flow', title: '어디에서 불이 꺼졌나요?', rows: [
-        { icon: 'bulb', when: '집 안이 어두워요', text: '한 기기인지, 집 전체인지 봐요', from: 'sections.0.1' },
+        { icon: 'bulb', when: '집 안이 어두워요', text: '기기, 방, 집 순서로 봐요', from: 'sections.0.1' },
         { icon: 'building', when: '공동현관도 꺼졌어요', text: '관리사무소에 문의해요', status: 'contact', from: 'intro.2' },
         { icon: 'lift', when: '승강기 안에 갇혔어요', text: '인터폰으로 구조를 요청해요', status: 'contact', from: 'sections.1.2' },
       ] },
@@ -70,11 +70,11 @@ export const guides = {
     sourceCheckedAt: '2026-12-04',
     modified: '2026-12-04',
     visuals: [
-      { type: 'facts', title: '손전등 고르고 보관하기', rows: [
+      { type: 'facts', title: '집에서 고르고 보관하는 예', rows: [
         { icon: 'ruler', label: '크기', text: '손에 쥐기 편한 크기', from: 'sections.1.2' },
         { icon: 'bag', label: '둘 곳', text: '바로 꺼낼 수 있는 칸', from: 'sections.2.1' },
         { icon: 'calendar', label: '확인할 때', text: '정한 날에 직접 켜 보기', from: 'sections.2.1' },
-        { icon: 'battery', label: '전원', text: '맞는 건전지나 충전 수단', from: 'checks.1' },
+        { icon: 'battery', label: '전원', text: '예비 건전지나 충전 수단', from: 'checks.1' },
       ] },
       { type: 'checklist', title: '내 손전등 확인표', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
