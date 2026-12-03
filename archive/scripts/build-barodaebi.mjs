@@ -250,9 +250,9 @@ const previousPaths = [...oldSiteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, h
 const paths = [...new Set([...previousPaths, organizationPath, ...pages.map(([path]) => path)])]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc></url>`).join('\n')}\n</urlset>\n`)
-await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /archive-app.html\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`)
+await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /archive-app\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`)
 await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n## 공개 지식\n\n${all.map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}\n`)
-await write('_redirects', '/operator /archive-app.html 200\n/operator/* /archive-app.html 200\n')
+await write('_redirects', '/operator / 200\n/operator/* / 200\n')
 await write('_routes.json', JSON.stringify({ version: 1, include: ['/api/metrics/*'], exclude: [] }))
 await write('_headers', `/*
   X-Content-Type-Options: nosniff
@@ -263,7 +263,7 @@ await write('_headers', `/*
   X-Robots-Tag: noindex, nofollow, noarchive
 /operator*
   X-Robots-Tag: noindex, nofollow, noarchive
-/archive-app.html
+/archive-app*
   X-Robots-Tag: noindex, nofollow, noarchive
 `)
 await write('barodaebi/ads-config.js', `export const ADS_ENABLED = ${ADS_ENABLED === true};\n`)
