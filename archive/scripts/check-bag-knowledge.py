@@ -37,15 +37,19 @@ def main():
             response=page.goto(url(item['href']),wait_until='networkidle')
             assert response.status==200,item
             expect(page.locator('h1')).to_have_text(item['title'])
-            revised=item['id'] in {'guide-07','guide-43'}
-            expect(page.get_by_role('heading',name='지금 바로 할 일' if revised else '지금 30초 점검')).to_be_visible()
+            expect(page.get_by_role('heading',name='지금 바로 할 일')).to_be_visible()
             expect(page.get_by_role('heading',name='이 물품을 직접 준비하고 관리하려면?')).to_be_visible()
             assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://barodaebi.pages.dev'+item['href']
             assert page.locator('meta[name="robots"]').get_attribute('content')=='index,follow'
             if preview:assert 'noindex' in response.headers.get('x-robots-tag','')
             body=page.locator('body').inner_text()
             assert not re.search(r'DRAFT|reviewedAt|guide-\d|게시 후 연결|Automation C|앱 연결|변경 이력|자료·링크 확인|발행 승인 대기',body),item
-            assert page.locator('section').filter(has=page.get_by_text('출처와 확인일' if revised else '근거 자료',exact=True)).count()>=1
+            assert page.locator('section').filter(has=page.get_by_text('출처와 확인일',exact=True)).count()>=1
+            dates=page.locator('#sources time[data-date]')
+            assert dates.count()==2,item['id']
+            metadata=[json.loads(raw) for raw in page.locator('script[type="application/ld+json"]').all_text_contents()]
+            article=next(node for node in metadata if node['@type']=='Article')
+            assert article['dateModified']==page.locator('time[data-date="modified"]').get_attribute('datetime'),item['id']
             from urllib.parse import urlsplit,parse_qs
             link=page.locator('.bag-article-cta a[href*="catalog=guide-"]')
             assert link.count()==1,item
@@ -89,7 +93,7 @@ def main():
           page.locator('.catalog-explain').first.locator('summary').click()
           with page.expect_popup() as opened:page.locator('[data-item-knowledge="guide-01"]').first.click()
           popup=opened.value;popup.wait_for_load_state('networkidle')
-          expect(popup.locator('h1')).to_contain_text('방수 서류 파우치')
+          expect(popup.locator('h1')).to_have_text(first['title'])
           popup.close()
           assert landing.await_bag(page)==before
           assert not errors,errors

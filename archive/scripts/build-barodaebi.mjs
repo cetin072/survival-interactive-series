@@ -6,7 +6,7 @@ import { approvedBagArticles } from './lib/bag-item-publication.mjs'
 import { esc } from './lib/bag-item-article.mjs'
 import { CATALOG } from '../web/public/bag-lab/catalog.mjs'
 
-import { guides, revised } from '../content/barodaebi/household-guides.mjs'
+import { guides } from '../content/barodaebi/household-guides.mjs'
 import { captions } from '../content/barodaebi/list-captions.mjs'
 
 const dist = new URL('../web/dist/', import.meta.url)
@@ -35,7 +35,7 @@ for (const entry of all) {
     entry.title = guide.title
     entry.summary = guide.intro.join(' ')
     entry.meta_description = entry.summary
-    entry.updated_at = revised
+    entry.updated_at = guide.modified
   }
 }
 const life = general.filter(page => page.category === 'life')
@@ -149,6 +149,11 @@ function sectionFrom(html, title) {
 }
 const date = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) ? value : undefined
 const metadataGaps = []
+function articleDates(sourceCheckedAt, modified) {
+  return [['source-checked', '출처 확인일', sourceCheckedAt], ['modified', '글 수정일', modified]]
+    .filter(([, , value]) => date(value))
+    .map(([key, label, value]) => `<p>${label} · <time data-date="${key}" datetime="${value}">${value}</time></p>`).join('')
+}
 
 const linksByPath = new Map(all.map(entry => [entry.href, entry]))
 function relatedEntries(entry) {
@@ -159,24 +164,24 @@ function relatedEntries(entry) {
 }
 
 for (const entry of all.filter(entry => guides[entry.id])) {
-  const { intro, checks, sections, sourceUrls } = guides[entry.id]
+  const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guides[entry.id]
   const workbook = entry.tools?.find(tool => tool.path.endsWith('.xlsx'))
   if (entry.id === 'K-002' && !workbook) throw new Error('K-002 workbook is required')
   const download = workbook ? `<div class="actions" id="재고표"><a class="btn primary" href="${esc(workbook.path)}" download data-metric="inventory-download">비상용품 재고표 받기 (.xlsx)</a><a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
   const bagCta = entry.article ? `<section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><a class="btn primary" href="${bagApp}?catalog=${entry.id}">내 생존가방에 기록하기</a></section>` : ''
-  const sources = entry.sources || entry.article.sources
+  const sources = (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
   const sourceScope = entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>
 <section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>
 <section id="checklist" class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
 ${download}${bagCta}
-<section id="sources"><h2>출처와 확인일</h2><p>원고와 근거를 대조한 날 · <time datetime="${revised}">${revised}</time></p>
+<section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
     description: entry.summary, klass: 'article-shell', extra: workbook ? metricScript : '',
-    structured: articleSchemas(entry, entry.published_at || entry.publishedAt, revised),
+    structured: articleSchemas(entry, entry.published_at || entry.publishedAt, entry.updated_at),
     body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + content }))
 }
 await write('knowledge/bag/index.json', JSON.stringify(items.map(({ id, title, summary, href }) => ({ id, title, summary, href })), null, 2) + '\n')
@@ -200,7 +205,7 @@ for (const brief of general.filter(entry => !guides[entry.id])) {
   await write(path, page({ path: brief.href, title: brief.title, description: brief.meta_description, category: brief.category, klass: 'article-shell',
     structured: articleSchemas({ ...brief, originalTitle }, datePublished, dateModified),
     body: crumb(brief, brief.category === 'organizations' ? organizationPath : '/knowledge/', CATEGORIES[brief.category].name) +
-      `<article class="reader">${visibleBagTerm(article)}${related(choices)}</article>` }))
+      `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, dateModified)}${related(choices)}</article>` }))
 }
 
 for (const item of items.filter(entry => !guides[entry.id])) {
@@ -210,9 +215,6 @@ for (const item of items.filter(entry => !guides[entry.id])) {
   const [check, , sources] = sections
   const content = sections.reduce((html, match) => html.replace(match[0], ''), article.content)
     .replace(/^<p><strong>[^<]+<\/strong><\/p>/, '')
-  const source = await readFile(item.source, 'utf8')
-  const sourceChecked = source.match(/^(?:sourceReview|linkReview): .*?(\d{4})_(\d\d)_(\d\d)/m)
-  const checked = sourceChecked ? sourceChecked.slice(1).join('-') : undefined
   // Approval dates come from the publication manifest. An editorial draft date
   // does not establish a later published revision.
   const published = date(item.publishedAt)
@@ -223,7 +225,7 @@ for (const item of items.filter(entry => !guides[entry.id])) {
     body: `${crumb(item, bagPath, '물품 가이드')}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
 <section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><div class="actions"><a class="btn primary" href="${bagApp}?catalog=${item.id}">내 생존가방에 기록하기</a></div></section>
 <section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}</section>${visibleBagTerm(content)}
-<section><h2>근거 자료</h2>${checked ? `<p>자료 확인일 <time datetime="${checked}">${checked}</time></p>` : ''}${visibleBagTerm(sources[1])}</section>${related(links)}</article>` }))
+<section><h2>근거 자료</h2>${articleDates(item.sourceCheckedAt)}${visibleBagTerm(sources[1])}</section>${related(links)}</article>` }))
 }
 
 const bagOriginal = await read('bag/index.html')
@@ -291,7 +293,8 @@ const oldSiteMap = await read('sitemap.xml')
 const previousPaths = [...oldSiteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, href]) => new URL(href).pathname)
 const paths = [...new Set([...previousPaths, organizationPath, ...pages.map(([path]) => path)])]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
-await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc></url>`).join('\n')}\n</urlset>\n`)
+const articleLastmod = new Map(all.map(entry => [entry.href, date(entry.updated_at || entry.published_at || entry.publishedAt)]))
+await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)
 await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`)
 await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n## 공개 지식\n\n${all.map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}\n`)
 // The Cloudflare public site keeps operator features deferred. The existing
