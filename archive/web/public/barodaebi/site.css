@@ -36,3 +36,5 @@
 #static-site .bag-landing .how-section,#static-site .bag-landing .final-cta {padding-inline:1rem}
 #static-site .bag-landing .primary-cta {background:var(--accent);color:white}
 @media(max-width:560px){.site-header .shell {align-items:flex-start;flex-direction:column;gap:0}.site-header nav{justify-content:flex-start}.site-header nav a,.site-more summary{padding-inline:.38rem}.site-more[open] div {inset-inline-start:auto}}
+
+#static-site .bag-landing .step-number {color:var(--muted)}

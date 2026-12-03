@@ -5,6 +5,7 @@
 importScripts('./pwa-assets.js');
 const PREFIX='bag-side-01-shell-',BUILD=self.BAG_PWA_BUILD,CACHE=PREFIX+BUILD.version;
 const ROOT='/bag-lab/';
+const isBagPage=pathname=>pathname===ROOT+'alpha.html'||pathname===ROOT+'alpha';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   // All assets must pass integrity checks BEFORE a complete cache is published.
   const responses=await Promise.all(BUILD.assets.map(async({path,source,sha256})=>{
@@ -34,16 +35,16 @@ self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(event.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(ROOT))return;
   // Do not cache demonstration, future landing or arbitrary paths in BAG scope.
-  const path=url.pathname.slice(ROOT.length);
+  const path=isBagPage(url.pathname)?'alpha.html':url.pathname.slice(ROOT.length);
   if(!BUILD.assets.some(asset=>asset.path===path))return;
   event.respondWith(caches.open(CACHE).then(cache=>cache.match(ROOT+path)).then(response=>response||fetch(event.request)));
 });
-function bagTarget(value){try{const u=new URL(value||ROOT+'alpha.html',self.location.origin);if(u.origin===self.location.origin&&u.pathname===ROOT+'alpha.html')return u.href;}catch{}return new URL(ROOT+'alpha.html',self.location.origin).href;}
+function bagTarget(value){try{const u=new URL(value||ROOT+'alpha.html',self.location.origin);if(u.origin===self.location.origin&&isBagPage(u.pathname))return u.href;}catch{}return new URL(ROOT+'alpha.html',self.location.origin).href;}
 self.addEventListener('notificationclick',event=>{
   event.notification.close();const target=bagTarget(event.notification.data?.url);
   event.waitUntil((async()=>{
     for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
-      if(new URL(client.url).pathname!==ROOT+'alpha.html')continue;
+      if(!isBagPage(new URL(client.url).pathname))continue;
       if(client.url!==target)await client.navigate(target);return client.focus();
     }
     return self.clients.openWindow(target);

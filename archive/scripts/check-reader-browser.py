@@ -37,7 +37,7 @@ def get(url: str) -> str:
 
 
 def asset_names(html: str) -> set[str]:
-    return set(re.findall(r'(?:src|href)=[\"\']([^\"\']*/assets/[^\"\']+\.(?:js|css))[\"\']', html))
+    return set(re.findall(r'(?:src|href|data-script|data-style)=[\"\']([^\"\']*/assets/[^\"\']+\.(?:js|css))[\"\']', html))
 
 
 def wait_for_deploy(url: str, *, allow_ancestor_equivalent: bool = False):

@@ -91,13 +91,13 @@ await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCR
 <section class="section" aria-labelledby="tools">${heading('tools', '준비 도구')}<div class="cards">${cards.map(([href, title, why, category]) =>
     `<a class="tool-card" data-category="${category}" href="${esc(href)}"><div><h3>${title}</h3><p>${why}</p></div><span class="card-cta">열기 <span aria-hidden="true">↗</span></span></a>`).join('')}</div></section>
 ${searchBox}
-<section class="section" data-category="life">${heading('life', '생활 대비', '/knowledge/#life', '전체 보기')}${rowList(life.slice(0, 5))}</section>
-<section class="section" data-category="bag">${heading('items', '물품 가이드', bagPath, '전체 보기')}${rowList(items.slice(0, 5))}</section>
+<section class="section" data-category="life">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 글 전체')}${rowList(life.slice(0, 5))}</section>
+<section class="section" data-category="bag">${heading('items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items.slice(0, 5))}</section>
 <p class="minor-links">${titleLink(organizationPath, '단체·시설 운영 자료')} · ${titleLink(story, '이야기(생존일기)')}</p>` }))
 await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 지식', description: '공식 자료를 바탕으로 정리한 생활 속 재난 대비 가이드입니다.',
   body: `<h1>생존 지식</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '생활 대비')}${titleLink(bagPath, '물품 가이드')}${titleLink(organizationPath, '단체·시설 운영')}</nav>
 <section class="section">${heading('life', '생활 대비')}${rowList(life)}</section>
-<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '전체 보기')}${rowList(items)}</section>` }))
+<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items)}</section>` }))
 await write('knowledge/organizations/index.html', page({ path: organizationPath, title: '단체·시설 운영', category: 'organizations',
   description: '소규모 조직과 시설이 비상운영을 준비할 때 참고할 자료 모음입니다.',
   body: `<h1>단체·시설 운영</h1><p class="lead">공동체와 조직의 비상운영 준비 자료를 한곳에 모았습니다.</p><div class="section">${rowList(organizations)}</div>` }))

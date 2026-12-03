@@ -1,6 +1,7 @@
 // Legacy URLs use the query string (or root search hash) to select the React app.
 const { script, style } = document.currentScript.dataset
-if (new URLSearchParams(location.search).has('view') || location.hash === '#site-search') {
+const operator = /^\/operator(?:\/|$)/.test(location.pathname)
+if (operator || new URLSearchParams(location.search).has('view') || location.hash === '#site-search') {
   const css = document.createElement('link')
   css.rel = 'stylesheet'
   css.href = style
