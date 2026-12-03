@@ -252,7 +252,18 @@ for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dis
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc></url>`).join('\n')}\n</urlset>\n`)
 await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /archive-app\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`)
 await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n## 공개 지식\n\n${all.map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}\n`)
-await write('_redirects', '/operator / 200\n/operator/* / 200\n')
+// The Cloudflare public site keeps operator features deferred. The existing
+// archive app and the legacy Netlify operator flows remain available in code.
+if (process.env.CF_PAGES === '1') {
+  await write('operator-status/index.html', page({
+    path: '/operator-status/', title: '운영자 화면 준비 중',
+    description: '운영자 화면을 준비 중입니다.', index: false,
+    body: '<h1>운영자 화면 준비 중</h1><p><a href="/">바로대비 홈으로</a></p>',
+  }))
+  await write('_redirects', '/operator /operator-status/ 200\n/operator/* /operator-status/ 200\n')
+} else {
+  await write('_redirects', '/operator / 200\n/operator/* / 200\n')
+}
 await write('_routes.json', JSON.stringify({ version: 1, include: ['/api/metrics/*'], exclude: [] }))
 await write('_headers', `/*
   X-Content-Type-Options: nosniff
