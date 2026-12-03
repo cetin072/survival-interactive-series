@@ -14,7 +14,7 @@ const BASE={
       batches:[{id:"wipes-A",quantity:2,markedUntil:"2027-07-01"}]}
   ],
   steps:{removed:false,ordered:false,replenished:false,snoozed:false},
-  lastAction:"샘플 가방의 품목 5종을 보고 있어요."
+  lastAction:"샘플 생존가방의 품목 5종을 보고 있어요."
 };
 const DAY=24*60*60*1000;
 const isoUTC=s=>Date.parse(s+"T00:00:00Z");
@@ -76,16 +76,16 @@ export function changeDemo(state,action){
     if(!batch||batch.quantity<2)return state;
     batch.quantity-=2;
     next.steps.removed=true;
-    next.lastAction="간편식 2개를 꺼냈어요. 부족한 2개를 실제 가방에 채워야 합니다.";
+    next.lastAction="간편식 2개를 꺼냈어요. 부족한 2개를 실제 생존가방에 채워야 합니다.";
   }else if(action==="ordered-two"){
     if(!next.steps.removed||next.steps.ordered||next.steps.replenished)return state;
     next.steps.ordered=true;
-    next.lastAction="주문은 했지만 아직 가방에 넣지 않았어요. 부족 수량은 그대로입니다.";
+    next.lastAction="주문은 했지만 아직 생존가방에 넣지 않았어요. 부족 수량은 그대로입니다.";
   }else if(action==="put-two"){
     if(!next.steps.removed||next.steps.replenished)return state;
     food.batches.push({id:"food-C",quantity:2,markedUntil:"2028-03-31"});
     next.steps.replenished=true;
-    next.lastAction="가방에 새 물품 2개를 넣었다고 기록했어요. 부족 표시가 없어졌습니다.";
+    next.lastAction="생존가방에 새 물품 2개를 넣었다고 기록했어요. 부족 표시가 없어졌습니다.";
   }else if(action==="snooze"){
     if(next.steps.snoozed)return state;
     next.steps.snoozed=true;

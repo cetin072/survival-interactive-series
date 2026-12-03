@@ -12,7 +12,7 @@ for(const [id,path] of Object.entries(PUBLISHED_ITEMS)){
   await access(new URL('archive/web/dist'+path+'index.html',root));
   if(queue.articles[id]?.state!=='USER_APPROVED_FOR_PUBLICATION')throw new Error('Published item lacks user approval');
 }
-const enabled=previewBuildAllowed(process.env);
+const enabled=!['HEAD','BRANCH','CF_PAGES_BRANCH'].some(key=>process.env[key]==='baro-daebi-phase1')&&previewBuildAllowed(process.env);
 // This exact generated directory is the only deletion target. No content source/DB/cache.
 await rm(output,{recursive:true,force:true});
 if(!enabled){console.log('PASS BAG manuscript previews excluded from this build');process.exit(0);}

@@ -123,6 +123,12 @@ def main():
             assert json.loads(alpha.backup(page))['bag']==offline['bag']
             context.set_offline(False);page.reload(wait_until='networkidle');assert alpha.stored(page)==offline
             assert 'unrelated-existing-cache' in page.evaluate('async()=>await caches.keys()')
+            # Cloudflare Pages redirects the explicit .html URL to this clean path.
+            context.set_offline(True)
+            alpha.ready(page,base+'/bag-lab/alpha')
+            assert alpha.stored(page)==offline
+            context.set_offline(False)
+            alpha.ready(page,alpha.address(base))
             print('PASS manifest/icons/Chrome installability/SW scope/online/offline registration+edit/reload/backup/origin path isolation',flush=True)
             if not remote:
                 # Partial update: manifest names a different cohort but bytes are stale.

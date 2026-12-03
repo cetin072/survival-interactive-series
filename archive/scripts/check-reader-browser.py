@@ -37,7 +37,7 @@ def get(url: str) -> str:
 
 
 def asset_names(html: str) -> set[str]:
-    return set(re.findall(r'(?:src|href)=[\"\']([^\"\']*/assets/[^\"\']+\.(?:js|css))[\"\']', html))
+    return set(re.findall(r'(?:src|href|data-script|data-style)=[\"\']([^\"\']*/assets/[^\"\']+\.(?:js|css))[\"\']', html))
 
 
 def wait_for_deploy(url: str, *, allow_ancestor_equivalent: bool = False):
@@ -327,22 +327,34 @@ def audit_world_wiki(page, base: str, width: int, screenshots: str | None):
         return page.locator('.wiki-topbar nav').get_by_role('link', name='세계관 위키', exact=True)
 
     page.goto(base)
-    expect(page.get_by_role('heading', name='일상과 비상상황에 필요한 생존 지식', exact=True)).to_be_visible()
-    expect(page.locator('#site-search input')).to_be_visible()
-    tap(world_menu(), mobile)
+    static_home = page.locator('.site-header')
+    expect(page.get_by_role('heading', name='재난, 무엇부터 준비할까요?', exact=True)).to_be_visible()
+    expect(page.get_by_role('searchbox', name='사이트 검색')).to_be_visible()
+    assert page.locator('#root').count() == 0, 'Static home must not load the story app'
+
+    archived = 'a[href*="view="], a[href^="/archive-app"]'
+    expect(static_home.locator(archived)).to_have_count(0)
+    expect(page.locator('#static-site').locator(archived)).to_have_count(0)
+    page.goto(query_url(base, view='wiki-preview', page='worlds'))
     expect(page.locator('.world-wiki-card')).to_have_count(len(BOOKS))
     no_overflow(page)
     for item in page.locator('.wiki-topbar nav a').all():
         box = item.bounding_box()
         assert box and box['x'] >= -1 and box['x'] + box['width'] <= width + 1, 'Menu clipped'
     capture('lobby')
-    # Static Knowledge uses the same header as Wiki, rendered into first-response HTML.
-    page.goto(base.rstrip('/') + '/knowledge/emergency-supplies-inventory/')
-    tap(page.locator('.wiki-topbar nav').get_by_role('link', name='세계관 위키', exact=True), mobile)
-    expect(page.locator('.world-wiki-card')).to_have_count(len(BOOKS))
+    # The archive still links to public knowledge, while public pages omit
+    # archive entry points, including the editorial cross-links.
     tap(page.locator('.wiki-topbar nav').get_by_role('link', name='생존 지식', exact=True), mobile)
-    expect(page.locator('.wiki-topbar nav')).to_be_visible()
-    tap(page.locator('.wiki-topbar nav').get_by_role('link', name='세계관 위키', exact=True), mobile)
+    expect(page.get_by_role('heading', name='생존 지식', exact=True)).to_be_visible()
+    expect(page.locator('#static-site').locator(archived)).to_have_count(0)
+    page.goto(base.rstrip('/') + '/knowledge/emergency-supplies-inventory/')
+    expect(page.locator('#static-site').locator(archived)).to_have_count(0)
+    expect(page.locator('a[download][href$=".xlsx"]').first).to_be_visible()
+    page.goto(query_url(base, view='tools'))
+    expect(page.get_by_role('heading', name='자료실', exact=True)).to_be_visible()
+    expect(page.locator('a[download][href$=".xlsx"]').first).to_be_visible()
+    page.goto(query_url(base, view='wiki-preview', page='worlds'))
+    expect(page.locator('.world-wiki-card')).to_have_count(len(BOOKS))
 
     for chronicle in BOOKS:
         wiki_link = page.locator(f'.world-wiki-card a[href*="page=world&chronicle={chronicle}"]')

@@ -1,0 +1,10 @@
+
+@font-face {font-family:"Starter UI";src:url("./ui.woff2") format("woff2");font-weight:100 900;font-display:swap}
+html {font-family:"Starter UI","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+body {--ink:var(--brand-strong);--signal:var(--accent);--paper:var(--bg)}
+button,input,select,textarea {font-family:inherit}
+button:not(.bag-tab),input,select,textarea {border-radius:10px}
+.settings-guide .settings-guide-primary {background:var(--accent);border-color:var(--accent);color:white}
+.settings-guide .settings-guide-primary small {color:white}
+.settings-guide .settings-guide-primary:hover {background:var(--brand-strong);color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline:3px solid var(--brand);outline-offset:3px}

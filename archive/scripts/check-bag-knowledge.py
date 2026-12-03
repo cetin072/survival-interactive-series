@@ -27,24 +27,25 @@ def main():
           assert len({item['href'] for item in articles})==len(articles)
           response=page.goto(url('/knowledge/'),wait_until='networkidle');assert response.status==200
           section=page.locator('#knowledge-bag-items')
-          expect(section.locator('h2')).to_have_text('물품별 생존지식')
-          hrefs=set(section.locator('a[href^="/knowledge/bag/"]').evaluate_all('(els)=>els.map(el=>el.getAttribute("href"))'))
+          expect(section.locator('h2')).to_have_text('물품 가이드')
+          hrefs=set(section.locator('a[href^="/knowledge/bag/"]:not([href="/knowledge/bag/"])').evaluate_all('(els)=>els.map(el=>el.getAttribute("href"))'))
           assert {item['href'] for item in articles}==hrefs
           listing=page.goto(url('/knowledge/bag/'),wait_until='networkidle')
           assert listing.status==200
-          expect(page.locator('h1')).to_have_text('비상대비 물품별 생존지식')
+          expect(page.locator('h1')).to_have_text('물품 가이드')
           for item in articles:
             response=page.goto(url(item['href']),wait_until='networkidle')
             assert response.status==200,item
             expect(page.locator('h1')).to_have_text(item['title'])
-            expect(page.get_by_role('heading',name='지금 30초 점검')).to_be_visible()
+            revised=item['id'] in {'guide-07','guide-43'}
+            expect(page.get_by_role('heading',name='지금 바로 할 일' if revised else '지금 30초 점검')).to_be_visible()
             expect(page.get_by_role('heading',name='이 물품을 직접 준비하고 관리하려면?')).to_be_visible()
-            assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://survival-diary-archive.netlify.app'+item['href']
+            assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://barodaebi.pages.dev'+item['href']
             assert page.locator('meta[name="robots"]').get_attribute('content')=='index,follow'
             if preview:assert 'noindex' in response.headers.get('x-robots-tag','')
             body=page.locator('body').inner_text()
             assert not re.search(r'DRAFT|reviewedAt|guide-\d|게시 후 연결|Automation C|앱 연결|변경 이력|자료·링크 확인|발행 승인 대기',body),item
-            assert page.locator('section').filter(has=page.get_by_text('근거 자료',exact=True)).count()>=1
+            assert page.locator('section').filter(has=page.get_by_text('출처와 확인일' if revised else '근거 자료',exact=True)).count()>=1
             from urllib.parse import urlsplit,parse_qs
             link=page.locator('.bag-article-cta a[href*="catalog=guide-"]')
             assert link.count()==1,item
@@ -58,7 +59,7 @@ def main():
           # The article is discoverable without the app. Opening its CTA does not register stock.
           first=next(item for item in articles if item['id']=='guide-01')
           page.goto(url(first['href']),wait_until='networkidle')
-          page.locator('.bag-article-cta>a').click()
+          page.locator('.bag-article-cta a').click()
           expect(page.locator('[data-command="add"]').first).to_be_enabled()
           assert (landing.await_bag(page))['revision']==0
           # Use real V1 IDs and an arbitrary local item: only matching inventory gets the link.

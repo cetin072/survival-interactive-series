@@ -130,7 +130,7 @@ def check_more_screen(page,width):
     assert sections[:2]==['settings-brand-title','settings-guide-title'],'brand and preparation guide must lead More'
     expect(knowledge).to_contain_text('생존가방 준비법 자세히 보기')
     expect(page.locator('a.settings-link').nth(1)).to_contain_text('생존지식 전체 둘러보기')
-    expect(page.locator('#export')).to_have_text('내 가방 백업하기')
+    expect(page.locator('#export')).to_have_text('내 생존가방 백업하기')
     expect(page.locator('.file-button')).to_contain_text('백업 파일 불러오기')
     expect(page.locator('#import')).to_have_attribute('accept','.json,application/json')
     assert 'JSON' not in page.locator('#panel-settings').inner_text()
@@ -153,7 +153,7 @@ def check_more_screen(page,width):
     expect(page.locator('#lead-note')).to_contain_text('교체 검토일:')
     assert page.locator('[data-command="settings"]').count()==1,'duplicate settings action confuses users'
     page.locator('[data-command="settings"]').click()
-    expect(page.locator('#editor-title')).to_have_text('가방 설정')
+    expect(page.locator('#editor-title')).to_have_text('생존가방 설정')
     page.locator('#cancel').click()
     assert stored(page)==before,'opening bag settings must not save'
     no_overflow(page)

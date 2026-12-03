@@ -12,7 +12,7 @@ import {approvedBagArticles,publicationFiles} from '../scripts/lib/bag-item-publ
 // @ts-expect-error Build-only validation.
 import { loadReaderWikiSeeds, readerWikiProjection } from '../scripts/lib/reader-wiki-seed.mjs'
 
-const archiveBuildRef = process.env.ARCHIVE_BUILD_REF ?? process.env.COMMIT_REF ?? process.env.GITHUB_SHA ?? 'unknown'
+const archiveBuildRef = process.env.ARCHIVE_BUILD_REF ?? process.env.COMMIT_REF ?? process.env.CF_PAGES_COMMIT_SHA ?? process.env.GITHUB_SHA ?? 'unknown'
 let publicWikiData: ReturnType<typeof loadPublicWikiData> | undefined
 
 export default defineConfig({

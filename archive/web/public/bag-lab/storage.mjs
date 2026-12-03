@@ -50,7 +50,7 @@ export async function saveBag(candidate,expectedRevision) {
       try {
         const raw=e.target.result, current=checkedRecord(raw);
         if(current.revision!==expectedRevision) {
-          failure=new Error('다른 탭에서 가방이 변경됐습니다. 입력 내용은 그대로입니다. 취소 후 최신 기록을 다시 읽어주세요.');
+          failure=new Error('다른 탭에서 생존가방이 변경됐습니다. 입력 내용은 그대로입니다. 취소 후 최신 기록을 다시 읽어주세요.');
           failure.code='STALE'; tx.abort(); return;
         }
         if(JSON.stringify(current.bag)===JSON.stringify(bag)) {result=current;return;}

@@ -9,8 +9,8 @@ spec=importlib.util.spec_from_file_location('bag_pwa',Path(__file__).with_name('
 pwa=importlib.util.module_from_spec(spec);spec.loader.exec_module(pwa)
 ROOT=Path(__file__).resolve().parent.parent
 REPORT=ROOT/'reports'/'bag-install-share'
-PUBLIC='https://survival-diary-archive.netlify.app/bag/'
-PAYLOAD={'title':'나의 생존가방 | 생존일기','text':'준비는 한 번, 관리는 계속. 필요한 물품을 고르고 수량과 점검일을 관리하는 나만의 생존가방.','url':PUBLIC}
+PUBLIC='https://barodaebi.pages.dev/bag/'
+PAYLOAD={'title':'나의 생존가방 | 바로대비','text':'준비는 한 번, 관리는 계속. 필요한 물품을 고르고 수량과 점검일을 관리하는 나만의 생존가방.','url':PUBLIC}
 ANDROID='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36'
 IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'
 
