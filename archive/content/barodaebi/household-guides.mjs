@@ -10,7 +10,7 @@ export const guides = {
       ] },
       { type: 'actions', title: '지금 할 일', rows: [
         { icon: 'light', text: '주변 밝히기', from: 'checks.0' },
-        { icon: 'fridge', text: '냉장고 문 되도록 닫기', from: 'sections.3.2' },
+        { icon: 'fridge', text: '냉장고 덜 열기', from: 'sections.3.2' },
       ] },
     ],
     sourceUrls: {
@@ -54,7 +54,7 @@ export const guides = {
       ] },
       { type: 'actions', title: '지금 할 일', rows: [
         { icon: 'note', text: '가족 번호 적기', from: 'checks.0' },
-        { icon: 'route', text: '만날 곳·길 말해 보기', from: 'checks.3' },
+        { icon: 'route', text: '장소·길 말해 보기', from: 'checks.3' },
       ] },
     ],
     title: '가족과 연락이 안 되면 어디서 만날까요?',
