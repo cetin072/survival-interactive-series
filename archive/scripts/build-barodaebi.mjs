@@ -50,6 +50,18 @@ const css = ['theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
 const schema = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
+function unlinkArchive(html) {
+  return html.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (link, href, label) => {
+    let url
+    try { url = new URL(href.replaceAll('&amp;', '&'), BASE_URL) }
+    catch { return link }
+    if (url.origin !== BASE_URL && url.origin !== oldOrigin) return link
+    const legacy = (url.pathname === '/' && url.searchParams.has('view')) ||
+      /^\/archive-app(?:\.html)?\/?$/.test(url.pathname)
+    if (!legacy) return link
+    return label === '원문 출처 보기 ↗' ? '' : label
+  })
+}
 function page({ path, title, description, body, category = 'life', structured = '', extra = '', index = true, klass = '' }) {
   const canonical = BASE_URL + path
   const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`
@@ -61,7 +73,7 @@ function page({ path, title, description, body, category = 'life', structured = 
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}"><meta property="og:type" content="${structured ? 'article' : 'website'}">${css}${structured}${extra}
 </head><body data-category="${category}"><div id="static-site"><a class="skip" href="#main">본문 바로가기</a>${mainNav}
-<main class="shell ${klass}" id="main">${body}</main>${footer}</div></body></html>\n`
+<main class="shell ${klass}" id="main">${unlinkArchive(body)}</main>${footer}</div></body></html>\n`
 }
 
 const searchBox = `<form class="site-search" action="/search/" role="search"><label for="site-query">사이트 검색</label>
