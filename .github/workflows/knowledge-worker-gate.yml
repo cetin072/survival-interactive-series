@@ -100,13 +100,16 @@ jobs:
           cat "$RUNNER_TEMP/worker-release.json"
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
           import { readFileSync } from 'node:fs'
+          import { execFileSync } from 'node:child_process'
           const result = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/worker-release.json', 'utf8'))
+          const config = JSON.parse(execFileSync('git', ['show', process.env.PR_BASE_SHA + ':knowledge/automation/config.json'], { encoding: 'utf8' }))
           if (result.content_only?.allowed !== true) throw new Error('WORKER_GATE_CONTENT_BOUNDARY')
           if (result.decision === 'AUTO_PUBLISH_ELIGIBLE') {
             if (result.requires_human !== false) throw new Error('WORKER_GATE_HUMAN_REVIEW_CONTRADICTION')
             if (!Array.isArray(result.reasons) || result.reasons.length !== 0) throw new Error('WORKER_GATE_REASONS_NOT_EMPTY')
-            console.log('mode=auto')
-            console.log('decision=AUTO_PUBLISH_ELIGIBLE')
+            const needsApproval = config.publication_requires_user_approval === true
+            console.log(needsApproval ? 'mode=human_review' : 'mode=auto')
+            console.log(needsApproval ? 'decision=HUMAN_REVIEW_REQUIRED' : 'decision=AUTO_PUBLISH_ELIGIBLE')
           } else if (result.decision === 'WOULD_AUTO_PUBLISH') {
             console.log('mode=shadow')
             console.log('decision=WOULD_AUTO_PUBLISH')

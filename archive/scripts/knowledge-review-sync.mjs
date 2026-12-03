@@ -65,6 +65,12 @@ async function main() {
   const result = await checkRelease(data, { changedFiles, briefIds: [options.briefId], mode: data.config.publication_mode, base: root })
   const brief = data.briefs.find((item) => item.id === options.briefId)
   if (!brief) throw new Error(`BRIEF_MISSING:${options.briefId}`)
+  const baseConfig = JSON.parse(execFileSync('git', ['show', options.baseRef + ':knowledge/automation/config.json'], { cwd: root, encoding: 'utf8' }))
+  const approvalRequired = baseConfig.publication_requires_user_approval === true && result.decision === 'AUTO_PUBLISH_ELIGIBLE'
+  if (approvalRequired) {
+    result.decision = 'HUMAN_REVIEW_REQUIRED'
+    result.reasons = ['PUBLICATION_APPROVAL_REQUIRED']
+  }
   if (result.decision !== 'HUMAN_REVIEW_REQUIRED' && result.requires_human !== true) {
     console.log(JSON.stringify({ status: 'NO_HUMAN_REVIEW', brief_id: brief.id, decision: result.decision }))
     return

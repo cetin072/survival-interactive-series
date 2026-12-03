@@ -6,9 +6,10 @@ const webRoot = resolve(import.meta.dirname, '../web')
 const output = join(webRoot, 'dist/deploy-meta.json')
 
 const isNetlify = process.env.NETLIFY === 'true'
-const commitRef = process.env.COMMIT_REF || process.env.GITHUB_SHA || 'local'
-const context = process.env.CONTEXT || (process.env.GITHUB_ACTIONS ? 'github-ci' : 'local')
-const provider = isNetlify ? 'netlify' : (process.env.GITHUB_ACTIONS ? 'github-actions' : 'local')
+const isPages = process.env.CF_PAGES === '1'
+const commitRef = process.env.COMMIT_REF || process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 'local'
+const context = process.env.CONTEXT || (isPages ? (process.env.CF_PAGES_BRANCH === 'main' ? 'production' : 'preview') : process.env.GITHUB_ACTIONS ? 'github-ci' : 'local')
+const provider = isNetlify ? 'netlify' : isPages ? 'cloudflare-pages' : process.env.GITHUB_ACTIONS ? 'github-actions' : 'local'
 
 if (isNetlify && !shaPattern.test(commitRef)) {
   throw new Error('NETLIFY_COMMIT_REF_INVALID')

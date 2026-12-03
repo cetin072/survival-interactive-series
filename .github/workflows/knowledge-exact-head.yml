@@ -132,9 +132,10 @@ jobs:
         working-directory: .
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
-          import { readFileSync } from 'node:fs'
-          const config = JSON.parse(readFileSync('knowledge/automation/config.json', 'utf8'))
-          const enabled = config.publication_mode === 'AUTO_LOW_RISK' && config.auto_publish_enabled === true
+          import { execFileSync } from 'node:child_process'
+          const config = JSON.parse(execFileSync('git', ['show', 'origin/main:knowledge/automation/config.json'], { encoding: 'utf8' }))
+          const enabled = config.publication_mode === 'AUTO_LOW_RISK' &&
+            config.auto_publish_enabled === true && config.publication_requires_user_approval !== true
           console.log(`auto_publish=${enabled ? 'true' : 'false'}`)
           NODE
 
@@ -147,7 +148,7 @@ jobs:
           BRIEF_ID: ${{ inputs.brief_id }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
-          BODY="$(printf 'Exact publication-head validation PASS for `%s` at `%s`. Knowledge tests/check/build, release gate, article/index/sitemap verification all passed. SHADOW mode: no merge or Production publication was performed.' "$BRIEF_ID" "$EXPECTED_SHA")"
+          BODY="$(printf 'Exact publication-head validation PASS for `%s` at `%s`. Knowledge tests/check/build, release gate, article/index/sitemap verification all passed. Waiting for publication approval.' "$BRIEF_ID" "$EXPECTED_SHA")"
           gh pr comment "$PR_NUMBER" --body "$BODY"
 
       - name: Require AUTO publication merge credential

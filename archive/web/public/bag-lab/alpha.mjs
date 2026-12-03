@@ -157,6 +157,7 @@ $('editor-form').addEventListener('submit',async event=>{
   busy=true;readiness();$('editor-error').hidden=true;message('기기에 저장 중입니다. 창을 닫지 마세요.');
   try{
     const next=candidate();record=await saveBagWithReminders(next,editBase.revision);
+    if(editBase.revision===0&&record.revision>0)document.dispatchEvent(new Event('bag-first-save'));
     const copy=mode==='preset'?'준비할 목록이 만들어졌어요. 실물 수량과 제품 기한을 확인하세요.':mode==='add'?'내 생존가방 관리가 시작됐어요.':mode==='order'?'주문을 기록했어요. 실제 가방 수량은 그대로입니다.':'변경 내용을 기록했어요.';
     $('editor').close();filter='all';showScreen('inventory');draw();message(record.revision===editBase.revision?'변경 사항이 없어 기존 기록을 유지했습니다.':copy+' 이 브라우저에 저장됨 · 버전 '+record.revision);
   }catch(error){$('editor-error').hidden=false;$('editor-error').textContent=error.message;message('저장하지 못했습니다. 기존 기록을 유지했습니다. '+error.message,true);}

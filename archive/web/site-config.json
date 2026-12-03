@@ -1,0 +1,25 @@
+{
+  "SITE_NAME": "바로대비",
+  "BASE_URL": "https://barodaebi.pages.dev",
+  "DESCRIPTION": "바로 쓰는 재난 대비",
+  "ADS_ENABLED": false,
+  "THEME": {
+    "brand": "#243754",
+    "brand-strong": "#142234",
+    "brand-tint": "#e8eef7",
+    "bg": "#f7f8fa",
+    "surface": "#ffffff",
+    "line": "#d6dce6",
+    "ink": "#142234",
+    "muted": "#465468",
+    "error": "#8b2546",
+    "accent": "#a33b12",
+    "accent-tint": "#fcece4"
+  },
+  "CATEGORIES": {
+    "life": { "name": "생활 대비", "accent": "#26594a", "tint": "#e7f1ed" },
+    "bag": { "name": "물품 가이드", "accent": "#a33b12", "tint": "#fcece4" },
+    "organizations": { "name": "단체·시설 운영", "accent": "#405274", "tint": "#e9eef8" },
+    "story": { "name": "이야기", "accent": "#674071", "tint": "#f2eaf4" }
+  }
+}

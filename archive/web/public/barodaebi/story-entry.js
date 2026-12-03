@@ -1,0 +1,18 @@
+// Legacy URLs use the query string (or root search hash) to select the React app.
+const { script, style } = document.currentScript.dataset
+if (new URLSearchParams(location.search).has('view') || location.hash === '#site-search') {
+  const css = document.createElement('link')
+  css.rel = 'stylesheet'
+  css.href = style
+  document.head.append(css)
+  const app = document.createElement('div')
+  app.id = 'root'
+  document.body.append(app)
+  const entry = document.createElement('script')
+  entry.type = 'module'
+  entry.src = script
+  entry.addEventListener('load', () => {
+    document.getElementById('static-site').hidden = true
+  })
+  document.head.append(entry)
+}
