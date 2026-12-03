@@ -93,7 +93,7 @@ def main():
           page.locator('.catalog-explain').first.locator('summary').click()
           with page.expect_popup() as opened:page.locator('[data-item-knowledge="guide-01"]').first.click()
           popup=opened.value;popup.wait_for_load_state('networkidle')
-          expect(popup.locator('h1')).to_contain_text('방수 서류 파우치')
+          expect(popup.locator('h1')).to_have_text(first['title'])
           popup.close()
           assert landing.await_bag(page)==before
           assert not errors,errors

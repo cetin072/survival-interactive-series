@@ -1,6 +1,6 @@
 """Real Chromium gate for BAG-SIDE-01 personal Alpha. SYNTHETIC test data only.
 Local execution serves only archive/web/public. Optional Preview requires exact SHA.
-Only public knowledge responses are read from Production; no user database, scheduler or external write is used.
+Article links are verified on the same local build or exact preview as the BAG.
 """
 from __future__ import annotations
 from functools import partial
@@ -8,7 +8,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from tempfile import TemporaryDirectory
-import json, os, time, urllib.request
+import json, os, time
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parent.parent/'web'/'public'
@@ -134,20 +135,21 @@ def check_more_screen(page,width):
     expect(page.locator('.file-button')).to_contain_text('백업 파일 불러오기')
     expect(page.locator('#import')).to_have_attribute('accept','.json,application/json')
     assert 'JSON' not in page.locator('#panel-settings').inner_text()
-    # Public article/catalog must be real HTML responses, without leaving or writing the BAG.
-    public_origin=json.loads((ROOT.parent/'site-config.json').read_text())['BASE_URL']
+    # Check the actual linked response, including local builds before branding.
     for link in page.locator('a.settings-link').all():
-        assert link.get_attribute('target')=='_blank' and 'noopener' in link.get_attribute('rel')
         href=link.get_attribute('href')
-        with urllib.request.urlopen(public_origin+href,timeout=20) as response:
-            assert response.status==200 and 'text/html' in response.headers.get('content-type','')
-            document=response.read().decode()
-            assert f'<link rel="canonical" href="{public_origin}{href}">' in document,'must reach the linked page'
-            expected_content='<article class="reader' if href.endswith('emergency-supplies-inventory/') else '<h1>생존 지식</h1>'
-            assert expected_content in document,'article or catalog content is missing'
+        assert link.get_attribute('target')=='_blank' and 'noopener' in link.get_attribute('rel')
         with page.expect_popup() as popup_info: link.click()
         popup=popup_info.value;popup.wait_for_load_state('domcontentloaded')
-        assert popup.url.endswith(link.get_attribute('href'))
+        response=page.request.get(popup.url)
+        assert response.status==200 and 'text/html' in response.headers.get('content-type','')
+        assert urlsplit(popup.url).path==href
+        assert urlsplit(popup.locator('link[rel="canonical"]').get_attribute('href')).path==href
+        if href.endswith('emergency-supplies-inventory/'):
+            expect(popup.locator('main article h1').first).to_be_visible()
+            expect(popup.locator('main article a[download]').first).to_be_visible()
+        else:
+            expect(popup.locator('main h1')).to_have_text('생존 지식')
         popup.close();assert stored(page)==before,'knowledge navigation must preserve BAG records'
     details=page.locator('[aria-labelledby="settings-guide-title"] .settings-details')
     assert not details.evaluate('(el)=>el.open'),'long guidance should be folded initially'
