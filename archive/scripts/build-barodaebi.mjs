@@ -16,9 +16,6 @@ const inventory = '/knowledge/emergency-supplies-inventory/'
 const organizationPath = '/knowledge/organizations/'
 const bagPath = '/knowledge/bag/'
 const bagIntro = '/bag/'
-const story = '/?view=story'
-const wiki = '/?view=wiki-preview&page=worlds'
-const resources = '/?view=tools'
 const data = await loadKnowledge()
 const general = (await publicBriefs(data)).map(brief => ({
   ...brief, href: `/knowledge/${brief.slug}/`, title: brief.label || brief.title,
@@ -46,8 +43,7 @@ const palette = Object.entries(CATEGORIES).map(([key, color]) =>
 await write('barodaebi/theme.css', `:root{${styles};--cat-accent:var(--brand);--cat-accent-strong:var(--brand-strong);--cat-tint:var(--brand-tint);--cat-bg:var(--bg)}\n${palette}\n`)
 
 const mainNav = `<header class="site-header"><div class="shell"><a class="wordmark" href="/">${SITE_NAME}</a>
-<nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}
-<details class="site-more"><summary>더보기</summary><div>${titleLink(organizationPath, '단체·시설 운영')}${titleLink(story, '이야기')}${titleLink(wiki, '세계관 위키')}${titleLink(resources, '자료실')}</div></details></nav></div></header>`
+<nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}${titleLink(organizationPath, '단체·시설 운영')}</nav></div></header>`
 const footer = `<footer class="site-footer"><div class="shell">
 ${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
 const css = ['theme', 'site-template-v1', 'site'].map(name =>
@@ -82,7 +78,7 @@ const oldHome = await read('index.html')
 const bundle = oldHome.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/)?.[1]
 const oldStyle = oldHome.match(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/)?.[1]
 if (!bundle || !oldStyle) throw new Error('Missing archive app assets')
-await write('archive-app.html', oldHome)
+await write('archive-app.html', oldHome.replace('</head>', '<meta name="robots" content="noindex,follow"></head>'))
 const archiveEntry = `<script defer src="/barodaebi/story-entry.js" data-script="${esc(bundle)}" data-style="${esc(oldStyle)}"></script>`
 const buildRef = oldHome.match(/<meta name="archive-build-ref"[^>]+>/)?.[0] ?? ''
 await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, extra: archiveEntry + buildRef,
@@ -93,7 +89,7 @@ await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCR
 ${searchBox}
 <section class="section" data-category="life">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 글 전체')}${rowList(life.slice(0, 5))}</section>
 <section class="section" data-category="bag">${heading('items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items.slice(0, 5))}</section>
-<p class="minor-links">${titleLink(organizationPath, '단체·시설 운영 자료')} · ${titleLink(story, '이야기(생존일기)')}</p>` }))
+<p class="minor-links">${titleLink(organizationPath, '단체·시설 운영 자료')}</p>` }))
 await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 지식', description: '공식 자료를 바탕으로 정리한 생활 속 재난 대비 가이드입니다.',
   body: `<h1>생존 지식</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '생활 대비')}${titleLink(bagPath, '물품 가이드')}${titleLink(organizationPath, '단체·시설 운영')}</nav>
 <section class="section">${heading('life', '생활 대비')}${rowList(life)}</section>
@@ -146,7 +142,7 @@ for (const brief of general) {
   const choices = [...new Set([...(brief.related_brief_ids ?? []), ...general.filter(x => x.category === brief.category).map(x => x.id)])]
     .filter(id => id !== brief.id).map(id => general.find(x => x.id === id)).filter(Boolean)
   article = article.replace(/<section class="knowledge-guide-related"><h2>관련 글<\/h2>[\s\S]*?<\/section>/, '')
-    .replace('관련 이야기 · 작품 속 장면', '이 질문이 나온 이야기')
+    .replace(/<section class="knowledge-guide-related" aria-label="창작 이야기로 이어보기">[\s\S]*?<\/section>/, '')
     .replace(/<footer class="knowledge-guide-footer"><p>([\s\S]*?)<\/p>[\s\S]*?<\/footer>/, '<p class="article-note">$1</p>')
   const datePublished = date(brief.published_at)
   const dateModified = date(brief.updated_at)
@@ -250,7 +246,7 @@ const previousPaths = [...oldSiteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, h
 const paths = [...new Set([...previousPaths, organizationPath, ...pages.map(([path]) => path)])]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc></url>`).join('\n')}\n</urlset>\n`)
-await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /archive-app\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`)
+await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`)
 await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n## 공개 지식\n\n${all.map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}\n`)
 // The Cloudflare public site keeps operator features deferred. The existing
 // archive app and the legacy Netlify operator flows remain available in code.
@@ -264,7 +260,7 @@ if (process.env.CF_PAGES === '1') {
 } else {
   await write('_redirects', '/operator / 200\n/operator/* / 200\n')
 }
-await write('_routes.json', JSON.stringify({ version: 1, include: ['/api/metrics/*'], exclude: [] }))
+await write('_routes.json', JSON.stringify({ version: 1, include: ['/', '/api/metrics/*'], exclude: [] }))
 await write('_headers', `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

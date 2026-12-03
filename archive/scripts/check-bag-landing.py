@@ -43,8 +43,9 @@ def home(page,base,label,width):
     expect(page.get_by_role('searchbox',name='사이트 검색')).to_be_visible()
     expect(page.get_by_role('heading',name='준비 도구',exact=True)).to_be_visible()
     menu=page.locator('.site-header nav')
-    for href in ['/knowledge/','/?view=tools','/?view=story','/?view=wiki-preview&page=worlds','/bag/']:
+    for href in ['/knowledge/','/knowledge/bag/','/bag/','/knowledge/organizations/']:
         assert menu.locator(f'a[href="{href}"]').count()==1
+    assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
     page.screenshot(path=str(REPORT/f'{label}-home-{width}.png'),full_page=True)
     menu.get_by_role('link',name='생존가방',exact=True).click()

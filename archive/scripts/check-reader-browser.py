@@ -332,24 +332,28 @@ def audit_world_wiki(page, base: str, width: int, screenshots: str | None):
     expect(page.get_by_role('searchbox', name='사이트 검색')).to_be_visible()
     assert page.locator('#root').count() == 0, 'Static home must not load the story app'
 
-    def open_static_world():
-        tap(static_home.get_by_text('더보기', exact=True), mobile)
-        tap(static_home.get_by_role('link', name='세계관 위키', exact=True), mobile)
-
-    open_static_world()
+    archived = 'a[href*="view="], a[href^="/archive-app"]'
+    expect(static_home.locator(archived)).to_have_count(0)
+    expect(page.locator('#static-site').locator(archived)).to_have_count(0)
+    page.goto(query_url(base, view='wiki-preview', page='worlds'))
     expect(page.locator('.world-wiki-card')).to_have_count(len(BOOKS))
     no_overflow(page)
     for item in page.locator('.wiki-topbar nav a').all():
         box = item.bounding_box()
         assert box and box['x'] >= -1 and box['x'] + box['width'] <= width + 1, 'Menu clipped'
     capture('lobby')
-    # Round-trip between the new static navigation and the existing Wiki.
-    page.goto(base.rstrip('/') + '/knowledge/emergency-supplies-inventory/')
-    open_static_world()
-    expect(page.locator('.world-wiki-card')).to_have_count(len(BOOKS))
+    # The archive still links to public knowledge, while public pages omit
+    # archive entry points, including the editorial cross-links.
     tap(page.locator('.wiki-topbar nav').get_by_role('link', name='생존 지식', exact=True), mobile)
     expect(page.get_by_role('heading', name='생존 지식', exact=True)).to_be_visible()
-    open_static_world()
+    expect(page.locator('#static-site').locator(archived)).to_have_count(0)
+    page.goto(base.rstrip('/') + '/knowledge/emergency-supplies-inventory/')
+    expect(page.locator('#static-site').locator(archived)).to_have_count(0)
+    expect(page.locator('a[download][href$=".xlsx"]').first).to_be_visible()
+    page.goto(query_url(base, view='tools'))
+    expect(page.get_by_role('heading', name='자료실', exact=True)).to_be_visible()
+    expect(page.locator('a[download][href$=".xlsx"]').first).to_be_visible()
+    page.goto(query_url(base, view='wiki-preview', page='worlds'))
     expect(page.locator('.world-wiki-card')).to_have_count(len(BOOKS))
 
     for chronicle in BOOKS:
