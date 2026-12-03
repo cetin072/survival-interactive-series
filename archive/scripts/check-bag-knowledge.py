@@ -27,19 +27,19 @@ def main():
           assert len({item['href'] for item in articles})==len(articles)
           response=page.goto(url('/knowledge/'),wait_until='networkidle');assert response.status==200
           section=page.locator('#knowledge-bag-items')
-          expect(section.locator('h2')).to_have_text('물품별 생존지식')
-          hrefs=set(section.locator('a[href^="/knowledge/bag/"]').evaluate_all('(els)=>els.map(el=>el.getAttribute("href"))'))
+          expect(section.locator('h2')).to_have_text('물품 가이드')
+          hrefs=set(section.locator('a[href^="/knowledge/bag/"]:not([href="/knowledge/bag/"])').evaluate_all('(els)=>els.map(el=>el.getAttribute("href"))'))
           assert {item['href'] for item in articles}==hrefs
           listing=page.goto(url('/knowledge/bag/'),wait_until='networkidle')
           assert listing.status==200
-          expect(page.locator('h1')).to_have_text('비상대비 물품별 생존지식')
+          expect(page.locator('h1')).to_have_text('물품 가이드')
           for item in articles:
             response=page.goto(url(item['href']),wait_until='networkidle')
             assert response.status==200,item
             expect(page.locator('h1')).to_have_text(item['title'])
             expect(page.get_by_role('heading',name='지금 30초 점검')).to_be_visible()
             expect(page.get_by_role('heading',name='이 물품을 직접 준비하고 관리하려면?')).to_be_visible()
-            assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://survival-diary-archive.netlify.app'+item['href']
+            assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://barodaebi.pages.dev'+item['href']
             assert page.locator('meta[name="robots"]').get_attribute('content')=='index,follow'
             if preview:assert 'noindex' in response.headers.get('x-robots-tag','')
             body=page.locator('body').inner_text()
@@ -58,7 +58,7 @@ def main():
           # The article is discoverable without the app. Opening its CTA does not register stock.
           first=next(item for item in articles if item['id']=='guide-01')
           page.goto(url(first['href']),wait_until='networkidle')
-          page.locator('.bag-article-cta>a').click()
+          page.locator('.bag-article-cta a').click()
           expect(page.locator('[data-command="add"]').first).to_be_enabled()
           assert (landing.await_bag(page))['revision']==0
           # Use real V1 IDs and an arbitrary local item: only matching inventory gets the link.

@@ -8,8 +8,8 @@
 .site-more[open] div {background:var(--surface);position:absolute;inset-inline-end:0;z-index:2;min-width:10rem;border:1px solid var(--line);border-radius:var(--radius-control);box-shadow:0 8px 24px #14223420}
 .site-more[open] div a {display:flex}
 #static-site>main {padding-block:var(--sp-6) var(--sp-7)}
-#static-site .hero {display:block;background:var(--brand-tint);border-color:var(--line)}
-#static-site .hero p {margin-top:var(--sp-2);color:var(--muted)}
+#static-site > main:not(.bag-landing) .hero {display:block;background:var(--brand-tint);border-color:var(--line)}
+#static-site > main:not(.bag-landing) .hero p {margin-top:var(--sp-2);color:var(--muted)}
 #static-site .tool-card {grid-template-columns:1fr;min-height:9rem;color:var(--ink);border-top:4px solid var(--cat-accent)}
 #static-site .tool-card .card-cta {grid-column:auto}
 #static-site .article-row {grid-template-columns:auto minmax(0,1fr) auto}

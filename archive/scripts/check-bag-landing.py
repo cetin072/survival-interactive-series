@@ -27,22 +27,29 @@ def overflow(page):
 def home(page,base,label,width):
     response=page.goto(base+'/?ntl-drawer-state=hidden',wait_until='networkidle')
     assert response.status==200
-    expect(page.get_by_role('heading',name='일상과 비상상황에 필요한 생존 지식')).to_be_visible()
-    assert page.get_by_role('textbox',name='통합 검색').count()==1
-    for href in ['/knowledge/','/?view=tools','/?view=story']:
-        assert page.locator(f'.wiki-topbar a[href="{href}"]').count()==1
-    assert page.locator('.wiki-topbar nav a').count()==(4 if label=='before' else 5)
-    expect(page.get_by_role('heading',name='먼저 읽어볼 지식')).to_be_visible()
-    expect(page.get_by_role('heading',name='생존 이야기',exact=True)).to_be_visible()
-    if label!='before':
-        card=page.locator('section[aria-labelledby="wiki-home-bag-title"] a[href="/bag/"]')
-        assert card.count()==1
-        assert page.locator('#wiki-resource-title').evaluate('(el)=>el.getBoundingClientRect().top') < card.evaluate('(el)=>el.getBoundingClientRect().top')
-        page.screenshot(path=str(REPORT/f'{label}-home-{width}.png'),full_page=True)
-        card.click();expect(page.locator('h1')).to_contain_text('준비는 한 번,')
-    else:
+    if label=='before':
+        expect(page.get_by_role('heading',name='일상과 비상상황에 필요한 생존 지식')).to_be_visible()
+        assert page.get_by_role('textbox',name='통합 검색').count()==1
+        for href in ['/knowledge/','/?view=tools','/?view=story']:
+            assert page.locator(f'.wiki-topbar a[href="{href}"]').count()==1
+        assert page.locator('.wiki-topbar nav a').count()==4
+        expect(page.get_by_role('heading',name='먼저 읽어볼 지식')).to_be_visible()
+        expect(page.get_by_role('heading',name='생존 이야기',exact=True)).to_be_visible()
         assert page.locator('section[aria-labelledby="wiki-home-bag-title"] a[href="/bag/"]').count()==0
         page.screenshot(path=str(REPORT/f'before-home-{width}.png'),full_page=True)
+        return
+
+    expect(page.get_by_role('heading',name='바로대비',exact=True)).to_be_visible()
+    expect(page.get_by_role('searchbox',name='사이트 검색')).to_be_visible()
+    expect(page.get_by_role('heading',name='준비 도구',exact=True)).to_be_visible()
+    menu=page.locator('.site-header nav')
+    for href in ['/knowledge/','/?view=tools','/?view=story','/?view=wiki-preview&page=worlds','/bag/']:
+        assert menu.locator(f'a[href="{href}"]').count()==1
+    assert page.locator('#root').count()==0
+    page.screenshot(path=str(REPORT/f'{label}-home-{width}.png'),full_page=True)
+    menu.get_by_role('link',name='생존가방',exact=True).click()
+    expect(page.locator('h1')).to_contain_text('준비는 한 번,')
+
 
 def landing(browser,base,width,height,label):
     ctx=browser.new_context(viewport={'width':width,'height':height},locale='ko-KR')
@@ -54,8 +61,8 @@ def landing(browser,base,width,height,label):
     assert page.locator('meta[name="robots"]').get_attribute('content')=='index,follow'
     if label=='preview':assert 'noindex' in response.headers.get('x-robots-tag','').lower()
     assert page.locator('meta[name="description"]').get_attribute('content')
-    assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://survival-diary-archive.netlify.app/bag/'
-    assert page.locator('meta[property="og:image"]').get_attribute('content')=='https://survival-diary-archive.netlify.app/bag/share.png'
+    assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://barodaebi.pages.dev/bag/'
+    assert page.locator('meta[property="og:image"]').get_attribute('content')=='https://barodaebi.pages.dev/bag/share.png'
     image=ctx.request.get(base+'/bag/share.png')
     assert image.status==200 and image.headers.get('content-type','').startswith('image/png')
     png=image.body()

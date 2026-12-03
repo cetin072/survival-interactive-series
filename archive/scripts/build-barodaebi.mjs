@@ -1,5 +1,5 @@
-
-import { mkdir, readFile, writeFile, access } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
+import { writeBagShell } from './build-bag-pwa.mjs'
 import { loadKnowledge } from './lib/knowledge-content.mjs'
 import { publicBriefs } from './lib/knowledge-public.mjs'
 import { approvedBagArticles } from './lib/bag-item-publication.mjs'
@@ -17,6 +17,7 @@ const organizationPath = '/knowledge/organizations/'
 const bagPath = '/knowledge/bag/'
 const bagIntro = '/bag/'
 const story = '/?view=story'
+const wiki = '/?view=wiki-preview&page=worlds'
 const resources = '/?view=tools'
 const data = await loadKnowledge()
 const general = (await publicBriefs(data)).map(brief => ({
@@ -46,10 +47,11 @@ await write('barodaebi/theme.css', `:root{${styles};--cat-accent:var(--brand);--
 
 const mainNav = `<header class="site-header"><div class="shell"><a class="wordmark" href="/">${SITE_NAME}</a>
 <nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}
-<details class="site-more"><summary>더보기</summary><div>${titleLink(organizationPath, '단체·시설 운영')}${titleLink(story, '이야기')}${titleLink(resources, '자료실')}</div></details></nav></div></header>`
+<details class="site-more"><summary>더보기</summary><div>${titleLink(organizationPath, '단체·시설 운영')}${titleLink(story, '이야기')}${titleLink(wiki, '세계관 위키')}${titleLink(resources, '자료실')}</div></details></nav></div></header>`
 const footer = `<footer class="site-footer"><div class="shell">
 ${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
-const css = `<link rel="stylesheet" href="/barodaebi/theme.css"><link rel="stylesheet" href="/barodaebi/site-template-v1.css"><link rel="stylesheet" href="/barodaebi/site.css">`
+const css = ['theme', 'site-template-v1', 'site'].map(name =>
+  `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
 const schema = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
 function page({ path, title, description, body, category = 'life', structured = '', extra = '', index = true, klass = '' }) {
@@ -94,7 +96,8 @@ ${searchBox}
 <p class="minor-links">${titleLink(organizationPath, '단체·시설 운영 자료')} · ${titleLink(story, '이야기(생존일기)')}</p>` }))
 await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 지식', description: '공식 자료를 바탕으로 정리한 생활 속 재난 대비 가이드입니다.',
   body: `<h1>생존 지식</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '생활 대비')}${titleLink(bagPath, '물품 가이드')}${titleLink(organizationPath, '단체·시설 운영')}</nav>
-<section class="section">${heading('life', '생활 대비')}${rowList(life)}</section>` }))
+<section class="section">${heading('life', '생활 대비')}${rowList(life)}</section>
+<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '전체 보기')}${rowList(items)}</section>` }))
 await write('knowledge/organizations/index.html', page({ path: organizationPath, title: '단체·시설 운영', category: 'organizations',
   description: '소규모 조직과 시설이 비상운영을 준비할 때 참고할 자료 모음입니다.',
   body: `<h1>단체·시설 운영</h1><p class="lead">공동체와 조직의 비상운영 준비 자료를 한곳에 모았습니다.</p><div class="section">${rowList(organizations)}</div>` }))
@@ -176,7 +179,7 @@ for (const item of items) {
   await write(item.href.slice(1) + 'index.html', page({ path: item.href, title: item.title, description: item.summary,
     category: 'bag', klass: 'article-shell', structured: articleSchemas(item, published),
     body: `${crumb(item, bagPath, '물품 가이드')}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
-<div class="actions"><a class="btn primary" href="${bagApp}?catalog=${item.id}">내 가방에 기록하기</a></div>
+<section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><div class="actions"><a class="btn primary" href="${bagApp}?catalog=${item.id}">내 가방에 기록하기</a></div></section>
 <section class="checklist"><h2>지금 30초 점검</h2>${check[1]}</section>${content}
 <section><h2>근거 자료</h2>${checked ? `<p>자료 확인일 <time datetime="${checked}">${checked}</time></p>` : ''}${sources[1]}</section>${related(links)}</article>` }))
 }
@@ -190,10 +193,25 @@ const landing = bagBody.replaceAll(oldOrigin, BASE_URL)
   .replace('ONE BAG.<br>ONE HABIT.', '가방 하나,<br>점검하는 습관.')
 await write('bag/index.html', page({ path: bagIntro, title: '나의 생존가방', category: 'bag',
   description: '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.', klass: 'bag-landing',
-  extra: '<link rel="stylesheet" href="/bag/bag.css"><script type="module" src="/bag-lab/pwa.mjs"></script>',
+  extra: `<link rel="stylesheet" href="/bag/bag.css"><script type="module" src="/bag-lab/pwa.mjs"></script>
+<meta property="og:image" content="${BASE_URL}/bag/share.png"><meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="나의 생존가방">`,
   body: icons + landing }))
 const bagAlpha = await read('bag-lab/alpha.html')
-await write('bag-lab/alpha.html', bagAlpha.replace('</head>', '<link rel="stylesheet" href="/barodaebi/theme.css"><link rel="stylesheet" href="/barodaebi/app.css">' + metricScript + '</head>').replace('ONE BAG · ONE HABIT', '가방과 점검 습관'))
+// Keep the styled online and offline BAG shell byte-identical.
+for (const name of ['theme.css', 'app.css', 'metrics.js', 'ui.woff2']) {
+  await copyFile(new URL('barodaebi/' + name, dist), new URL('bag-lab/barodaebi-' + name, dist))
+}
+await write('bag-lab/barodaebi-app.css', (await read('bag-lab/barodaebi-app.css')).replace('./ui.woff2', './barodaebi-ui.woff2'))
+const bagShare = await read('bag-lab/pwa.mjs')
+await write('bag-lab/pwa.mjs', bagShare.replaceAll(oldOrigin, BASE_URL).replace('나의 생존가방 | 생존일기', '나의 생존가방 | ' + SITE_NAME))
+await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
+  '<link rel="stylesheet" href="/bag-lab/barodaebi-theme.css"><link rel="stylesheet" href="/bag-lab/barodaebi-app.css">' +
+  '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>').replace('ONE BAG · ONE HABIT', '가방과 점검 습관'))
+await writeBagShell(new URL('bag-lab/', dist), {
+  extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js', 'barodaebi-ui.woff2'],
+})
 const pages = [
   ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 가방 기록과 비상용품 재고표로 준비 상황을 확인할 수 있습니다.'],
   ['/privacy/', '개인정보처리방침', '가방에 입력한 물품과 수량, 점검일은 사용한 브라우저에 저장됩니다. 사이트 주소나 브라우저가 바뀌면 이전 기록이 자동으로 넘어오지 않습니다. 이 버전은 광고를 송출하거나 광고용 쿠키를 사용하지 않습니다. 방문 통계를 사용할 때는 입력한 물품과 수량을 전송하지 않습니다.'],

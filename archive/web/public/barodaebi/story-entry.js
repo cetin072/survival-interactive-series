@@ -13,6 +13,8 @@ if (new URLSearchParams(location.search).has('view') || location.hash === '#site
   entry.src = script
   entry.addEventListener('load', () => {
     document.getElementById('static-site').hidden = true
+    document.querySelectorAll('[data-static-style]').forEach(link => link.remove())
+    document.body.removeAttribute('data-category')
   })
   document.head.append(entry)
 }
