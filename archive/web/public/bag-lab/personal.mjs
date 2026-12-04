@@ -84,7 +84,7 @@ export function removeBatch(bag,itemId,batchId) {
 export function stockChange(bag,itemId,action,{quantity,batchId,batch,separate=false}={}) {
   const next=validateBag(bag), item=next.items.find(x=>x.id===itemId);
   if(!item) fail('물품을 찾지 못했습니다.');
-  if(action==='put') {
+  if(action==='put'||action==='pack') {
     number(batch?.quantity,1,9999,'실제로 넣은 수량');
     if(typeof separate!=='boolean') fail('별도 묶음 선택이 올바르지 않습니다.');
     // Validate the incoming record BEFORE matching, so a malformed date, ID or
@@ -96,13 +96,15 @@ export function stockChange(bag,itemId,action,{quantity,batchId,batch,separate=f
     const existing=separate?null:item.batches.find(current=>
       current.dateType===batch.dateType &&
       current.markedUntil===batch.markedUntil &&
-      current.nextInspection===batch.nextInspection &&
+      (current.nextInspection===batch.nextInspection || (action==='pack' && current.id.startsWith('draft-') && !batch.nextInspection)) &&
       (current.packedAt??null)===(batch.packedAt??null) &&
       (current.lastCheckedAt??null)===(batch.lastCheckedAt??null)
     );
-    if(existing) existing.quantity+=batch.quantity;
+    const draft=action==='pack' && item.batches.find(b=>b.id.startsWith('draft-') && !b.quantity && !b.packedAt && !b.markedUntil);
+    if(draft) Object.assign(draft,batch,{id:draft.id,nextInspection:draft.nextInspection});
+    else if(existing) existing.quantity+=batch.quantity;
     else item.batches.push(copy(batch));
-    item.orderedQuantity=Math.max(0,item.orderedQuantity-batch.quantity);
+    if(action==='put') item.orderedQuantity=Math.max(0,item.orderedQuantity-batch.quantity);
   } else {
     number(quantity,1,9999,'수량');
     if(action==='take') {

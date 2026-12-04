@@ -390,3 +390,10 @@ footer{font-size:12px}
 .refill-row button,.task-row button,.personal-item button,.primary-action{font-size:16px;min-height:44px}
 .next-banner#next-check{color:#24384d;border:0;padding-top:4px}
 .stats .stat-value{font-size:28px}.stats .stat-label{font-size:14px}
+
+.stock-actions{display:flex;align-items:center;gap:.5rem;margin-block:.65rem}
+.stock-actions button{min-height:44px;font-size:1rem}
+.stock-actions [data-mode="pack"]{background:var(--ink,#172f49);color:white}
+.stock-actions [data-mode="delete"]{margin-inline-start:auto}
+.clear-bag{justify-self:end}
+.item-menu summary{cursor:pointer}
