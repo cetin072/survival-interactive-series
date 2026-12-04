@@ -57,6 +57,7 @@ def home(page,base,label,width):
         return page.locator('.site-header,.wordmark,.site-header nav a').evaluate_all(
             '(els)=>els.map(el=>el.getBoundingClientRect().toJSON())')
     original=header_boxes()
+    assert original[1]['y']==original[-1]['y'],(width,'main menu wrapped below logo')
     for name in ['생존 지식','물품 가이드','생존가방']:
         menu.get_by_role('link',name=name,exact=True).click()
         expect(menu.locator('[aria-current="page"]')).to_have_text(name)

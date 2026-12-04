@@ -38,6 +38,9 @@
   .site-header .wordmark {font-size:18px;gap:6px}
   .site-header nav a {font-size:14px;white-space:nowrap}
 }
+@media(max-width:359px) {
+  .site-header .shell {width:calc(100% - 2 * var(--sp-2));gap:var(--sp-1)}
+}
 .plain-guide > section {margin-block:var(--sp-6)}
 .plain-guide section h2 {margin-bottom:var(--sp-2)}
 .plain-guide section p + p {margin-top:var(--sp-2)}
