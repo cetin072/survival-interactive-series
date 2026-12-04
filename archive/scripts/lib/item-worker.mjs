@@ -82,7 +82,7 @@ export function stateAt(ref, briefs) {
 }
 export const kstDay = iso => new Date(Date.parse(iso)+9*3600000).toISOString().slice(0,10)
 function publishedDay(ref, path) {
-  const line = git('log','--first-parent','--diff-merges=first-parent','--diff-filter=A','--format=%H %cI',ref,'--',path).split('\n').at(-1)
+  const line = git('log','--first-parent','--diff-merges=first-parent','--no-patch','--diff-filter=A','--format=%H %cI',ref,'--',path).split('\n').at(-1)
   assert(line, '공개 이력을 확인할 수 없음 ' + path)
   const [sha,instant]=line.split(' ')
   if (git('rev-parse','--is-shallow-repository')==='true') {
