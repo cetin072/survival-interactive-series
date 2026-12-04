@@ -1,4 +1,4 @@
-import { retired, gonePage } from '../../../content/barodaebi/retired-knowledge.mjs'
+import { retired, gonePage } from '../../lib/retired-knowledge.mjs'
 
 export function onRequest({ request, next }) {
   const url = new URL(request.url)

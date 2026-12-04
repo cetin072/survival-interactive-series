@@ -1,7 +1,7 @@
 import { rm, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
 import { writeBagShell } from './build-bag-pwa.mjs'
 import { loadKnowledge } from './lib/knowledge-content.mjs'
-import { retired, gonePage } from '../content/barodaebi/retired-knowledge.mjs'
+import { retired, gonePage } from '../web/lib/retired-knowledge.mjs'
 import { isHouseholdBrief, publicBriefs } from './lib/knowledge-public.mjs'
 import { approvedBagArticles } from './lib/bag-item-publication.mjs'
 import { esc } from './lib/bag-item-article.mjs'
@@ -319,7 +319,10 @@ if (process.env.CF_PAGES === '1') {
   }
   await write('_redirects', [...rules, '/operator / 200', '/operator/* / 200', ''].join('\n'))
 }
-await write('_routes.json', JSON.stringify({ version: 1, include: ['/', '/api/metrics/*', ...Object.keys(retired).map(slug => `/knowledge/${slug}*`)], exclude: [] }))
+const retiredFunctionPaths = Object.keys(retired).flatMap(slug =>
+  ['', '/', '/index.html'].map(suffix => `/knowledge/${slug}${suffix}`)
+)
+await write('_routes.json', JSON.stringify({ version: 1, include: ['/', '/api/metrics/*', ...retiredFunctionPaths], exclude: [] }))
 await write('_headers', `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
