@@ -1,5 +1,5 @@
 :root {scrollbar-gutter:stable}
-.site-header .wordmark {color:var(--brand-strong);font-size:1.25rem;text-decoration:none}
+.site-header .wordmark {color:var(--brand-strong);font-size:var(--fs-h2);text-decoration:none}
 .site-header .shell {min-height:64px;gap:var(--sp-2)}
 .site-header nav {gap:var(--sp-2)}
 .site-header nav a[aria-current] {color:var(--brand);text-decoration:underline;text-underline-offset:.3em}
@@ -35,8 +35,8 @@
 #static-site .bag-landing .how-section,#static-site .bag-landing .final-cta {padding-inline:1rem}
 #static-site .bag-landing .primary-cta {background:var(--accent);color:white}
 @media(max-width:440px) {
-  .site-header .wordmark {font-size:18px;gap:6px}
-  .site-header nav a {font-size:14px;white-space:nowrap}
+  .site-header .wordmark {font-size:var(--fs-body);gap:6px}
+  .site-header nav a {font-size:var(--fs-small);white-space:nowrap}
 }
 @media(max-width:359px) {
   .site-header .shell {width:calc(100% - 2 * var(--sp-2));gap:var(--sp-1)}
@@ -55,7 +55,7 @@
 .situation-chips {flex-wrap:nowrap;overflow-x:auto;gap:.5rem;padding:3px 2px .4rem}
 .situation-chips a {flex:none;padding:.35rem .85rem;border:1px solid var(--line);border-radius:2rem;background:var(--surface);font-weight:650}
 .home-bag {display:grid;grid-template-columns:auto 1fr auto;gap:1.25rem;align-items:center;padding:1.5rem;border-radius:16px;background:var(--brand);color:white}
-.home-bag h2 {color:white;font-size:1.45rem;margin:0 0 .35rem}
+.home-bag h2 {color:white;font-size:var(--fs-h1);margin:0 0 .35rem}
 .home-bag p {margin:0;line-height:1.55;color:white}
 .home-bag .btn {background:white;color:var(--brand);border:0}
 .home-bag img {border-radius:14px}

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node ../scripts/build-knowledge.mjs --check && node ../scripts/knowledge-scan.mjs --check && tsc --noEmit && vite build && node ../scripts/write-deploy-meta.mjs && node ../scripts/build-bag-knowledge-public.mjs && node ../scripts/check-knowledge-public.mjs && node ../scripts/build-bag-knowledge-preview.mjs && node ../scripts/build-barodaebi.mjs",
+    "build": "node ../scripts/build-knowledge.mjs --check && node ../scripts/knowledge-scan.mjs --check && tsc --noEmit && vite build && node ../scripts/write-deploy-meta.mjs && node ../scripts/build-bag-knowledge-public.mjs && node ../scripts/check-knowledge-public.mjs && node ../scripts/build-bag-knowledge-preview.mjs && node ../scripts/build-barodaebi.mjs && node ../scripts/check-barodaebi-styles.mjs",
     "build:verified": "npm run reader:check && npm run build",
     "test": "vitest run",
     "reader:build": "node ../scripts/build-reader-edition.mjs",
@@ -30,6 +30,7 @@
     "@vitejs/plugin-react": "6.1.1",
     "typescript": "7.0.2",
     "vite": "8.2.2",
-    "vitest": "4.1.11"
+    "vitest": "4.1.11",
+    "postcss": "8.5.26"
   }
 }

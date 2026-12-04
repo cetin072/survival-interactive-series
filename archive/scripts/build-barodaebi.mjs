@@ -62,8 +62,8 @@ const write = async (path, body) => {
   await writeFile(url, body, 'utf8')
 }
 const titleLink = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
-const styles = Object.entries(THEME).map(([key, value]) => `--${key}:${value}`).join(';')
-await write('barodaebi/theme.css', `:root{${styles};--cat-accent:var(--brand);--cat-accent-strong:var(--brand-strong);--cat-tint:var(--brand-tint);--cat-bg:var(--bg)}\n`)
+
+await write('barodaebi/theme.css', `:root{--cat-accent:var(--brand);--cat-accent-strong:var(--brand-strong);--cat-tint:var(--brand-tint);--cat-bg:var(--bg)}\n`)
 
 await writeIcons(dist)
 await writeShareImages(dist, all, CATEGORIES)
@@ -139,7 +139,7 @@ const oldHome = await read('index.html')
 const bundle = oldHome.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/)?.[1]
 const oldStyle = oldHome.match(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/)?.[1]
 if (!bundle || !oldStyle) throw new Error('Missing archive app assets')
-await write('archive-app.html', oldHome.replace('</head>', '<meta name="robots" content="noindex,follow"></head>'))
+await write('archive-app.html', oldHome.replace('</head>', '<link rel="stylesheet" href="/barodaebi/typography.css"><meta name="robots" content="noindex,follow"></head>'))
 const archiveEntry = `<script defer src="/barodaebi/story-entry.js" data-script="${esc(bundle)}" data-style="${esc(oldStyle)}"></script>`
 const buildRef = oldHome.match(/<meta name="archive-build-ref"[^>]+>/)?.[0] ?? ''
 const naverVerification = '<meta name="naver-site-verification" content="a6584bce6636ebb25b6eb2f8e488fa0136bfbded" />'

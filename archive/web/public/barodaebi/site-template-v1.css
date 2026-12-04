@@ -1,10 +1,5 @@
 :root {
   color-scheme:light;
-  --fs-result:40px; --fs-h1:26px; --fs-h2:20px; --fs-h3:17px; --fs-body:17px;
-  --fs-label:16px; --fs-input:20px; --fs-prose:16px; --fs-small:14px; --prose-measure:34em;
-  --lh-body:1.7; --lh-heading:1.35; --lh-prose:1.8;
-  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
-  --radius-control:10px; --radius-card:14px; --touch:48px; --touch-small:44px; --shell:1064px;
   font-size:var(--fs-body);line-height:var(--lh-body);
   color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;
 }
@@ -33,7 +28,7 @@ footer strong {font-size:var(--fs-label)} footer nav a,.crumb {font-size:var(--f
 .crumb {display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-4);color:var(--muted);flex-wrap:wrap}
 .crumb a {color:inherit}
 .hero {background:var(--brand-tint);padding:var(--sp-5);border-radius:var(--radius-card);display:grid;gap:var(--sp-5);align-items:center}
-.hero h1 {font-size:clamp(30px,4vw,48px);line-height:1.18;letter-spacing:-.06em}
+.hero h1 {font-size:var(--fs-h1);line-height:1.18;letter-spacing:-.06em}
 .hero p,.lead {margin-block:var(--sp-3) var(--sp-4);color:var(--muted)}
 .trust-strip {margin-top:var(--sp-3)}
 .section,.reader>h2 {margin-top:var(--sp-6)}
@@ -95,7 +90,7 @@ button:disabled {opacity:.62;cursor:not-allowed}
   .cards {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:1024px) {
-  :root {--fs-result:48px;--fs-h1:32px;--fs-h2:22px;--fs-h3:18px}
+
   .articles {grid-template-columns:repeat(2,minmax(0,1fr))}
   .articles li:only-child {grid-column:1/-1}
 }
