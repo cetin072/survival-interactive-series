@@ -122,7 +122,8 @@ if (!bundle || !oldStyle) throw new Error('Missing archive app assets')
 await write('archive-app.html', oldHome.replace('</head>', '<meta name="robots" content="noindex,follow"></head>'))
 const archiveEntry = `<script defer src="/barodaebi/story-entry.js" data-script="${esc(bundle)}" data-style="${esc(oldStyle)}"></script>`
 const buildRef = oldHome.match(/<meta name="archive-build-ref"[^>]+>/)?.[0] ?? ''
-await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, extra: archiveEntry + buildRef,
+const naverVerification = '<meta name="naver-site-verification" content="a6584bce6636ebb25b6eb2f8e488fa0136bfbded" />'
+await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, extra: naverVerification + archiveEntry + buildRef,
   body: `<div class="home-heading"><h1>재난, 무엇부터 준비할까요?</h1><p>우리 집 비상용품과 가족 연락처를 챙겨요.</p></div>
 <section id="tools" aria-label="준비 도구"><div class="cards">${cards.map(([href, title, why, icon]) =>
     `<a class="tool-card" href="${esc(href)}"><span class="tool-icon">${glyph(icon)}</span><div><h2>${title}</h2><p>${why}</p></div><span class="card-cta">바로 시작 <span aria-hidden="true">›</span></span></a>`).join('')}</div></section>
