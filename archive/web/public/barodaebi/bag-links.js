@@ -1,7 +1,8 @@
 // Use native links so keyboard navigation, modifier keys and item-specific URLs work.
 const desktop = matchMedia('(min-width: 1024px)');
 const menu = document.querySelector('.site-header nav a[href="/bag/"]');
-const appLinks = [...document.querySelectorAll('a[href^="/bag-lab/alpha.html"]')];
+const appLinks = [...document.querySelectorAll('a[href^="/bag-lab/"]')]
+  .filter(link => /^\/bag-lab\/alpha(?:\.html)?\/?$/.test(link.pathname));
 if (menu) appLinks.push(menu);
 
 function setBagLinks() {
