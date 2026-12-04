@@ -10,6 +10,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/bag-192.png">
   <link rel="apple-touch-icon" href="./icons/bag-192.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">
+  <link rel="stylesheet" href="/barodaebi/typography.css">
   <link rel="stylesheet" href="./alpha.css">
   <script type="module" src="./alpha.mjs"></script>
 </head>

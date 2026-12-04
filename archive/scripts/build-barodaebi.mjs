@@ -63,7 +63,7 @@ const mainNav = `<header class="site-header"><div class="shell"><a class="wordma
 <nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}</nav></div></header>`
 const footer = `<footer class="site-footer"><div class="shell">
 ${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
-const css = ['theme', 'site-template-v1', 'site'].map(name =>
+const css = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">' + ['typography', 'theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
 const schema = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
@@ -248,17 +248,16 @@ await write('bag/index.html', page({ path: bagIntro, title: '나의 생존가방
   body: icons + landing }))
 const bagAlpha = await read('bag-lab/alpha.html')
 // Keep the styled online and offline BAG shell byte-identical.
-for (const name of ['theme.css', 'app.css', 'metrics.js', 'ui.woff2']) {
+for (const name of ['theme.css', 'app.css', 'metrics.js']) {
   await copyFile(new URL('barodaebi/' + name, dist), new URL('bag-lab/barodaebi-' + name, dist))
 }
-await write('bag-lab/barodaebi-app.css', (await read('bag-lab/barodaebi-app.css')).replace('./ui.woff2', './barodaebi-ui.woff2'))
 const bagShare = await read('bag-lab/pwa.mjs')
 await write('bag-lab/pwa.mjs', bagShare.replaceAll(oldOrigin, BASE_URL).replace('나의 생존가방 | 생존일기', '나의 생존가방 | ' + SITE_NAME))
 await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
   '<link rel="stylesheet" href="/bag-lab/barodaebi-theme.css"><link rel="stylesheet" href="/bag-lab/barodaebi-app.css">' +
   '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>').replace('ONE BAG · ONE HABIT', '생존가방과 확인 습관'))
 await writeBagShell(new URL('bag-lab/', dist), {
-  extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js', 'barodaebi-ui.woff2'],
+  extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js'],
 })
 const pages = [
   ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 생존가방 기록과 비상용품 재고표로 준비 상황을 확인할 수 있습니다.'],

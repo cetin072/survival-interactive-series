@@ -1,5 +1,6 @@
 :root {
-  font: 16px/1.55 system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
   color: #243754;
   background: #f7f8fa;
 }

@@ -15,11 +15,13 @@ function refresh() {
 document.querySelector('#fields').addEventListener('input', refresh);
 refresh();
 
-function renderImage() {
+async function renderImage() {
+  const family = getComputedStyle(card).fontFamily;
+  await document.fonts.load(`600 32px ${family}`, '가');
   const canvas = document.createElement('canvas');
   canvas.width = 840;
   const ctx = canvas.getContext('2d');
-  const font = '600 32px system-ui,sans-serif';
+  const font = `600 32px ${family}`;
   ctx.font = font;
   const rows = entries.map(({label, cell}) => {
     const lines = [''];
@@ -32,11 +34,11 @@ function renderImage() {
   canvas.height = 205 + rows.reduce((height, row) => height + 65 + 46 * row.lines.length, 0);
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 840, canvas.height);
   ctx.fillStyle = '#243754'; ctx.fillRect(0, 0, 840, 140);
-  ctx.fillStyle = '#fff'; ctx.font = '24px system-ui,sans-serif'; ctx.fillText('바로대비', 48, 50);
-  ctx.font = 'bold 40px system-ui,sans-serif'; ctx.fillText('우리 가족 비상연락 카드', 48, 108);
+  ctx.fillStyle = '#fff'; ctx.font = `24px ${family}`; ctx.fillText('바로대비', 48, 50);
+  ctx.font = `bold 40px ${family}`; ctx.fillText('우리 가족 비상연락 카드', 48, 108);
   let y = 196;
   for (const {label, lines} of rows) {
-    ctx.fillStyle = '#48596e'; ctx.font = '26px system-ui,sans-serif'; ctx.fillText(label, 48, y);
+    ctx.fillStyle = '#48596e'; ctx.font = `26px ${family}`; ctx.fillText(label, 48, y);
     ctx.font = font; ctx.fillStyle = '#243754';
     for (const line of lines) { y += 46; ctx.fillText(line, 48, y); }
     y += 65;
@@ -68,4 +70,7 @@ async function exportCard(share) {
 }
 document.querySelector('#save').onclick = () => exportCard(false);
 document.querySelector('#share').onclick = () => exportCard(true);
-document.querySelector('#print').onclick = () => window.print();
+document.querySelector('#print').onclick = async () => {
+  await document.fonts.ready;
+  window.print();
+};
