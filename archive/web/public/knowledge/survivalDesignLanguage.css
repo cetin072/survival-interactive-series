@@ -6,31 +6,31 @@
 
 .wiki-shell,
 .survival-public-shell {
-  --sd-canvas: #eeece5;
-  --sd-paper: #fffdf8;
-  --sd-paper-soft: #f7f3ea;
-  --sd-paper-deep: #ece6d9;
-  --sd-ink: #252821;
-  --sd-ink-soft: #41463d;
-  --sd-muted: #73786f;
-  --sd-faint: #92968e;
-  --sd-line: #d7d1c5;
-  --sd-line-strong: #bcb5a8;
+  --sd-canvas: var(--bg);
+  --sd-paper: var(--surface);
+  --sd-paper-soft: var(--bg);
+  --sd-paper-deep: var(--brand-tint);
+  --sd-ink: var(--ink);
+  --sd-ink-soft: var(--ink);
+  --sd-muted: var(--muted);
+  --sd-faint: var(--muted);
+  --sd-line: var(--line);
+  --sd-line-strong: var(--line);
 
-  --sd-olive: #56634e;
-  --sd-olive-dark: #3d4938;
-  --sd-olive-soft: #e9eee5;
-  --sd-rust: #9b6949;
-  --sd-rust-soft: #f3e8df;
-  --sd-link: #426e72;
-  --sd-link-hover: #31575a;
+  --sd-olive: var(--brand);
+  --sd-olive-dark: var(--brand-strong);
+  --sd-olive-soft: var(--brand-tint);
+  --sd-rust: var(--muted);
+  --sd-rust-soft: var(--brand-tint);
+  --sd-link: var(--brand);
+  --sd-link-hover: var(--brand-strong);
 
-  --sd-ok: #5f7b63;
-  --sd-warn: #aa7c34;
-  --sd-danger: #9b5349;
+  --sd-ok: var(--brand);
+  --sd-warn: var(--accent);
+  --sd-danger: var(--error);
 
-  --sd-radius-sm: 4px;
-  --sd-radius-md: 7px;
+  --sd-radius-sm: var(--radius-control);
+  --sd-radius-md: var(--radius-card);
   --sd-shadow-soft: 0 8px 24px rgba(50, 47, 39, .08);
 
   background:
@@ -153,7 +153,7 @@
 .wiki-infobox h2 {
   border-bottom-color: var(--sd-line-strong);
   background: var(--sd-olive-dark);
-  color: #fffdf8;
+  color: var(--surface);
 }
 .wiki-infobox dl div {
   border-top-color: var(--sd-line);
@@ -314,7 +314,7 @@
 .wiki-home-actions a.primary {
   border-color: var(--sd-olive-dark);
   background: var(--sd-olive-dark);
-  color: #fffdf8;
+  color: var(--surface);
 }
 .wiki-home-actions a:hover {
   background: var(--sd-olive-soft);
@@ -474,7 +474,7 @@
 .survival-public-shell .detail-reader-button {
   border-color: var(--sd-olive-dark) !important;
   background: var(--sd-olive-dark) !important;
-  color: #fffdf8 !important;
+  color: var(--surface) !important;
 }
 
 .survival-public-shell .archive-panel,
@@ -559,7 +559,7 @@
 .survival-public-shell .reader-season-tabs button.active {
   border-color: var(--sd-olive-dark);
   background: var(--sd-olive-dark);
-  color: #fffdf8;
+  color: var(--surface);
 }
 .survival-public-shell .book-prose header,
 .survival-public-shell .reader-header,
@@ -715,7 +715,7 @@
 .survival-public-shell .archive-filters button.active {
   border-color: var(--sd-olive-dark);
   background: var(--sd-olive-dark);
-  color: #fffdf8;
+  color: var(--surface);
 }
 .survival-public-shell .future-cards article {
   box-shadow: 0 5px 16px rgba(55, 52, 44, .05);

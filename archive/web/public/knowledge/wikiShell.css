@@ -11,10 +11,10 @@
 /* Detail media and static shell use the same styles as the public Guide UI. */
 .knowledge-guide-media { margin: 20px 0; }
 .knowledge-guide-media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 7px; }
-.knowledge-guide-media figcaption { margin-top: 8px; color: #73786f; font-size:var(--fs-small); }
+.knowledge-guide-media figcaption { margin-top: 8px; color: var(--muted); font-size:var(--fs-small); }
 .knowledge-guide-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #111; border-radius: 7px; }
 .knowledge-guide-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.knowledge-guide-related { margin: 28px 34px 0; padding-top: 18px; border-top: 1px solid #d7d1c5; overflow-wrap: anywhere; }
+.knowledge-guide-related { margin: 28px 34px 0; padding-top: 18px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .knowledge-guide-related .related-question { display: block; margin-top: 4px; }
 .knowledge-guide-fiction-notice { color: #63665f; font-size:var(--fs-small); margin: 6px 0 13px; line-height: 1.55; }
 .knowledge-guide-fiction-stories { display: grid; gap: 8px; }
