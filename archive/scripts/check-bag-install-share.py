@@ -66,9 +66,11 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
         assert response.status==200
         if target=='app':
             page.locator('#tab-inventory').click()
-            page.locator('#catalog-panel summary').first.click()
+            page.locator('[data-command="choose-item"]').click()
+            page.locator('#inventory-categories [data-guide-group="food"]').click()
             page.locator('#catalog-items').scroll_into_view_if_needed()
             page.mouse.wheel(0,400)
+            page.keyboard.press('Escape')
             assert page.evaluate('__bagCalls.copy')==[]
             expect(page.locator('[data-nav="settings"]')).to_be_visible();page.locator('[data-nav="settings"]').click()
             expect(page.locator('#backup-panel')).to_be_visible()

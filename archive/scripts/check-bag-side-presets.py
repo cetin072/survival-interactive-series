@@ -114,7 +114,7 @@ def run(browser,width,base):
         page.locator('[data-mode="clear"]:visible').click();a.confirm_save(page)
         expect(page.locator('#item-count')).to_have_text('0')
         page.reload(wait_until='networkidle')
-        page.locator('#empty-undo').click()
+        page.locator('#tab-settings').click();page.locator('#undo').click()
         page.locator('#editor [name="confirm"]').check();a.confirm_save(page)
         assert prior==a.stored(page)['bag']
         assert not errors,errors

@@ -6,13 +6,15 @@ import {batchStatus, inspectionOverview, nextCheckSummary, checkBatch, replaceBa
 import {itemCard, taskRow, refillRow, itemIcon, calendarAction, escapeHtml as esc} from './inventory-ui.mjs';
 import {CATEGORIES,DATE_TYPES,MAX_BACKUP_BYTES,newId,newBatch,upsertItem,removeItem,removeBatch,stockChange,backupText,parseBackup,validateBag} from './personal.mjs';
 import {readBag,readPreviousBag,readRawRecord} from './storage.mjs';
-import {GROUPS,CATALOG,targetFor,seedFor,entryStatus,catalogProgress} from './catalog.mjs';
+import {GROUPS,CATALOG,seedFor,entryStatus,catalogProgress} from './catalog.mjs';
 import {PRESETS,previewPreset,applyPreset} from './presets.mjs';
-import {knowledgeFor,PUBLISHED_ITEMS} from './knowledge-links.mjs';
+import {categoryTiles,itemTiles} from './category-picker.mjs';
+import {itemArticles} from './item-articles.mjs';
+import {articleLink} from './inventory-ui.mjs';
 const $=id=>document.getElementById(id);
 let record=null, screen='bag', filter='all', busy=false, editBase=null, mode=null, itemId=null, activeBatchId=null, replacement=null;
 let catalogGroup='food',familyCount=1; // ephemeral guidance only; NEVER modifies recorded inventory
-let presetId=null,presetToday=null,canRestoreItems=false;
+let presetId=null,presetToday=null;
 function drawPresets(){
   $('preset-panel').hidden=true;
   $('preset-cards').innerHTML=PRESETS.map(p=>`<article class="preset-card preset-${esc(p.id)}"><h3>${esc(p.name)}</h3><p>${esc(p.note)}</p><small>${p.items.length}종 · ${p.budget}kg 참고</small><button type="button" class="quiet-button" data-preset="${esc(p.id)}" data-ready>구성 보기 →</button></article>`).join('');
@@ -40,30 +42,52 @@ function drawCatalog(bag){
   $('family-count').textContent=`${familyCount}명`;
   $('family-less').disabled=busy||!record||familyCount<=1;
   $('family-more').disabled=busy||!record||familyCount>=8;
-  $('catalog-groups').innerHTML=GROUPS.map(group=>
-    `<button type="button" data-guide-group="${esc(group.id)}" data-ready aria-pressed="${String(group.id===catalogGroup)}">${esc(group.label)}</button>`).join('');
-  const active=GROUPS.find(group=>group.id===catalogGroup)??GROUPS[0];
-  const entries=CATALOG.filter(entry=>entry.group===active.id);
-  $('catalog-group-intro').textContent=`기본 ${entries.filter(entry=>entry.basic).length}종 · 선택 ${entries.filter(entry=>!entry.basic).length}종`;
-  $('catalog-items').innerHTML=entries.map(entry=>{
-    const status=entryStatus(entry,bag);
-    const note=status.registered?
-      `보유 ${status.quantity}/${status.item.target}${esc(status.item.unit)} ${status.meetsOwnTarget?'':' · 보충 필요'}`:
-      `목표 예시 ${entry.name==='생수'?`500mL ${2*targetFor(entry,familyCount)}병(${targetFor(entry,familyCount)}L)`:targetFor(entry,familyCount)+esc(entry.unit)}`;
-    const action=status.registered?
-      `data-guide-focus="${esc(status.item.id)}" class="view-existing"`:
-      `data-guide-add="${esc(entry.id)}"`;
-    return `<article class="catalog-entry ${status.registered?'is-owned':''}"><div><h4>${esc(entry.name)}<span class="catalog-badge ${entry.basic?'':'optional'}">${entry.basic?'기본':'선택'}</span></h4><p class="catalog-meta">${note}</p><details class="catalog-explain"><summary>왜 필요해요?</summary><p>${esc(entry.note)}</p><a href="${esc(knowledgeFor(entry))}" target="_blank" rel="noopener noreferrer" data-item-knowledge="${esc(entry.id)}">${PUBLISHED_ITEMS[entry.id]?"왜 필요한지 자세히 알아보기 ↗":"준비·관리 지식 읽기 ↗"}</a></details></div><button type="button" ${action} data-ready>${status.registered?'내 기록':'＋ 추가'}</button></article>`;
-  }).join('');
+  for(const group of GROUPS){
+    const count=CATALOG.filter(e=>e.group===group.id && e.basic && entryStatus(e,bag).quantity>0).length;
+    document.querySelectorAll('[data-packed="'+group.id+'"]').forEach(node=>node.textContent=count);
+  }
+  if(!sheet.open)return;
+  $('sheet-title').textContent=GROUPS.find(g=>g.id===catalogGroup).label;
+  $('catalog-items').innerHTML=itemTiles(catalogGroup,bag);
 }
+const sheet=$('catalog-panel'),editor=$('editor');
+let pickerTrigger=null, pendingFocus=null;
+function closePickerLayer(){
+  if(history.state?.bagPicker)history.back();
+}
+function syncPicker(){
+  const state=history.state?.bagPicker;
+  if(editor.open && mode==='add')editor.close();
+  if(state){
+    catalogGroup=state.group;
+    if(!sheet.open)sheet.showModal();
+    drawCatalog(record.bag);
+    if(state.entry){
+      const entry=CATALOG.find(e=>e.id===state.entry);
+      if(entry && !entryStatus(entry,record.bag).registered)openCatalogEditor(entry);
+    }else if(pendingFocus){
+      sheet.querySelector('[data-guide-add="'+pendingFocus+'"]')?.focus({preventScroll:true});pendingFocus=null;
+    }
+  }else{
+    if(sheet.open)sheet.close();
+    $('added-article').replaceChildren();
+    if(pendingFocus?.startsWith('item:'))focusNotificationItem(pendingFocus.slice(5));
+    else if(pickerTrigger)document.querySelector('#'+pickerTrigger.grid+' [data-guide-group="'+pickerTrigger.group+'"]')?.focus({preventScroll:true});
+    pendingFocus=null;pickerTrigger=null;
+  }
+}
+function openCatalogEditor(entry){
+  openEditor('add',null,null,record,{...quickSeed(entry,familyCount),catalogId:entry.id,note:entry.note});
+}
+window.addEventListener('popstate',()=>{if(record)syncPicker();});
+sheet.addEventListener('cancel',event=>{event.preventDefault();closePickerLayer();});
 function draw(){
   if(!record)return;
   const bag=record.bag, today=localToday();
   const {rows, prioritized, tasks, next}=inspectionOverview(bag,today);
-  $('first-card').hidden=rows.length>0;
-  document.querySelector('.home-add').hidden=!rows.length;
+  $('first-card').hidden=false;
+  $('picker-heading').textContent=rows.length?'더 담기':'무엇을 담을까요?';
   document.querySelectorAll('[data-mode="clear"]').forEach(button=>button.hidden=!rows.length);
-  $('empty-undo').hidden=rows.length>0 || !canRestoreItems;
   const short=rows.filter(({item})=>shortage(item)>0);
   $('refill-list').innerHTML=short.slice(0,3).map(({item})=>refillRow(item)).join('');
   const allButton=$('today-card').querySelector('[data-filter]');
@@ -141,8 +165,8 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     title=preset.name+' · 구성 미리보기';submit='이 구성으로 시작';
     body=`<p class="preset-dialog-lead">${preset.items.length}종 · 참고 ${preset.budget}kg</p><p id="preset-summary" role="status" aria-live="polite"></p><div class="preset-rows">${rows.map(r=>`<fieldset data-preset-row="${r.entry.id}" data-existing="${!!r.existing}" class="preset-item"><legend><label><input type="checkbox" name="include" checked> ${esc(r.entry.name)}</label> ${r.existing?'<span class="preset-existing-mark">기존 유지</span>':''}</legend><div class="preset-item-line">${field('목표 수량 ('+r.entry.unit+')','target','number',r.existing?.target??r.target,'required min="1" max="9999" step="1"')}<details class="preset-item-detail"><summary>${r.existing?'기존 기록 유지':`점검 ${esc(r.inspection)} · 수정`}</summary>${field('첫 점검 예정일 · 자동 제안, 수정 가능','inspection','date',r.existing?'':r.inspection,'required min="2000-01-01" max="2099-12-31"')}<p>${esc(r.entry.note)}</p><small>${r.existing?'기존 목표·재고·기한 유지':'제품 표시기한은 실제 제품에서 확인'}</small></details></div></fieldset>`).join('')}</div><label class="confirm-check packed-confirm"><input type="checkbox" name="packed"> 이 물품들을 실제로 모두 담았어요</label><details class="subtle-help"><summary>적용 전에 알아둘 점</summary><p>성인 1인 시작 예시입니다. 참고 무게는 실측 무게나 안전 기준이 아닙니다. 기본 적용은 목표 목록만 생성하며 실제 보유 수량은 0입니다. 위 확인을 선택하면 새 물품에만 실재고를 반영합니다.</p><p>첫 점검 예정일은 앱 관리 제안으로 제품 소비기한이 아닙니다. 실제 제품의 표시기한·보관조건은 따로 확인해야 합니다. 기존 물품의 모든 기록은 유지하며, 적용 직전 상태는 이전 저장 복원으로 되돌릴 수 있습니다.</p></details>`;
   }else if(mode==='add'){
-    title='내 물품 등록';submit='생존가방에 등록';itemId=newId();
-    body=quickFields(seed);
+    title='내 물품 등록';submit='생존가방에 등록';itemId=seed?.catalogId?'catalog-'+seed.catalogId:newId();
+    body=(seed?.note?'<p class="picker-note">'+esc(seed.note)+'</p>':'')+quickFields(seed);
   }else if(mode==='replace'){
     title=item.name+' · 교체했어요';submit='교체 기록';const batch=item.batches.find(b=>b.id===batchId && b.quantity>0);
     if(!batch)throw new Error('교체할 묶음을 찾지 못했어요.');
@@ -235,13 +259,23 @@ $('editor-form').addEventListener('submit',async event=>{
   try{
     const next=candidate();record=await saveBagWithReminders(next,editBase.revision);
     if(editBase.revision===0&&record.revision>0)document.dispatchEvent(new Event('bag-first-save'));
-    if(record.revision!==editBase.revision)canRestoreItems=editBase.bag.items.length>0;
     const copy=mode==='preset'?'목록을 만들었어요. 실제로 담은 물품은 ＋ 넣기를 누르세요.':mode==='add'?'물품을 담았어요.':mode==='clear'?'가방을 비웠어요.':'변경 내용을 기록했어요.';
+    if(mode==='add' && sheet.open){
+      const entry=CATALOG.find(e=>e.id===history.state?.bagPicker?.entry);
+      const item=record.bag.items.find(i=>i.id===itemId);
+      editor.close();draw();message(copy);
+      if(entry && item){
+        $('added-article').innerHTML=itemArticles[entry.id] && item.batches.some(b=>b.quantity>0)
+          ? articleLink(itemArticles[entry.id],esc(item.name)+' 담았어요 · '+esc(itemArticles[entry.id][1])+' 읽어보기 ›'):'';
+        pendingFocus=entry.id;
+      }
+      if(history.state?.bagPicker?.entry)closePickerLayer();return;
+    }
     $('editor').close();filter='all';showScreen(mode==='clear'?'bag':['replace','refill'].includes(mode)?screen:'inventory');draw();message(record.revision===editBase.revision?'변경 사항이 없어 기존 기록을 유지했습니다.':copy);
   }catch(error){$('editor-error').hidden=false;$('editor-error').textContent=error.message;message('저장하지 못했습니다. 기존 기록을 유지했습니다. '+error.message,true);}
   finally{busy=false;readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});}
 });
-$('cancel').addEventListener('click',()=>{if(!busy)$('editor').close();});
+$('cancel').addEventListener('click',()=>{if(busy)return;if(sheet.open)closePickerLayer();else editor.close();});
 $('editor-body').addEventListener('change',()=>{if(mode==='preset')updatePresetSummary();});
 $('editor-body').addEventListener('input',event=>{
   const f=$('editor-form').elements, input=event.target;
@@ -262,10 +296,10 @@ $('editor-body').addEventListener('input',event=>{
   if(input.name==='quantity'&&!f.target.dataset.manual)f.target.value=Math.max(1,Number(input.value));
   if(input.name==='name'&&!f.category.dataset.manual){
     const entry=CATALOG.find(e=>input.value.includes(e.name));
-    f.category.value=entry?.category??'other';
+    if(entry)f.category.value=entry.category;else if(!$('selected-name'))f.category.value='other';
   }
 });
-$('editor').addEventListener('cancel',event=>{if(busy)event.preventDefault();});
+$('editor').addEventListener('cancel',event=>{if(busy||sheet.open){event.preventDefault();if(!busy)closePickerLayer();}});
 window.addEventListener('beforeunload',event=>{if(busy){event.preventDefault();event.returnValue='';}});
 async function download(content,name,mime='application/json'){
   if(globalThis.BagAndroidFileExport){await globalThis.BagAndroidFileExport(content,name);return;}
@@ -274,8 +308,8 @@ async function download(content,name,mime='application/json'){
 }
 async function refresh(){
   if(busy)return;
-  record=null;readiness();message('저장된 생존가방을 읽는 중입니다.');
-  try{const loaded=await readBag();canRestoreItems=!loaded.bag.items.length && loaded.revision>0 && !!(await readPreviousBag())?.bag.items.length;record=loaded;$('load-error').hidden=true;draw();message('');}
+  record=null;readiness();message('가방을 여는 중…');
+  try{const loaded=await readBag();record=loaded;$('load-error').hidden=true;draw();message('');}
   catch(error){$('load-error').hidden=false;['item-count','needs-count','soon-count'].forEach(id=>{$(id).textContent='—';});message('기록을 읽지 못했습니다. '+error.message,true);}
   $('panel-bag').setAttribute('aria-busy','false');
   readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});
@@ -289,7 +323,8 @@ document.addEventListener('click',async event=>{
       quantity.dispatchEvent(new Event('input',{bubbles:true}));return;
     }
     if(button.dataset.command==='choose-item'){
-      $('first-card').hidden=false;$('first-card').querySelector('button').focus();return;
+      const grid=$('inventory-categories');grid.hidden=!grid.hidden;button.setAttribute('aria-expanded',String(!grid.hidden));
+      if(!grid.hidden)grid.querySelector('button').focus();return;
     }
     if(button.dataset.nav){showScreen(button.dataset.nav);return;}
     if(button.id==='reload'||button.dataset.command==='refresh'){await refresh();if(record)message('최신 기록 · 버전 '+record.revision);return;}
@@ -301,15 +336,12 @@ document.addEventListener('click',async event=>{
     if(!record)return;
     if(button.dataset.preset){openEditor('preset',button.dataset.preset);return;}
     if(button.dataset.command==='presets'){showScreen('bag');$('preset-panel').hidden=false;$('preset-panel').scrollIntoView({block:'start'});$('preset-panel').querySelector('button')?.focus({preventScroll:true});return;}
-    if(button.dataset.command==='catalog'){showScreen('inventory');$('catalog-panel').open=true;$('catalog-panel').scrollIntoView({block:'start'});return;}
-    if(button.dataset.guideGroup){catalogGroup=button.dataset.guideGroup;draw();return;}
-    if(button.id==='family-less'||button.id==='family-more'){familyCount=Math.max(1,Math.min(8,familyCount+(button.id==='family-more'?1:-1)));draw();return;}
-    if(button.dataset.quick){
-      const entry=CATALOG.find(e=>e.name===button.dataset.quick);
-      const owned=entryStatus(entry,record.bag).item;
-      if(owned){showScreen('inventory');openEditor('edit',owned.id);return;}
-      openEditor('add',null,null,record,{...quickSeed(entry),target:1});return;
+    if(button.id==='sheet-close'){closePickerLayer();return;}
+    if(button.dataset.guideGroup){
+      catalogGroup=button.dataset.guideGroup;pickerTrigger={grid:button.parentElement.id,group:catalogGroup};
+      history.pushState({bagPicker:{group:catalogGroup}},'');syncPicker();return;
     }
+    if(button.id==='family-less'||button.id==='family-more'){familyCount=Math.max(1,Math.min(8,familyCount+(button.id==='family-more'?1:-1)));draw();return;}
     if(button.dataset.mode==='pack'||button.dataset.mode==='take'){
       const base=record,item=base.bag.items.find(i=>i.id===button.dataset.item);
       const taking=button.dataset.mode==='take', batches=item.batches.filter(b=>b.quantity>0);
@@ -338,14 +370,13 @@ document.addEventListener('click',async event=>{
     }
     if(button.dataset.guideAdd){
       const entry=CATALOG.find(x=>x.id===button.dataset.guideAdd);
-      if(!entry)throw new Error('추천 항목을 찾지 못했습니다.');
-      const status=entryStatus(entry,record.bag);
-      if(status.registered)throw new Error('이미 등록한 이름입니다. 기존 기록에서 수량을 수정하세요.');
-      openEditor('add',null,null,record,quickSeed(entry,familyCount));return;
-    }
-    if(button.dataset.guideFocus){
-      filter='all';showScreen('inventory');draw();
-      const target=$('item-'+button.dataset.guideFocus);target?.scrollIntoView({block:'center'});target?.focus({preventScroll:true});return;
+      if(!entry)return;
+      $('added-article').replaceChildren();
+      const {item}=entryStatus(entry,record.bag);
+      if(item){pendingFocus='item:'+item.id;closePickerLayer();return;}
+      pendingFocus=entry.id;
+      history.pushState({bagPicker:{group:catalogGroup,entry:entry.id}},'');
+      openCatalogEditor(entry);return;
     }
     if(button.dataset.filter){filter=button.dataset.filter;showScreen('inventory');draw();return;}
     if(button.dataset.focus){filter='all';showScreen('inventory');draw();const target=$('item-'+button.dataset.focus);target?.scrollIntoView({block:'center'});target?.focus({preventScroll:true});return;}
@@ -356,7 +387,7 @@ document.addEventListener('click',async event=>{
     if(button.id==='export'){
       const latest=await readBag();await download(backupText(latest.bag),`bag-side-01-${localToday()}.json`);record=latest;draw();message(globalThis.BagAndroidFileExport?'백업 파일을 선택한 위치에 저장했습니다.':'백업 파일 다운로드를 요청했습니다. 다운로드 폴더에 파일이 저장됐는지 확인하세요.');return;
     }
-    if(button.id==='undo'||button.id==='empty-undo'){
+    if(button.id==='undo'){
       const base=record,previous=await readPreviousBag();if(!previous)throw new Error('되돌릴 이전 저장 기록이 없습니다.');openEditor('undo',null,previous.bag,base);
     }
   }catch(error){if($('editor').open){$('editor-error').textContent=error.message;$('editor-error').hidden=false;}else message(error.message,true);}
@@ -379,20 +410,18 @@ function focusNotificationItem(itemId){
 }
 document.addEventListener('bag-open-item',event=>focusNotificationItem(event.detail?.itemId));
 if(globalThis.BagAndroidFileExport)document.querySelector('.site-home').href='https://barodaebi.pages.dev/';
+$('inventory-categories').innerHTML=categoryTiles();
 await refresh();
 focusNotificationItem(new URLSearchParams(location.search).get('item'));
 // Landing selects a preview only. URL parameters never save or add inventory.
-const launch=new URLSearchParams(location.search),requestedPreset=launch.get('preset'),requestedCatalog=launch.get('catalog');
+const launch=new URLSearchParams(location.search),requestedPreset=launch.get('preset'),requestedCatalog=launch.get('add')??launch.get('catalog');
 if(record&&PRESETS.some(p=>p.id===requestedPreset)){
   showScreen('bag');$('preset-panel').hidden=false;openEditor('preset',requestedPreset);
 }else if(record&&CATALOG.some(e=>e.id===requestedCatalog)){
   const entry=CATALOG.find(e=>e.id===requestedCatalog),status=entryStatus(entry,record.bag);
-  if(launch.get('record')==='1'){
-    showScreen('inventory');
-    if(status.registered)openEditor('edit',status.item.id);
-    else openEditor('add',null,null,record,quickSeed(entry,familyCount));
-  }else if(status.registered)focusNotificationItem(status.item.id);
-  else {catalogGroup=entry.group;showScreen('inventory');draw();$('catalog-panel').open=true;}
+  if(status.registered)focusNotificationItem(status.item.id);
+  else openCatalogEditor(entry);
 }
+if(record && history.state?.bagPicker)syncPicker();
 registerBagPwa(()=>busy).catch(()=>{$('pwa-status').textContent='오프라인 준비 실패 · 온라인 기록은 사용할 수 있습니다.';});
 initializeBagReminders().catch(()=>{$('reminder-status').textContent='알림 확인 필요 · 저장 기록은 유지됩니다.';});

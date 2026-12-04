@@ -13,6 +13,13 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">
   <link rel="stylesheet" href="/barodaebi/typography.css">
   <link rel="stylesheet" href="./alpha.css">
+  <link rel="modulepreload" href="./catalog.mjs">
+  <link rel="modulepreload" href="./category-picker.mjs">
+  <link rel="modulepreload" href="./picker-icons.mjs">
+  <link rel="modulepreload" href="./inventory-ui.mjs">
+  <link rel="modulepreload" href="./storage.mjs">
+  <link rel="modulepreload" href="./personal.mjs">
+  <link rel="modulepreload" href="./item-articles.mjs">
   <script type="module" src="./alpha.mjs"></script>
 </head>
 <body>
@@ -33,7 +40,7 @@
   </svg>
   <main class="shell">
     <header class="top"><h1 class="brand"><span class="brand-symbol" aria-hidden="true"></span><span id="bag-name">내 생존가방</span></h1><a class="site-home" href="/">← 바로대비 홈</a></header>
-    <p id="save-status" class="message" role="status" aria-live="polite">저장된 생존가방을 읽는 중입니다. 아직 수량을 확인하지 않았습니다.</p>
+    <p id="save-status" class="message" role="status" aria-live="polite">가방을 여는 중…</p>
     <div id="load-error" class="error-panel" role="alert" hidden><p>저장소를 읽지 못했습니다. 샘플이나 빈 생존가방으로 덮어쓰지 않았습니다.</p><button id="reload" type="button" class="quiet-button">최신 기록 다시 읽기</button><button id="raw-export" type="button" class="quiet-button">저장 원본 내보내기</button></div>
     <noscript><p class="error-panel">물품 등록과 로컬 저장에는 JavaScript가 필요합니다. <a href="/knowledge/emergency-supplies-inventory/">비상용품 관리 지식 읽기</a></p></noscript>
     <div role="status"><button id="pwa-update" class="quiet-button" type="button" hidden>새 버전이 있어요 · 업데이트하기</button></div>
@@ -43,9 +50,8 @@
       <button class="bag-tab" type="button" id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1" data-nav="settings"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-settings"></use></svg><span>더보기</span></button>
     </nav>
     <section id="panel-bag" aria-busy="true" class="bag-screen" role="tabpanel" aria-labelledby="tab-bag" data-screen="bag">
-<button class="action primary-action home-add" type="button" data-command="choose-item" data-ready hidden>＋ 물품 담기</button>
-<button type="button" id="empty-undo" class="quiet-button" data-ready hidden>이전 가방 되돌리기</button>
-<section id="first-card" class="first-card" hidden><h2 class="empty-bag-title"><img src="/barodaebi/brand/mark-app.svg" width="44" height="44" alt="">무엇을 담을까요?</h2><div class="quick-chips"><button class="quiet-button" type="button" data-quick="생수" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-water"></use></svg>생수</button><button class="quiet-button" type="button" data-quick="간편식" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-food"></use></svg>식량</button><button class="quiet-button" type="button" data-quick="개인 상비약" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-medicine"></use></svg>약</button><button class="quiet-button" type="button" data-quick="손전등" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-light"></use></svg>손전등</button><button class="quiet-button" data-command="add" type="button" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-plus"></use></svg>직접 입력</button></div><button class="preset-back-link quiet-button" data-command="presets" type="button" data-ready aria-controls="preset-panel">추천 구성 보기 →</button></section>
+<section id="today-card" class="first-card" hidden><div class="section-heading"><h2>오늘 확인할 물품</h2><button class="quiet-button" data-filter="soon" type="button">전체 보기</button></div><div id="refill-list"></div><div id="upcoming-list"></div><p id="next-check" class="next-banner"></p><div id="next-calendar"></div></section>
+<section id="first-card" class="first-card"><h2 class="empty-bag-title"><img src="/barodaebi/brand/mark-app.svg" width="44" height="44" alt=""><span id="picker-heading">무엇을 담을까요?</span></h2><div class="picker-grid" id="home-categories"><button type="button" data-guide-group="food" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8" /><path d="M5 8h14" /><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0" /><path d="m12 8 1-6h2" /></svg><strong>물·식품</strong><small><span data-packed="food">—</span>/3 담음</small></button><button type="button" data-guide-group="documents" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v2" /><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /><path d="M8 2v2" /><circle cx="12" cy="10" r="3" /><rect x="3" y="3" width="18" height="18" rx="2" /></svg><strong>서류·연락</strong><small><span data-packed="documents">—</span>/4 담음</small></button><button type="button" data-guide-group="clothing" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23" /></svg><strong>의류·보온</strong><small><span data-packed="clothing">—</span>/4 담음</small></button><button type="button" data-guide-group="medical" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v4" /><path d="M14 13h-4" /><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /><path d="M18 6v14" /><path d="M6 6v14" /><rect width="20" height="14" x="2" y="6" rx="2" /></svg><strong>응급·건강</strong><small><span data-packed="medical">—</span>/4 담음</small></button><button type="button" data-guide-group="tools" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg><strong>안전·도구</strong><small><span data-packed="tools">—</span>/4 담음</small></button><button type="button" data-guide-group="hygiene" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" /><path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg><strong>위생</strong><small><span data-packed="hygiene">—</span>/3 담음</small></button><button type="button" data-guide-group="sleep" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16" /><path d="M2 8h18a2 2 0 0 1 2 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></svg><strong>휴식·수면</strong><small><span data-packed="sleep">—</span>/1 담음</small></button><button type="button" data-guide-group="power" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m11 7-3 5h4l-3 5" /><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935" /><path d="M22 14v-4" /><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936" /></svg><strong>전원·통신</strong><small><span data-packed="power">—</span>/5 담음</small></button><button type="button" data-command="add" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg><strong>직접 입력</strong></button></div><button class="preset-back-link quiet-button" data-command="presets" type="button" data-ready>추천 구성 보기 →</button></section>
       <section id="preset-panel" class="preset-panel" hidden aria-labelledby="preset-title">
         <h2 id="preset-title">추천 구성으로 한 번에 시작</h2>
         <p class="preset-intro">하나 고르고, 나에게 맞게 수정하세요.</p>
@@ -53,7 +59,7 @@
         <p class="preset-note">추천 구성은 준비 목록입니다. 실제 보유 수량은 따로 확인하세요.</p>
 
       </section>
-<section id="today-card" class="first-card" hidden><div class="section-heading"><h2>할 일</h2><button class="quiet-button" data-filter="soon" type="button">전체 보기</button></div><div id="refill-list"></div><div id="upcoming-list"></div><p id="next-check" class="next-banner"></p><div id="next-calendar"></div></section>
+
       <section class="status-section">
         <div class="stats">
           <button class="stat" type="button" data-filter="all" data-ready disabled><span class="stat-label">내 물품 </span><span class="stat-value"><span id="item-count">—</span><small>종</small></span></button>
@@ -61,22 +67,12 @@
           <button class="stat stat-near" type="button" data-filter="soon" data-ready disabled><span class="stat-label">30일 내 점검 </span><span class="stat-value"><span id="soon-count">—</span><small>종</small></span></button>
         </div>
       </section>
-<div class="toolbar"><button type="button" class="quiet-button" data-command="catalog" data-ready>추천 물품 보기</button><button type="button" class="quiet-button" data-command="backup" data-ready>백업·설정</button><button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready hidden>가방 비우기</button></div>
+<div class="toolbar"><button type="button" class="quiet-button" data-command="backup" data-ready>백업·설정</button><button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready hidden>가방 비우기</button></div>
     </section>
     <section id="panel-inventory" class="bag-screen" role="tabpanel" aria-labelledby="tab-inventory" data-screen="inventory" hidden>
-      <div class="toolbar"><h2>내 생존가방 물품</h2><button class="action primary-action" type="button" data-command="add" data-ready disabled>＋ 물품 등록</button></div>
+      <div class="toolbar"><h2>내 생존가방 물품</h2><button class="action primary-action" type="button" data-command="choose-item" aria-controls="inventory-categories" aria-expanded="false" data-ready disabled>＋ 물품 담기</button></div>
       <button type="button" class="quiet-button preset-back-link" data-command="presets" data-ready disabled>← 구성 3종 한 번에 추가</button>
-      <details id="catalog-panel" class="catalog-panel">
-        <summary>추천 물품에서 하나씩 추가 <span class="catalog-summary-hint">49종 · 8분류</span></summary>
-        <p class="catalog-intro">물품을 고른 뒤 실제 수량·기한을 확인해 등록하세요.</p>
-        <div class="catalog-family" aria-label="예시 수량 참고 인원"><span>수량 참고 인원</span><button id="family-less" type="button" aria-label="참고 인원 줄이기" data-ready disabled>−</button><output id="family-count">1명</output><button id="family-more" type="button" aria-label="참고 인원 늘리기" data-ready disabled>＋</button></div>
-
-        <p class="catalog-swipe-hint">분류를 좌우로 밀어 더 볼 수 있어요 →</p>
-        <nav id="catalog-groups" class="catalog-groups" aria-label="추천 물품 분류"></nav>
-        <div id="catalog-group-intro" class="catalog-group-intro"></div>
-        <div id="catalog-items" class="catalog-items"></div>
-
-      </details>
+      <div id="inventory-categories" class="picker-grid" aria-label="물품 분류" hidden></div>
       <div class="filters" aria-label="상태 필터"><button type="button" data-filter="all" aria-pressed="true" class="selected">전체</button><button type="button" data-filter="short" aria-pressed="false">보충 필요</button><button type="button" data-filter="soon" aria-pressed="false">30일 이내</button></div>
       <button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready hidden>가방 비우기</button>
       <div id="item-list" class="items"></div>
@@ -125,7 +121,7 @@
         <p id="lead-note" class="settings-caption">교체 검토일을 불러오는 중입니다.</p>
         <details id="backup-panel" class="backup-panel" open><summary>기록 백업·복원</summary>
         <p class="settings-caption">생존가방 기록은 내 휴대폰·PC 브라우저에만 저장돼요. 휴대전화 교체 전에 기록을 파일로 백업하세요.</p>
-        <div class="toolbar wrap"><button id="export" class="action primary-action" type="button" data-ready disabled>내 생존가방 백업하기</button><label class="file-button">백업 파일 불러오기<input id="import" type="file" accept=".json,application/json" data-ready disabled></label><button id="undo" class="quiet-button" type="button" data-ready disabled>이전 저장 복원</button><button type="button" data-command="refresh" class="quiet-button" data-ready disabled>최신 기록 읽기</button></div>
+        <div class="toolbar wrap"><button id="export" class="action primary-action" type="button" data-ready disabled>내 생존가방 백업하기</button><label class="file-button">백업 파일 불러오기<input id="import" type="file" accept=".json,application/json" data-ready disabled></label><button id="undo" class="quiet-button" type="button" data-ready disabled>이전 가방 되돌리기</button><button type="button" data-command="refresh" class="quiet-button" data-ready disabled>최신 기록 읽기</button></div>
         <details class="subtle-help"><summary>백업·복원 주의사항</summary><p>백업은 암호화되지 않은 기록 파일입니다. 공유 기기와 공개 저장소를 피하세요. 복원은 현재 생존가방 전체를 교체하며, 기존 기록 1개는 복구용으로 보관합니다. 다운로드가 실제로 완료됐는지 확인하세요.</p></details>
       </details>
       </section>
@@ -179,6 +175,7 @@
     </section>
     <footer><span>© 2026 바로대비 · 나의 생존가방</span><span>기록은 이 휴대폰·PC 브라우저에만 저장돼요</span><p>설명·백업·업데이트는 <button type="button" class="footer-settings" data-command="more">더보기</button>에서 확인하세요.</p></footer>
   </main>
+  <dialog id="catalog-panel" aria-labelledby="sheet-title"><header class="sheet-header"><h2 id="sheet-title"></h2><button type="button" id="sheet-close" class="quiet-button" autofocus>닫기</button></header><div class="catalog-family" aria-label="예시 수량 참고 인원"><span>수량 참고 인원</span><button id="family-less" type="button" aria-label="참고 인원 줄이기" data-ready disabled>−</button><output id="family-count">1명</output><button id="family-more" type="button" aria-label="참고 인원 늘리기" data-ready disabled>＋</button></div><div id="catalog-items" class="picker-grid"></div><div id="added-article" aria-live="polite"></div></dialog>
   <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form"><h2 id="editor-title"></h2><div id="editor-body"></div><p id="editor-error" class="error-panel" role="alert" hidden></p><div class="dialog-actions"><button id="cancel" class="quiet-button" type="button">취소</button><button id="submit" class="action primary-action" type="submit">저장</button></div></form></dialog>
 </body>
 </html>

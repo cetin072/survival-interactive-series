@@ -1,3 +1,4 @@
+import {itemArticles} from '../web/public/bag-lab/item-articles.mjs'
 import { rm, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
 import { writeBagShell } from './build-bag-pwa.mjs'
 import { loadKnowledge } from './lib/knowledge-content.mjs'
@@ -47,6 +48,9 @@ for (const entry of all) {
     entry.meta_description = entry.summary
     entry.updated_at = guide.modified
   }
+}
+for (const item of items) {
+  if (itemArticles[item.id]?.[1] !== item.title) throw new Error('Check bag reader title for '+item.id)
 }
 const dates = all.flatMap(page => [page.published_at, page.updated_at, page.publishedAt]).filter(Boolean).sort()
 const edition = dates.at(-1)
@@ -185,6 +189,7 @@ function articleDates(sourceCheckedAt, modified) {
     .map(([key, label, value]) => `<p>${label} · <time data-date="${key}" datetime="${value}">${value}</time></p>`).join('')
 }
 
+const bagReturn = '<a class="btn outline" hidden data-bag-return href="/bag-lab/alpha.html">← 내 생존가방으로</a>';
 const linksByPath = new Map(all.map(entry => [entry.href, entry]))
 function relatedEntries(entry) {
   if (entry.article) return entry.article.internal.map(link => linksByPath.get(link.url)).filter(Boolean)
@@ -196,7 +201,7 @@ function relatedEntries(entry) {
 for (const entry of all.filter(entry => guides[entry.id])) {
   const guide = guides[entry.id]
   const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guide
-  const glance = guideVisuals(guide, entry.article ? `${bagApp}?catalog=${entry.id}&record=1` : null)
+  const glance = guideVisuals(guide, entry.article ? `${bagApp}?add=${entry.id}` : null)
   const checklistInGlance = guide.visuals?.some(panel => panel.type === 'checklist')
   const illustratedChecks = new Set((guide.visuals || []).filter(panel => panel.type === 'checklist')
     .flatMap(panel => panel.rows.map(row => row.check)))
@@ -205,7 +210,7 @@ for (const entry of all.filter(entry => guides[entry.id])) {
   if (entry.id === 'K-002' && !workbook) throw new Error('K-002 workbook is required')
   const download = workbook ? `<div class="actions" id="재고표"><a class="btn primary" href="${esc(workbook.path)}" download data-metric="inventory-download">비상용품 재고표 받기 (.xlsx)</a><a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
   const recordLink = entry.article && !checklistInGlance
-    ? `<a class="btn primary glance-record" href="${bagApp}?catalog=${entry.id}&amp;record=1">생존가방에 기록하기</a>` : ''
+    ? `<a class="btn primary glance-record" href="${bagApp}?add=${entry.id}">생존가방에 기록하기</a>` : ''
   const sources = (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
   const sourceScope = entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
@@ -220,7 +225,7 @@ ${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
     description: entry.summary, klass: 'article-shell', extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
     structured: articleSchemas(entry, entry.published_at || entry.publishedAt, entry.updated_at),
-    body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + content }))
+    body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + (entry.article ? bagReturn : '') + content }))
 }
 await write('knowledge/bag/index.json', JSON.stringify(items.map(({ id, title, summary, href }) => ({ id, title, summary, href })), null, 2) + '\n')
 
@@ -260,8 +265,8 @@ for (const item of items.filter(entry => !guides[entry.id])) {
   const links = relatedEntries(item)
   await write(item.href.slice(1) + 'index.html', page({ path: item.href, title: item.title, description: item.summary,
     category: 'bag', klass: 'article-shell', structured: articleSchemas(item, published),
-    body: `${crumb(item, bagPath, '물품 가이드')}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
-<section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}<a class="btn primary glance-record" href="${bagApp}?catalog=${item.id}&amp;record=1">생존가방에 기록하기</a></section>${visibleBagTerm(content)}
+    body: `${crumb(item, bagPath, '물품 가이드')}${bagReturn}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
+<section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}<a class="btn primary glance-record" href="${bagApp}?add=${item.id}">생존가방에 기록하기</a></section>${visibleBagTerm(content)}
 <section><h2>근거 자료</h2>${articleDates(item.sourceCheckedAt)}${visibleBagTerm(sources[1])}</section>${related(links)}</article>` }))
 }
 

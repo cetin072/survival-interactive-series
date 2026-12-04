@@ -51,11 +51,11 @@ def main():
             article=next(node for node in metadata if node['@type']=='Article')
             assert article['dateModified']==page.locator('time[data-date="modified"]').get_attribute('datetime'),item['id']
             from urllib.parse import urlsplit,parse_qs
-            link=page.locator('main a[href*="catalog=guide-"]')
+            link=page.locator('main a[href*="add=guide-"]')
             assert link.count()==1,item
             destination=urlsplit(link.get_attribute('href') or '')
             assert destination.path in ('/bag-lab/alpha.html','/bag-lab/alpha'),destination
-            assert parse_qs(destination.query).get('catalog')==[item['id']],destination
+            assert parse_qs(destination.query).get('add')==[item['id']],destination
             assert page.locator('a[href^="/knowledge/"]').count()>=2
             landing.overflow(page)
             if width==390:page.screenshot(path=str(report/(item['id']+'.png')),full_page=True)
@@ -83,21 +83,12 @@ def main():
           before=landing.await_bag(page)
           page.locator('[data-nav="inventory"]').click()
           assert page.locator('[data-owned-knowledge]').count()==2
-          assert page.locator('[data-owned-knowledge]').nth(0).get_attribute('href')=='/knowledge/bag/waterproof-document-pouch/'
-          assert page.locator('[data-owned-knowledge]').nth(1).get_attribute('href')=='/knowledge/bag/flashlight/'
-          page.locator('#item-custom-light .item-menu summary').click()
-          with page.expect_popup() as opened:page.locator('[data-owned-knowledge]').nth(1).click()
-          popup=opened.value;popup.wait_for_load_state('networkidle')
-          expect(popup.locator('h1')).to_contain_text('손전등')
-          popup.close()
-          page.locator('#catalog-panel>summary').click()
-          expect(page.locator('[data-guide-group="documents"]')).to_be_visible()
-          page.locator('[data-guide-group="documents"]').click()
-          page.locator('.catalog-explain').first.locator('summary').click()
-          with page.expect_popup() as opened:page.locator('[data-item-knowledge="guide-01"]').first.click()
-          popup=opened.value;popup.wait_for_load_state('networkidle')
-          expect(popup.locator('h1')).to_have_text(first['title'])
-          popup.close()
+          assert page.locator('[data-owned-knowledge]').nth(0).get_attribute('href')=='/knowledge/bag/waterproof-document-pouch/?from=bag'
+          assert page.locator('[data-owned-knowledge]').nth(1).get_attribute('href')=='/knowledge/bag/flashlight/?from=bag'
+          page.locator('[data-owned-knowledge]').nth(1).click()
+          expect(page.locator('h1')).to_contain_text('손전등')
+          page.locator('[data-bag-return]').click()
+          expect(page.locator('#tab-inventory')).to_be_visible()
           assert landing.await_bag(page)==before
           if width==390:
             # A checked article row alone never writes a physical stock count.
@@ -108,9 +99,8 @@ def main():
             box.focus();page.keyboard.press('Space')
             expect(box).to_be_checked()
             page.locator('.glance-record').click()
-            expect(page.locator('#editor-title')).to_have_text('물품 수정')
+            expect(page.locator('#item-custom-light')).to_be_focused()
             assert landing.await_bag(page)==before
-            page.locator('#cancel').click()
             with browser.new_context(locale='ko-KR',viewport={'width':width,'height':844}) as fresh:
               article=fresh.new_page()
               article.goto(torch,wait_until='networkidle')
@@ -124,7 +114,7 @@ def main():
               assert len(saved['bag']['items'])==1
               article.goto(torch,wait_until='networkidle')
               article.locator('.glance-record').click()
-              expect(article.locator('#editor-title')).to_have_text('물품 수정')
+              expect(article.locator('#item-catalog-guide-43')).to_be_focused()
               assert landing.await_bag(article)==saved
           assert not errors,errors
           print('PASS Knowledge '+str(width)+'px: '+str(len(articles))+' standalone public articles, search/catalog/owned links, no inventory writes',flush=True)
