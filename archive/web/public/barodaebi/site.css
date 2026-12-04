@@ -1,7 +1,8 @@
+:root {scrollbar-gutter:stable}
 .site-header .wordmark {color:var(--brand-strong);font-size:1.25rem;text-decoration:none}
 .site-header .shell {min-height:64px;gap:var(--sp-2)}
 .site-header nav {gap:var(--sp-2)}
-.site-header nav a {min-height:44px}
+.site-header nav a[aria-current] {color:var(--brand);text-decoration:underline;text-underline-offset:.3em}
 .brandmark {width:32px;height:32px;display:grid;place-items:center;border-radius:var(--radius-control);background:var(--brand)}
 .wordmark .brandmark .glyph {width:20px;color:white}
 #static-site>main {padding-block:var(--sp-5) var(--sp-7)}
@@ -35,8 +36,10 @@
 #static-site .bag-landing .primary-cta {background:var(--accent);color:white}
 @media(max-width:440px) {
   .site-header .wordmark {font-size:18px;gap:6px}
-  .site-header nav {gap:8px}
   .site-header nav a {font-size:14px;white-space:nowrap}
+}
+@media(max-width:359px) {
+  .site-header .shell {width:calc(100% - 2 * var(--sp-2));gap:var(--sp-1)}
 }
 .plain-guide > section {margin-block:var(--sp-6)}
 .plain-guide section h2 {margin-bottom:var(--sp-2)}
