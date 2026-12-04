@@ -9,7 +9,7 @@
 | /knowledge/{생활 글}/ · /knowledge/bag/{물품}/ | 정적 본문 | 사이트 스타일, guide-visuals | 부분 → 공통 | 본문 폭과 작은 글씨 |
 | /bag/ | 정적 소개 | 사이트 스타일과 bag.css | 부분 → 공통 | 버튼과 여백 |
 | /bag-lab/alpha.html | 정적 셸과 브라우저 앱 | alpha.css와 앱 전용 테마, Pretendard | 부분 → 공통 | 등록·확인·설정 화면 |
-| /bag-lab/ | 샘플 앱 | style.css | 부분 → 공통 | 제목·기본 버튼 |
+| /bag-lab/ | 기존 시연 주소 | 해당 없음 | 앱으로 301 | /bag-lab/alpha.html |
 | /about/ · /privacy/ · /contact/ · /updates/ | 정적 안내 | 사이트 스타일 | 부분 → 공통 | 본문과 링크 |
 | /tools/family-contact-card/ | 브라우저 전용 도구 | card.css와 Pretendard | 부분 → 공통 | 입력 및 레이블 |
 | /404.html · 공개 종료 글의 410 응답 | 정적 안내와 Pages 함수 | 사이트 스타일 또는 typography만 적용 | 부분 → 공통 | 오류 제목·본문·복귀 링크 |

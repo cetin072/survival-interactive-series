@@ -112,12 +112,12 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
             if not native:
                 assert not page.evaluate('navigator.serviceWorker.controller'),'landing remains outside BAG worker scope'
             if width>=1024:
-                with page.expect_popup() as popup:page.locator('.install-open').click()
+                with page.expect_popup() as popup:page.get_by_role('link',name='내 생존가방 열기',exact=True).click()
                 app=popup.value
                 expect(app.locator('[data-command="add"]').first).to_be_enabled()
                 app.close()
             else:
-                page.locator('.install-open').click()
+                page.get_by_role('link',name='내 생존가방 열기',exact=True).click()
                 expect(page.locator('[data-command="add"]').first).to_be_enabled()
         else:
             button=panel.locator('[data-bag-install]');expect(button).to_be_hidden()

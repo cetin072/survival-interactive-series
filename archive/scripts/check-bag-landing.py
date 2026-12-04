@@ -60,7 +60,7 @@ def home(page,base,label,width):
     expect(page.locator('.home-bag a')).to_have_text('내 생존가방 열기')
     menu=page.locator('.site-header nav')
     expect(menu.get_by_role('link')).to_have_count(3)
-    for href in ['/knowledge/','/knowledge/bag/','/bag-lab/alpha.html' if width>=1024 else '/bag/']:
+    for href in ['/knowledge/','/knowledge/bag/','/bag-lab/alpha.html']:
         assert menu.locator(f'a[href="{href}"]').count()==1
     assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
@@ -73,17 +73,16 @@ def home(page,base,label,width):
     assert original[1]['y']==original[-1]['y'],(width,'main menu wrapped below logo')
     for name in ['생존 지식','물품 가이드','생존가방']:
         link=menu.get_by_role('link',name=name,exact=True)
-        if name=='생존가방' and width>=1024:
+        if name=='생존가방':
             app=open_app(page,link.click,width)
             app.get_by_role('link',name='바로대비 홈').click()
             expect(app.locator('.site-header')).to_be_visible()
-            app.close()
+            if app is not page: app.close()
             assert header_boxes()==original
             return
         link.click()
         expect(menu.locator('[aria-current="page"]')).to_have_text(name)
         assert header_boxes()==original,(width,name,'header moved')
-    expect(page.locator('h1')).to_contain_text('준비는 한 번,')
 
 
 def landing(browser,base,width,height,label):
@@ -104,15 +103,12 @@ def landing(browser,base,width,height,label):
     assert png[:8]==b'\x89PNG\r\n\x1a\n' and int.from_bytes(png[16:20],'big')==1200 and int.from_bytes(png[20:24],'big')==630
     for name in ['og:title','og:description','og:url','og:locale','og:type','og:site_name']:
         assert page.locator(f'meta[property="{name}"]').get_attribute('content')
-    assert page.locator('.hero .primary').bounding_box()['y']+page.locator('.hero .primary').bounding_box()['height']<=height,'CTA must be above fold'
-    assert page.locator('.hero-description').bounding_box()['y']<height
-    # Brand artwork replaces the old CSS-drawn bag; verify rendered asset instead.
-    expect(page.locator('.bag-illustration')).to_be_visible()
-    assert 'mark-app.svg' in page.locator('.bag-illustration').evaluate('(el)=>getComputedStyle(el).backgroundImage')
-    assert page.evaluate('''async()=>{const image=new Image();image.src='/bag-lab/icons/bag-512.png';await image.decode();return [image.naturalWidth,image.naturalHeight]}''')==[512,512]
-    expect(page.locator('.preview-tabs')).to_be_visible()
-    for icon in page.locator('svg.icon').all():
-        assert icon.evaluate('(el)=>el.getBBox().width>0'),'missing SVG icon'
+    assert page.locator('.guide-intro .primary').bounding_box()['y']+page.locator('.guide-intro .primary').bounding_box()['height']<=height,'CTA must be above fold'
+    assert page.locator('.guide-intro .lead').bounding_box()['y']<height
+    expect(page.locator('.guide-intro img')).to_be_visible()
+    assert page.locator('.guide-intro img').evaluate('(el)=>el.complete && el.naturalWidth>0')
+    expect(page.locator('main a[href="/bag-lab/alpha.html"]')).to_have_count(1)
+    expect(page.locator('a[href="/bag-lab/"],.app-preview,button[disabled]')).to_have_count(0)
     overflow(page)
     for level in ['h1','h2','h3']:
         for heading in page.locator(level).all():
@@ -133,8 +129,8 @@ def landing(browser,base,width,height,label):
         assert summary.evaluate('(el)=>el.parentElement.open')
         overflow(page);page.keyboard.press('Enter')
         assert not summary.evaluate('(el)=>el.parentElement.open')
-    page.locator('.hero .primary').focus()
-    assert page.locator('.hero .primary').evaluate('(el)=>getComputedStyle(el).outlineStyle')!='none'
+    page.locator('.guide-intro .primary').focus()
+    assert page.locator('.guide-intro .primary').evaluate('(el)=>getComputedStyle(el).outlineStyle')!='none'
     page=open_app(page,lambda:page.keyboard.press('Enter'),width)
     # Netlify Pretty URLs can canonicalize alpha.html to alpha; the app is the same.
     page.wait_for_url(lambda url:urlsplit(url).path.rstrip('/') in ('/bag-lab/alpha.html','/bag-lab/alpha'))
@@ -142,12 +138,17 @@ def landing(browser,base,width,height,label):
     assert await_bag(page)['bag']['items']==[],'landing must not apply a preset or sample inventory'
     # Round-trip a committed synthetic bag through landing and knowledge; preserve exact record.
     bag=page.evaluate("""async()=>{const {emptyBag,newBatch}=await import('/bag-lab/personal.mjs');const {saveBag}=await import('/bag-lab/storage.mjs');const b=emptyBag();b.bagName='랜딩 회귀용 가상 가방';b.items=[{id:'landing-synthetic',name:'가상 손전등',category:'equipment',unit:'개',target:2,orderedQuantity:0,batches:[{...newBatch(1),nextInspection:'2027-01-01'}]}];await saveBag(b,0);return (await import('/bag-lab/storage.mjs')).readBag()}""")
-    page.goto(base+'/bag/');page.locator('.hero .text-link').click()
-    page.wait_for_url('**/bag-lab/')
-    page.goto(base+'/bag/');page.locator('.knowledge-actions a').first.click()
+    if label=='preview':
+        response=ctx.request.get(base+'/bag-lab/',max_redirects=0)
+        assert response.status==301 and urlsplit(response.headers['location']).path=='/bag-lab/alpha.html'
+    else:
+        root=Path(os.environ.get('BAG_LANDING_ROOT',ROOT/'web'/'dist'))
+        assert '/bag-lab/ /bag-lab/alpha.html 301' in (root/'_redirects').read_text().splitlines()
+        assert not (root/'bag-lab'/'index.html').exists()
+    page.goto(base+'/bag/');page.get_by_role('link',name='집에 둔 비상용품 기록하기').click()
     page.wait_for_url('**/knowledge/emergency-supplies-inventory/')
     expect(page.locator('h1')).to_contain_text('비상용품')
-    page.goto(base+'/bag/');page=open_app(page,page.locator('.hero .primary').click,width)
+    page.goto(base+'/bag/');page=open_app(page,page.locator('.guide-intro .primary').click,width)
     expect(page.locator('[data-command="add"]').first).to_be_enabled()
     assert await_bag(page)==bag,'Alpha record changed across navigation'
     page.goto(base+'/bag/');page.screenshot(path=str(REPORT/f'{label}-landing-{width}.png'),full_page=True)
@@ -193,9 +194,9 @@ def main():
                     home(page,before,'before',width)
                     r=page.goto(before+'/bag/');assert r.status==404
                     page.screenshot(path=str(REPORT/f'before-landing-{width}.png'));page.close()
-            for width,height in [(320,740),(390,844),(768,1024),(1280,900)]:landing(browser,base,width,height,label)
+            for width,height in [(320,740),(360,800),(390,844),(768,1024),(1280,900)]:landing(browser,base,width,height,label)
             browser.close()
-        (REPORT/f'{label}-result.json').write_text(json.dumps({'result':'PASS','base':base,'sha':os.environ.get('BAG_LANDING_EXPECTED_SHA'),'viewports':[320,390,768,1280]},ensure_ascii=False,indent=2))
+        (REPORT/f'{label}-result.json').write_text(json.dumps({'result':'PASS','base':base,'sha':os.environ.get('BAG_LANDING_EXPECTED_SHA'),'viewports':[320,360,390,768,1280]},ensure_ascii=False,indent=2))
     finally:
         if server:server.shutdown()
         if before_server:before_server.shutdown()

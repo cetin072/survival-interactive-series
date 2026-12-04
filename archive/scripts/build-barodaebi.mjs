@@ -81,7 +81,7 @@ function shareMeta(path, alt) {
 const imagesByPath = new Map(all.map(entry => [entry.href, entry.ogImage || `/barodaebi/share/${entry.id}.png`]))
 const appMeta = shareMeta('/bag/share.png', '내 생존가방 · 챙긴 물품, 점검일까지 기록')
 const navSections = [
-  ['/knowledge/', '생존 지식'], [bagPath, '물품 가이드'], [bagIntro, '생존가방'],
+  ['/knowledge/', '생존 지식'], [bagPath, '물품 가이드'], [bagApp, '생존가방'],
 ]
 function mainNav(path) {
   const current = path.startsWith(bagPath) ? bagPath : navSections.find(([href]) => path.startsWith(href))?.[0]
@@ -273,8 +273,8 @@ for (const item of items.filter(entry => !guides[entry.id])) {
 const bagOriginal = await read('bag/index.html')
 const landing = bagOriginal.match(/<main id="main">([\s\S]*?)<\/main>/)?.[1]
 if (!landing) throw new Error('Missing bag landing content')
-await write('bag/index.html', page({ path: bagIntro, title: '나의 생존가방', category: 'bag',
-  description: '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.', klass: 'bag-landing bag-surface',
+await write('bag/index.html', page({ path: bagIntro, title: '생존가방 안내', category: 'bag',
+  description: '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.', klass: 'bag-guide article-shell',
   extra: `<link rel="stylesheet" href="/bag/bag.css"><script type="module" src="/bag-lab/pwa.mjs"></script>`,
   body: landing }))
 const bagAlpha = await read('bag-lab/alpha.html')
@@ -285,8 +285,9 @@ for (const name of ['theme.css', 'app.css', 'metrics.js']) {
 await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
   appMeta + '<link rel="stylesheet" href="/bag-lab/barodaebi-theme.css"><link rel="stylesheet" href="/bag-lab/barodaebi-app.css">' +
   '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>'))
-const demo = await read('bag-lab/index.html')
-await write('bag-lab/index.html', demo.replace('</head>', appMeta + '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" href="./icons/bag-192.png"></head>'))
+// The historical demo source remains available for its isolated tests.
+await rm(new URL('bag-lab/index.html', dist))
+const demoRedirect = '/bag-lab/ /bag-lab/alpha.html 301'
 const contactFile = contactCard.slice(1) + 'index.html'
 await write(contactFile, (await read(contactFile)).replace('</head>', siteIcons + shareMeta('/barodaebi/share/site.png', '바로대비 · 바로 쓰는 재난 대비') + '</head>'))
 await writeBagShell(new URL('bag-lab/', dist), {
@@ -341,10 +342,10 @@ if (process.env.CF_PAGES === '1') {
     description: '운영자 화면을 준비 중입니다.', index: false,
     body: '<h1>운영자 화면 준비 중</h1><p><a href="/">바로대비 홈으로</a></p>',
   }))
-  await write('_redirects', '/operator /operator-status/ 200\n/operator/* /operator-status/ 200\n')
+  await write('_redirects', demoRedirect + '\n/operator /operator-status/ 200\n/operator/* /operator-status/ 200\n')
 } else {
   await write('410.html', gonePage)
-  const rules = []
+  const rules = [demoRedirect]
   for (const [slug, to] of Object.entries(retired)) {
     for (const suffix of ['', '/index.html']) {
       rules.push(`/knowledge/${slug}${suffix} ${to || '/410.html'} ${to ? 301 : 410}!`)
