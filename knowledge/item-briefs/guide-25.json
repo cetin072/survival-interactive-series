@@ -1,0 +1,94 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-25",
+  "add": "guide-25",
+  "slug": "bottled-water",
+  "title": "생존가방에 넣는 생수, 어디에 두고 언제 바꿀까요?",
+  "summary": "뚜껑을 열지 않은 생수를 챙겨요. 가방은 햇빛이 들지 않는 서늘한 곳에 둬요. 다음에 확인할 날짜는 병에 적힌 기한을 보고 정해요.",
+  "checks": [
+    "아직 열지 않은 생수를 골라요.",
+    "가방을 둔 곳에 햇빛이 직접 드는지 살펴봐요.",
+    "병에 적힌 날짜를 확인해요."
+  ],
+  "sections": [
+    {
+      "heading": "가방에 넣을 물은 어떻게 고를까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "행정안전부는 비상시에 집에 준비할 물품으로 식수를 꼽아요. 가방에 넣을 때는 시중에서 파는 생수 중 뚜껑을 열지 않은 병을 골라요."
+        }
+      ]
+    },
+    {
+      "heading": "생수를 담은 가방은 어디에 둘까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "경기도청은 생수를 서늘하고 그늘진 곳에 두라고 안내해요. 가방을 두려는 자리에 낮 동안 햇빛이 직접 드는지 살펴봐요."
+        }
+      ]
+    },
+    {
+      "heading": "교체할 때는 어떤 날짜를 볼까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "시중에서 산 생수는 병에 표시된 기한을 따라요. 가방에 생수를 담을 때 그 날짜도 함께 기록해 두세요. 나중에 물을 바꿔 넣으면 새 병에 적힌 날짜로 고쳐요."
+        }
+      ]
+    }
+  ],
+  "drafted_at": "2026-12-05",
+  "source_checked_at": "2026-12-05",
+  "sources": [
+    {
+      "id": "kr-water",
+      "title": "경기도청 · 먹는샘물 보관 요령",
+      "url": "https://www.gg.go.kr/bbs/boardView.do?bIdx=28264&bcIdx=599&bsIdx=469&menuId=1547&page=1",
+      "note": "직사광선을 피하고 서늘하고 그늘진 곳에 두라는 가정용 안내를 확인했어요.",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "kr-kit",
+      "title": "국민안전24 · 비상대비 물자준비",
+      "url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=preparationEmcSuply&menuSn=4",
+      "note": "가정용 비상대비 물품에 식수가 들어가요.",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "cdc-water",
+      "title": "미국 질병통제예방센터(CDC) · 비상시 마실 물 준비하기",
+      "url": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html",
+      "note": "밀봉된 시판 생수를 고르고 제품에 적힌 날짜를 확인하는 근거예요.",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "evidence": [
+    {
+      "source_id": "kr-water",
+      "claim": "가방을 둔 곳에 햇빛이 직접 드는지 살펴봐요.",
+      "quote": "직사광선이 비추는 곳은 피하고 서늘하고 그늘진 곳에 보관"
+    },
+    {
+      "source_id": "cdc-water",
+      "claim": "아직 열지 않은 생수를 골라요.",
+      "quote": "Unopened, commercially bottled water"
+    },
+    {
+      "source_id": "cdc-water",
+      "claim": "병에 적힌 날짜를 확인해요.",
+      "quote": "Observe the expiration date for store-bought water."
+    },
+    {
+      "source_id": "kr-kit",
+      "claim": "행정안전부는 비상시에 집에 준비할 물품으로 식수를 꼽아요. 가방에 넣을 때는 시중에서 파는 생수 중 뚜껑을 열지 않은 병을 골라요.",
+      "quote": "식량·식수"
+    }
+  ],
+  "related": [
+    "/knowledge/emergency-supplies-inventory/",
+    "/knowledge/bag/waterproof-document-pouch/"
+  ]
+}
