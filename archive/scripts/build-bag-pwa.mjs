@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {categoryTiles} from '../web/public/bag-lab/category-picker.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export async function writeBagShell(root,{extra=[],check=false}={}){
-  const typography=['../barodaebi/typography.css','../barodaebi/fonts/ui-text-v1.woff2','../barodaebi/fonts/pretendard-1.3.9.woff2'];
+  const typography=['../barodaebi/typography.css','../barodaebi/fonts/ui-text-v1.woff2','../barodaebi/fonts/bag-labels.woff2','../barodaebi/fonts/pretendard-1.3.9.woff2'];
   const files=[...extra,...typography,'alpha.html','alpha.css','manifest.webmanifest',...(await readdir(root)).filter(p=>p.endsWith('.mjs')&&p!=='app.mjs'),
     'reused/schedule-reminder-service.mjs','icons/bag-192.png','icons/bag-512.png','icons/bag-maskable-512.png','icons/apple-touch-icon.png','../barodaebi/brand/mark-app.svg'].sort();
   // app.mjs is demo-only but cached to keep the static module inventory complete.
