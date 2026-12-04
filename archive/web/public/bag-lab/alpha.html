@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#142234">
-  <title>나의 생존가방 · 웹 1.0</title>
+  <title>나의 생존가방 · 웹 1.1</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/bag-192.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -50,31 +50,20 @@
       <button class="bag-tab" type="button" id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1" data-nav="settings"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-settings"></use></svg><span>더보기</span></button>
     </nav>
     <section id="panel-bag" aria-busy="true" class="bag-screen" role="tabpanel" aria-labelledby="tab-bag" data-screen="bag">
-<section id="today-card" class="first-card" hidden><div class="section-heading"><h2>오늘 확인할 물품</h2><button class="quiet-button" data-filter="soon" type="button">전체 보기</button></div><div id="refill-list"></div><div id="upcoming-list"></div><p id="next-check" class="next-banner"></p><div id="next-calendar"></div></section>
+<section id="today-card" class="first-card" hidden><div class="section-heading"><h2>오늘 확인할 물품</h2><button class="quiet-button" data-filter="soon" type="button">전체 보기</button></div><div id="upcoming-list"></div><p id="next-check" class="next-banner"></p></section>
 <section id="first-card" class="first-card"><h2 class="empty-bag-title"><img src="/barodaebi/brand/mark-app.svg" width="44" height="44" alt=""><span id="picker-heading">무엇을 담을까요?</span></h2><div class="picker-grid" id="home-categories"><button type="button" data-guide-group="food" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8" /><path d="M5 8h14" /><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0" /><path d="m12 8 1-6h2" /></svg><strong>물·식품</strong><small><span data-packed="food">—</span>/3 담음</small></button><button type="button" data-guide-group="documents" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v2" /><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /><path d="M8 2v2" /><circle cx="12" cy="10" r="3" /><rect x="3" y="3" width="18" height="18" rx="2" /></svg><strong>서류·연락</strong><small><span data-packed="documents">—</span>/4 담음</small></button><button type="button" data-guide-group="clothing" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23" /></svg><strong>의류·보온</strong><small><span data-packed="clothing">—</span>/4 담음</small></button><button type="button" data-guide-group="medical" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v4" /><path d="M14 13h-4" /><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /><path d="M18 6v14" /><path d="M6 6v14" /><rect width="20" height="14" x="2" y="6" rx="2" /></svg><strong>응급·건강</strong><small><span data-packed="medical">—</span>/4 담음</small></button><button type="button" data-guide-group="tools" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg><strong>안전·도구</strong><small><span data-packed="tools">—</span>/4 담음</small></button><button type="button" data-guide-group="hygiene" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" /><path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg><strong>위생</strong><small><span data-packed="hygiene">—</span>/3 담음</small></button><button type="button" data-guide-group="sleep" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16" /><path d="M2 8h18a2 2 0 0 1 2 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></svg><strong>휴식·수면</strong><small><span data-packed="sleep">—</span>/1 담음</small></button><button type="button" data-guide-group="power" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m11 7-3 5h4l-3 5" /><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935" /><path d="M22 14v-4" /><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936" /></svg><strong>전원·통신</strong><small><span data-packed="power">—</span>/5 담음</small></button><button type="button" data-command="add" data-ready disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg><strong>직접 입력</strong></button></div><button class="preset-back-link quiet-button" data-command="presets" type="button" data-ready>추천 구성 보기 →</button></section>
-      <section id="preset-panel" class="preset-panel" hidden aria-labelledby="preset-title">
-        <h2 id="preset-title">추천 구성으로 한 번에 시작</h2>
-        <p class="preset-intro">하나 고르고, 나에게 맞게 수정하세요.</p>
-        <div id="preset-cards" class="preset-cards"></div>
-        <p class="preset-note">추천 구성은 준비 목록입니다. 실제 보유 수량은 따로 확인하세요.</p>
-
-      </section>
-
-      <section class="status-section">
-        <div class="stats">
-          <button class="stat" type="button" data-filter="all" data-ready disabled><span class="stat-label">내 물품 </span><span class="stat-value"><span id="item-count">—</span><small>종</small></span></button>
-          <button class="stat stat-alert" type="button" data-filter="short" data-ready disabled><span class="stat-label">보충 필요 </span><span class="stat-value"><span id="needs-count">—</span><small>종</small></span></button>
-          <button class="stat stat-near" type="button" data-filter="soon" data-ready disabled><span class="stat-label">30일 내 점검 </span><span class="stat-value"><span id="soon-count">—</span><small>종</small></span></button>
-        </div>
-      </section>
-<div class="toolbar"><button type="button" class="quiet-button" data-command="backup" data-ready>백업·설정</button><button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready hidden>가방 비우기</button></div>
+      <div class="status-chips">
+        <button type="button" data-filter="short" hidden>보충 필요 <span id="needs-count">0</span> ›</button>
+        <button type="button" data-filter="soon" hidden>30일 이내 <span id="soon-count">0</span> ›</button>
+      </div>
+      <button type="button" data-command="calendar" class="quiet-button">캘린더에 점검 일정 넣기</button>
     </section>
     <section id="panel-inventory" class="bag-screen" role="tabpanel" aria-labelledby="tab-inventory" data-screen="inventory" hidden>
       <div class="toolbar"><h2>내 생존가방 물품</h2><button class="action primary-action" type="button" data-command="choose-item" aria-controls="inventory-categories" aria-expanded="false" data-ready disabled>＋ 물품 담기</button></div>
       <button type="button" class="quiet-button preset-back-link" data-command="presets" data-ready disabled>← 구성 3종 한 번에 추가</button>
       <div id="inventory-categories" class="picker-grid" aria-label="물품 분류" hidden></div>
       <div class="filters" aria-label="상태 필터"><button type="button" data-filter="all" aria-pressed="true" class="selected">전체</button><button type="button" data-filter="short" aria-pressed="false">보충 필요</button><button type="button" data-filter="soon" aria-pressed="false">30일 이내</button></div>
-      <button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready hidden>가방 비우기</button>
+
       <div id="item-list" class="items"></div>
       <section class="catalog-overview" aria-labelledby="catalog-overview-title">
         <div><h2 id="catalog-overview-title">추천 기본 물품 중 <strong id="catalog-ready-count" aria-live="polite" aria-atomic="true">0/—</strong> 기록</h2><progress id="catalog-progress" max="100" value="0" aria-label="기본 추천 항목 중 기록한 물품 비율"></progress><small>기록한 물품 종류 기준 · 안전 준비 완료를 뜻하지 않아요.</small></div>
@@ -84,66 +73,42 @@
 
     </section>
     <section id="panel-settings" class="bag-screen settings-screen" role="tabpanel" aria-labelledby="tab-settings" data-screen="settings" hidden>
-      <div class="settings-heading">
+      <div class="settings-heading" id="settings-heading">
         <h1><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-settings"></use></svg> 더보기</h1>
         <p>기록 관리, 설명과 업데이트는 여기서 확인하세요.</p>
       </div>
-      <section class="settings-card settings-brand" aria-labelledby="settings-brand-title">
-        <h2 id="settings-brand-title"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-bag"></use></svg> 서비스 소개</h2>
-        <p class="settings-overline">THE ART OF BEING READY</p>
-        <h3>나는 <em>준비하는 사람.</em></h3>
-        <p class="brand-lead">걱정을 쌓아두기보다, 하나씩 준비하는 습관.</p>
-        <p class="brand-manifesto">한 번 준비하고, 꾸준히 돌보는 나만의 생존가방.</p>
-        <p class="settings-overline">생존가방과 확인 습관</p>
-        <details class="settings-details">
-          <summary>브랜드 이야기·제작 취지</summary>
-          <p>작은 준비도 분명한 시작입니다. 무엇을 챙겼는지 기록하고, 꺼낸 만큼 다시 채우며, 다음 점검을 잊지 않도록 돕는 생활 도구를 만듭니다.</p>
-          <p>바로대비의 생존 지식과 연결되는 생존가방 관리 도구입니다. 준비 완료나 생존을 보장하는 앱은 아닙니다.</p>
-        </details>
-        <p class="settings-copyright">© 2026 바로대비 · 나의 생존가방</p>
-      </section>
-      <section class="settings-card settings-guide" aria-labelledby="settings-guide-title">
+<div id="settings-list"><button type="button" class="setting-row" data-setting="schedule"><svg class="ui-icon" aria-hidden="true"><use href="#ic-history"></use></svg><span><strong>점검 일정</strong><small>캘린더와 점검 주기</small></span><b aria-hidden="true">›</b></button>
+<button type="button" class="setting-row" data-setting="name"><svg class="ui-icon" aria-hidden="true"><use href="#ic-bag"></use></svg><span><strong>생존가방 이름</strong><small>가방 이름 바꾸기</small></span><b aria-hidden="true">›</b></button>
+<button type="button" class="setting-row" data-setting="backup"><svg class="ui-icon" aria-hidden="true"><use href="#ic-save"></use></svg><span><strong>백업·복원</strong><small>파일로 보관하고 다시 불러오기</small></span><b aria-hidden="true">›</b></button>
+<button type="button" class="setting-row" data-setting="guide"><svg class="ui-icon" aria-hidden="true"><use href="#ic-book"></use></svg><span><strong>준비 방법·생존 지식</strong><small>준비할 때 참고하는 글</small></span><b aria-hidden="true">›</b></button>
+<button type="button" class="setting-row" data-setting="share"><svg class="ui-icon" aria-hidden="true"><use href="#ic-external"></use></svg><span><strong>앱 설치·친구 공유</strong><small>홈 화면에 추가하거나 소개 링크 보내기</small></span><b aria-hidden="true">›</b></button>
+<button type="button" class="setting-row" data-setting="info"><svg class="ui-icon" aria-hidden="true"><use href="#ic-info"></use></svg><span><strong>서비스 정보</strong><small>제작 취지와 업데이트 기록</small></span><b aria-hidden="true">›</b></button></div><button class="quiet-button" id="settings-back" hidden>‹ 더보기 목록</button>
+<section class="settings-card" data-setting-page="schedule" hidden><h2>점검 일정</h2><p>앱을 닫아두면 알림이 오지 않아요. 캘린더에 점검 일정을 넣어두세요.</p><p id="lead-note"></p><button class="quiet-button" data-command="calendar">캘린더에 점검 일정 넣기</button><button class="quiet-button" data-command="settings" data-ready>점검 기준 변경</button></section>
+<section class="settings-card" data-setting-page="name" hidden><h2>생존가방 이름</h2><button class="quiet-button" data-command="rename" data-ready>이름 바꾸기</button></section>
+      <section class="settings-card" data-setting-page="guide" hidden aria-labelledby="settings-guide-title">
         <h2 id="settings-guide-title"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-book"></use></svg> 준비 방법 · 생존지식</h2>
-        <a class="settings-link settings-guide-primary" href="/knowledge/emergency-supplies-inventory/" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-book"></use></svg> <span><strong>생존가방 준비법 자세히 보기</strong><small>무엇을 준비하고 어떻게 점검할지 알아보세요</small></span><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-external"></use></svg></a>
-        <a class="settings-link" href="/knowledge/" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-external"></use></svg> <span><strong>생존지식 전체 둘러보기</strong><small>준비·점검·대피 관련 글</small></span><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-external"></use></svg></a>
+        <a class="settings-link settings-guide-primary" href="/knowledge/emergency-supplies-inventory/" ><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-book"></use></svg> <span><strong>생존가방 준비법 자세히 보기</strong><small>무엇을 준비하고 어떻게 점검할지 알아보세요</small></span></a>
+        <a class="settings-link" href="/knowledge/" ><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-book"></use></svg> <span><strong>생존지식 전체 둘러보기</strong><small>준비·점검·대피 관련 글</small></span></a>
         <details class="settings-details">
           <summary>기한·수량·무게 관리 기준</summary>
           <p>준비 목록은 실제 보유량이 아닙니다. 실제로 담은 만큼 넣기를 누르세요. 표시기한·점검일이 같은 물품은 수량을 합치고, 조건이 다르면 묶음을 분리합니다.</p>
           <p>10·15·18kg은 제품의 실제 무게가 아니라 구성 선택을 돕는 참고값입니다. 추천 구성은 성인 1인용 시작 예시이며 개인 상태에 따라 수정해야 합니다.</p>
-          <p>첫 점검일은 앱의 관리 제안이며 실제 소비기한이나 식품 안전기준이 아닙니다. 식품·의약품은 제품에 표시된 날짜와 보관조건을 직접 확인하세요. 웹앱에서는 점검 목록과 즉시 테스트 알림을 이용할 수 있지만, 앱을 닫은 뒤 날짜별 자동 알림은 보내지 않습니다. 웹에서 물품의 점검 일정을 파일로 받아 캘린더에 추가할 수 있어요.</p>
+          <p>첫 점검일은 앱의 관리 제안이며 실제 소비기한이나 식품 안전기준이 아닙니다. 식품·의약품은 제품에 표시된 날짜와 보관조건을 직접 확인하세요. 앱을 닫은 뒤 날짜별 자동 알림은 보내지 않습니다.</p>
           <p>추천 목록의 인원 조절은 새 물품 목표 예시만 바꿉니다. 이미 기록된 재고·목표는 바뀌지 않습니다.</p>
           <p>공식 참고: <a href="https://www.mois.go.kr/frt/bbs/type002/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000530&amp;nttId=119828" target="_blank" rel="noopener noreferrer">행정안전부 비상시 국민행동요령</a> · <a href="https://old.safekorea.go.kr/idsiSFK/neo/main_m/chk/emergencySupplies.html" target="_blank" rel="noopener noreferrer">국민재난안전포털 비상용품</a>. 분류와 기본·선택 등급은 앱의 편집 가능한 예시이며 정부 인증이 아닙니다.</p>
         </details>
       </section>
-      <section class="settings-card settings-storage" aria-labelledby="settings-storage-title">
-        <h2 id="settings-storage-title"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-save"></use></svg> 내 기록·설정</h2>
-        <div class="toolbar settings-actions"><button type="button" data-command="settings" class="action primary-action" data-ready disabled>생존가방 이름 · 교체 기준</button></div>
-        <p id="lead-note" class="settings-caption">교체 검토일을 불러오는 중입니다.</p>
+      <section class="settings-card" data-setting-page="backup" hidden aria-labelledby="settings-storage-title">
+        <h2 id="settings-storage-title"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-save"></use></svg> 백업·복원</h2>
+
         <details id="backup-panel" class="backup-panel" open><summary>기록 백업·복원</summary>
         <p class="settings-caption">생존가방 기록은 내 휴대폰·PC 브라우저에만 저장돼요. 휴대전화 교체 전에 기록을 파일로 백업하세요.</p>
         <div class="toolbar wrap"><button id="export" class="action primary-action" type="button" data-ready disabled>내 생존가방 백업하기</button><label class="file-button">백업 파일 불러오기<input id="import" type="file" accept=".json,application/json" data-ready disabled></label><button id="undo" class="quiet-button" type="button" data-ready disabled>이전 가방 되돌리기</button><button type="button" data-command="refresh" class="quiet-button" data-ready disabled>최신 기록 읽기</button></div>
         <details class="subtle-help"><summary>백업·복원 주의사항</summary><p>백업은 암호화되지 않은 기록 파일입니다. 공유 기기와 공개 저장소를 피하세요. 복원은 현재 생존가방 전체를 교체하며, 기존 기록 1개는 복구용으로 보관합니다. 다운로드가 실제로 완료됐는지 확인하세요.</p></details>
-      </details>
+      </details><button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready>가방 비우기</button>
       </section>
-      <section class="settings-card" aria-labelledby="settings-reminder-title">
-        <h2 id="settings-reminder-title">알림·점검</h2>
-        <p id="pwa-status" class="settings-caption" role="status">오프라인 앱 준비 확인 중</p>
-        <p id="reminder-platform" class="settings-caption">실행 환경 확인 중</p>
-        <label class="confirm-check"><input id="reminder-enabled" type="checkbox" disabled> 알림 사용</label>
-        <p>알림 권한: <strong id="reminder-permission">확인 중</strong></p>
-        <label id="reminder-time-label" class="field" hidden>기본 알림 시간 · 기기 로컬 시간<input id="reminder-time" type="time" value="09:00"></label>
-        <p id="reminder-count" class="settings-caption">예약 상태 확인 중</p>
-        <p id="reminder-status" class="settings-caption" role="status" aria-live="polite">확인 중</p>
-        <div id="reminder-attention" class="toolbar wrap" aria-label="점검 확인 필요"></div>
-        <details class="subtle-help"><summary>알림 문제 해결·권한 설정</summary>
-          <div class="toolbar wrap"><button id="reminder-test" class="quiet-button" type="button" disabled>테스트 알림</button><button id="reminder-refresh" class="quiet-button" type="button">상태 다시 확인</button><button id="reminder-settings" class="quiet-button" type="button" hidden>Android 알림 설정 열기</button></div>
-          <p>웹/PWA에서는 앱을 열 때 점검할 물품을 보여주고 테스트 알림을 보냅니다. 브라우저 권한은 수개월 뒤 OS 알림 예약이 아닙니다.</p>
-          <p>Android 전용 앱의 알림은 기기·절전 설정에 따라 지연되거나 제한될 수 있습니다. 일반 앱 종료와 OS 강제 중지는 다르며, 강제 중지된 앱은 다시 열기 전까지 알림이 표시되지 않을 수 있습니다.</p>
-          <p>알림 시각과 교체 검토일은 관리 설정이며 소비기한이나 안전기준이 아닙니다. 지난 점검 날짜는 자동으로 미래로 바꾸지 않습니다. 설치 업데이트는 앱 캐시만 교체하고 물품 기록·백업 파일을 초기화하지 않습니다.</p>
-          <p>접속 주소·브라우저·Android 앱에 따라 기록 저장 공간이 다릅니다. 다른 환경으로 옮길 때는 백업 파일을 사용하세요. 사이트 데이터나 앱을 삭제하기 전에도 백업해 주세요.</p>
-        </details>
-      </section>
-      <section class="settings-card settings-install-share" data-bag-install-share aria-labelledby="settings-install-share-title">
+
+      <section class="settings-card settings-install-share" data-setting-page="share" hidden data-bag-install-share aria-labelledby="settings-install-share-title">
         <h2 id="settings-install-share-title">앱 설치·친구 공유</h2>
         <p class="settings-caption" data-bag-install-status role="status" aria-live="polite">설치 버튼이 보이지 않으면 브라우저 메뉴에서 홈 화면에 추가하세요.</p>
         <button class="action primary-action" type="button" data-bag-install hidden>홈 화면에 앱 설치</button>
@@ -158,11 +123,11 @@
         <label class="share-url-label">공유할 소개 페이지<input data-bag-share-url type="url" readonly value="https://barodaebi.pages.dev/bag/" aria-label="공유할 소개 페이지 주소"></label>
         <p class="settings-caption" role="status" aria-live="polite" data-bag-share-status>소개 링크를 친구에게 공유하거나 복사할 수 있어요.</p>
       </section>
-      <section class="settings-card" aria-labelledby="settings-changes-title">
-        <h2 id="settings-changes-title"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-history"></use></svg> 업데이트 기록</h2>
-        <p class="settings-caption">현재 버전 · 웹 1.0</p>
-        <details class="settings-details" open>
-          <summary>2026.10 · 최근 변경사항</summary>
+      <section class="settings-card" data-setting-page="info" hidden aria-labelledby="settings-changes-title">
+        <h2 id="settings-changes-title"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-history"></use></svg> 서비스 정보</h2><p>무엇을 챙겼는지 기록하고 꺼낸 만큼 채울 수 있도록 만든 도구예요.</p><p id="pwa-status" role="status"></p>
+        <p class="settings-caption">현재 버전 · 웹 1.1</p>
+        <h3>2026.12 업데이트</h3><p>분류에서 물품을 담고 오늘 확인할 물품을 볼 수 있어요. 가방 아이콘을 바꾸고, 표시기한을 몰라도 등록할 수 있게 했어요.</p><details class="settings-details">
+          <summary>2026.10 · 이전 변경사항</summary>
           <ul>
             <li>경량·표준·확장 추천 구성 3종, 기본 목록 일괄 등록</li>
             <li>물품 수량·날짜 묶음 관리, 개별 삭제 및 보충 합산</li>
@@ -176,6 +141,8 @@
     <footer><span>© 2026 바로대비 · 나의 생존가방</span><span>기록은 이 휴대폰·PC 브라우저에만 저장돼요</span><p>설명·백업·업데이트는 <button type="button" class="footer-settings" data-command="more">더보기</button>에서 확인하세요.</p></footer>
   </main>
   <dialog id="catalog-panel" aria-labelledby="sheet-title"><header class="sheet-header"><h2 id="sheet-title"></h2><button type="button" id="sheet-close" class="quiet-button" autofocus>닫기</button></header><div class="catalog-family" aria-label="예시 수량 참고 인원"><span>수량 참고 인원</span><button id="family-less" type="button" aria-label="참고 인원 줄이기" data-ready disabled>−</button><output id="family-count">1명</output><button id="family-more" type="button" aria-label="참고 인원 늘리기" data-ready disabled>＋</button></div><div id="catalog-items" class="picker-grid"></div><div id="added-article" aria-live="polite"></div></dialog>
+  <dialog id="preset-panel" aria-labelledby="preset-title"><header class="sheet-header"><h2 id="preset-title">추천 구성</h2><button type="button" class="quiet-button" data-close-dialog>닫기</button></header><div id="preset-cards"></div></dialog>
+  <dialog id="item-detail" aria-labelledby="detail-title"></dialog>
   <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form"><h2 id="editor-title"></h2><div id="editor-body"></div><p id="editor-error" class="error-panel" role="alert" hidden></p><div class="dialog-actions"><button id="cancel" class="quiet-button" type="button">취소</button><button id="submit" class="action primary-action" type="submit">저장</button></div></form></dialog>
 </body>
 </html>

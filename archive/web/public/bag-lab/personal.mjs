@@ -3,7 +3,7 @@
 export const APP_ID = 'BAG-SIDE-01';
 export const MAX_BACKUP_BYTES = 1024 * 1024;
 export const CATEGORIES = {food:'식품', water:'물', equipment:'장비', hygiene:'위생', medicine:'의약품', documents:'서류', other:'기타'};
-export const DATE_TYPES = {none:'날짜 없음', consumption:'소비기한', distribution:'유통기한', use:'사용기한', other:'표시기한'};
+export const DATE_TYPES = {none:'날짜 없음', unknown:'아직 모름', consumption:'소비기한', distribution:'유통기한', use:'사용기한', other:'표시기한'};
 export const emptyBag = () => ({schemaVersion:1, sampleOnly:false, bagName:'나의 생존가방', rotationLeadDays:90, items:[]});
 const copy = value => JSON.parse(JSON.stringify(value));
 const fail = message => { throw new Error(message); };
@@ -49,7 +49,7 @@ export function validateBag(value) {
       if (batch.lastCheckedAt !== undefined) date(batch.lastCheckedAt);
       uniqueId(batch.id); number(batch.quantity,0,9999,'생존가방 속 수량'); total += batch.quantity;
       date(batch.markedUntil); date(batch.nextInspection);
-      if (typeof batch.dateType !== 'string' || !Object.hasOwn(DATE_TYPES,batch.dateType) || ((batch.dateType === 'none') !== (batch.markedUntil === null))) fail('표시기한 종류와 날짜를 함께 확인하세요.');
+      if (typeof batch.dateType !== 'string' || !Object.hasOwn(DATE_TYPES,batch.dateType) || ((['none','unknown'].includes(batch.dateType)) !== (batch.markedUntil === null))) fail('표시기한 종류와 날짜를 함께 확인하세요.');
     }
     number(total,0,9999,'물품의 총 생존가방 수량');
   }

@@ -15,7 +15,7 @@ for(const preset of PRESETS){
     const next=apply(bag,preset.id);
     assert.equal(next.items.length,preset.items.length);
     assert.deepEqual(validateBag(next),next);
-    for(const item of next.items){assert.equal(item.batches.length,1);assert.equal(item.batches[0].quantity,0);assert.equal(item.batches[0].markedUntil,null);assert.equal(item.batches[0].dateType,'none');assert.ok(item.batches[0].nextInspection);}
+    for(const item of next.items){assert.equal(item.batches.length,1);assert.equal(item.batches[0].quantity,0);assert.equal(item.batches[0].markedUntil,null);assert.equal(item.batches[0].dateType,['food','medical'].includes(CATALOG.find(e=>'catalog-'+e.id===item.id).group)?'unknown':'none');assert.ok(item.batches[0].nextInspection);}
     assert.equal(dashboardSummary(dashboardBag(next),today).soonCount,0);
     assert.deepEqual(parseBackup(backupText(next)),next);
     assert.deepEqual(apply(next,preset.id,{today:'2027-01-01',packed:true}),next);

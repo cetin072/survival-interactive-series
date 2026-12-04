@@ -39,9 +39,10 @@ def confirm_save(page):
         print('INVALID_FIELDS',page.locator('#editor :invalid').evaluate_all('(els)=>els.map(el=>({name:el.name,message:el.validationMessage}))'),flush=True)
         page.screenshot(path=str(REPORT/'save-failure.png'),full_page=True)
         raise
+    close_detail(page)
 
 def undo_previous(page):
-    page.locator('[data-nav="settings"]').click()
+    settings_page(page,"backup")
     page.locator('#undo').click()
     # IndexedDB read is async. A checked checkbox left inside the CLOSED dialog
     # can satisfy Playwright.check() before the new unchecked form is rendered.
@@ -74,16 +75,27 @@ def register(page,name,target,category,batches):
 def card(page,name='간편식'):
     return page.locator('.personal-item').filter(has=page.get_by_role('heading',name=name,exact=True))
 
+def close_detail(page):
+    dialog=page.locator('#item-detail')
+    if dialog.is_visible(): dialog.locator('[data-close-dialog]').click()
+
+def open_detail(item):
+    page=item.page
+    dialog=page.locator('#item-detail')
+    if not dialog.is_visible(): item.locator('[data-detail]').click()
+    return dialog
+
 def more_action(item,mode):
-    button=item.locator('[data-mode="'+mode+'"]')
-    if button.is_visible():
-        button.click();return
-    menu=item.locator('.item-menu')
-    if not menu.evaluate('e=>e.open'): menu.locator('summary').click()
-    menu.locator('[data-mode="'+mode+'"]').click()
+    mode='pack' if mode=='refill' else mode
+    open_detail(item).locator(f'[data-mode="{mode}"]').click()
+
+def settings_page(page,key):
+    close_detail(page)
+    page.locator('#tab-settings').click()
+    page.locator(f'[data-setting="{key}"]').click()
 
 def backup(page):
-    page.locator('[data-nav="settings"]').click()
+    settings_page(page,"backup")
     expect(page.locator('#panel-settings')).to_be_visible()
     page.locator('#backup-panel').evaluate('(el)=>el.open=true')
     page.evaluate('()=>{window.bagTestObjectURL=URL.createObjectURL;URL.createObjectURL=function(blob){window.bagTestExportType=blob.type;return window.bagTestObjectURL.call(this,blob)}}')
@@ -100,7 +112,7 @@ def backup(page):
     return raw
 
 def select_backup(page,text):
-    page.locator('[data-nav="settings"]').click()
+    settings_page(page,"backup")
     page.locator('#backup-panel').evaluate('(el)=>el.open=true')
     page.locator('#import').set_input_files({'name':'test-backup.json','mimeType':'application/json','buffer':text.encode('utf-8')})
 
@@ -127,68 +139,40 @@ def check_more_screen(page,width):
     before=stored(page)
     assert page.locator('.bag-tabs [data-nav]').count()==3,'main navigation must remain three tabs'
     assert page.locator('.bag-tabs .ui-icon').count()==3,'all three tabs need useful icons'
-    page.locator('[data-nav="settings"]').click()
-    expect(page.locator('#panel-settings')).to_be_visible()
-    expect(page.locator('#panel-inventory')).to_be_hidden()
-    expect(page.locator('#backup-panel')).to_be_visible()
+    page.locator('#tab-settings').click()
+    expect(page.locator('#settings-list button')).to_have_count(6)
+    no_overflow(page)
+    if width==390: page.screenshot(path=str(REPORT/'alpha-settings-more-390.png'))
+    settings_page(page,'backup')
     expect(page.locator('#export')).to_be_visible()
-    expect(page.locator('#undo')).to_be_visible()
-    expect(page.locator('.settings-brand')).to_contain_text('나는')
-    expect(page.locator('.settings-brand')).to_contain_text('THE ART OF BEING READY')
-    expect(page.locator('.settings-copyright')).to_contain_text('© 2026')
-    expect(page.locator('#settings-changes-title')).to_contain_text('업데이트 기록')
-    knowledge=page.locator('a.settings-link').first
-    expect(knowledge).to_have_attribute('href','/knowledge/emergency-supplies-inventory/')
-    assert knowledge.get_attribute('target')=='_blank','knowledge should open without losing the bag screen'
-    sections=page.locator('#panel-settings > section').evaluate_all('(els)=>els.map(el=>el.getAttribute("aria-labelledby"))')
-    assert sections[:2]==['settings-brand-title','settings-guide-title'],'brand and preparation guide must lead More'
-    expect(knowledge).to_contain_text('생존가방 준비법 자세히 보기')
-    expect(page.locator('a.settings-link').nth(1)).to_contain_text('생존지식 전체 둘러보기')
-    expect(page.locator('#export')).to_have_text('내 생존가방 백업하기')
-    expect(page.locator('.file-button')).to_contain_text('백업 파일 불러오기')
     expect(page.locator('#import')).to_have_attribute('accept','.json,application/json')
-    assert 'JSON' not in page.locator('#panel-settings').inner_text()
-    # Check the actual linked response, including local builds before branding.
-    for link in page.locator('a.settings-link').all():
-        href=link.get_attribute('href')
-        assert link.get_attribute('target')=='_blank' and 'noopener' in link.get_attribute('rel')
-        with page.expect_popup() as popup_info: link.click()
-        popup=popup_info.value;popup.wait_for_load_state('domcontentloaded')
-        response=page.request.get(popup.url)
-        assert response.status==200 and 'text/html' in response.headers.get('content-type','')
-        assert urlsplit(popup.url).path==href
-        assert urlsplit(popup.locator('link[rel="canonical"]').get_attribute('href')).path==href
-        if href.endswith('emergency-supplies-inventory/'):
-            expect(popup.locator('main article h1').first).to_be_visible()
-            expect(popup.locator('main article a[download]').first).to_be_visible()
-        else:
-            expect(popup.locator('main h1')).to_have_text('생존 지식')
-        popup.close();assert stored(page)==before,'knowledge navigation must preserve BAG records'
-    details=page.locator('[aria-labelledby="settings-guide-title"] .settings-details')
-    assert not details.evaluate('(el)=>el.open'),'long guidance should be folded initially'
+    settings_page(page,'info')
+    expect(page.locator('[data-setting-page=info]')).to_contain_text('2026.12')
+    settings_page(page,'guide')
+    for index,href in enumerate(['/knowledge/emergency-supplies-inventory/','/knowledge/']):
+        link=page.locator('a.settings-link').nth(index)
+        expect(link).to_have_attribute('href',href)
+        assert link.get_attribute('target') in (None,'_self')
+        link.click()
+        assert urlsplit(page.url).path==href
+        assert urlsplit(page.locator('link[rel=canonical]').get_attribute('href')).path==href
+        if index==0: expect(page.locator('main article a[download]').first).to_be_visible()
+        else: expect(page.locator('main h1')).to_have_text('생존 지식')
+        page.go_back()
+        settings_page(page,'guide')
+    details=page.locator('[data-setting-page=guide] details').first
     details.locator('summary').click()
     expect(details).to_contain_text('실제 보유량')
-    details.locator('summary').click()
-    expect(page.locator('#lead-note')).to_contain_text('교체 검토일:')
-    assert page.locator('[data-command="settings"]').count()==1,'duplicate settings action confuses users'
-    page.locator('[data-command="settings"]').click()
+    settings_page(page,'schedule')
+    expect(page.locator('#lead-note')).to_contain_text('교체 검토일')
+    page.locator('[data-command=settings]').click()
     expect(page.locator('#editor-title')).to_have_text('생존가방 설정')
     page.locator('#cancel').click()
-    assert stored(page)==before,'opening bag settings must not save'
-    no_overflow(page)
-    if width==390:
-        page.evaluate('window.scrollTo(0,0)')
-        page.screenshot(path=str(REPORT/'alpha-settings-more-390.png'))
-    page.locator('[data-nav="bag"]').click()
-    page.locator('[data-command="backup"]').click()
-    expect(page.locator('#panel-settings')).to_be_visible()
-    expect(page.locator('#backup-panel')).to_be_visible()
-    assert stored(page)==before,'backup shortcut must not modify current inventory'
-    page.locator('[data-nav="bag"]').click()
+    page.locator('#tab-bag').click()
     page.locator('.footer-settings').click()
-    expect(page.locator('#panel-settings')).to_be_visible()
-    assert stored(page)==before,'footer More shortcut must not write inventory'
-    page.locator('[data-nav="bag"]').click()
+    expect(page.locator('#settings-list')).to_be_visible()
+    assert stored(page)==before
+    page.locator('#tab-bag').click()
 
 def check_guided_catalog(page,width):
     """Guidance can prefill a draft but cannot create actual inventory or change backups."""
@@ -249,14 +233,15 @@ def check_batch_management(page):
     separated=stored(page)['bag']
     assert len(separated['items'][0]['batches'])==4,'explicitly separated date created no new batch'
     item_card=card(page)
-    item_card.locator('.item-menu summary').click()
-    buttons=item_card.locator('[data-mode="delete-batch"]')
+    buttons=open_detail(item_card).locator('[data-mode=edit-batch]')
     expect(buttons).to_have_count(4)
     buttons.last.click()
+    page.locator('[data-remove-current]').click()
     expect(page.locator('#editor-title')).to_contain_text('묶음 4 삭제')
     page.locator('#cancel').click()
     assert stored(page)['bag']==separated,'canceled per-batch delete mutated data'
     buttons.last.click()
+    page.locator('[data-remove-current]').click()
     page.locator('#editor [name="confirm"]').check()
     confirm_save(page)
     current=stored(page)['bag']
@@ -279,6 +264,7 @@ def check_preset_visibility(browser,width,base):
         page.locator('[data-nav="inventory"]').click();page.locator('[data-command="presets"]:visible').click()
         expect(page.locator('#preset-panel')).to_be_visible();assert stored(page)==registered
         no_overflow(page)
+        page.locator('#preset-panel [data-close-dialog]').click()
         page.locator('[data-nav="bag"]').click();expect(page.locator('#preset-panel')).to_be_hidden()
         apply_restore(page,empty);page.locator('[data-nav="bag"]').click();expect(page.locator('#first-card')).to_be_visible();expect(page.locator('#preset-panel')).to_be_hidden()
         undo_previous(page);assert stored(page)['bag']==registered['bag']
@@ -297,7 +283,7 @@ def run(browser,width,base):
     page=context.new_page();page.set_default_timeout(10000)
     errors=[];page.on('pageerror',lambda error: errors.append(str(error)))
     url=address(base);ready(page,url)
-    expect(page.locator('#item-count')).to_have_text('0')
+    expect(page.locator('#picker-heading')).to_have_text('무엇을 담을까요?')
     assert stored(page)['revision']==0 and stored(page)['bag']['items']==[]
     assert page.locator('#panel-inventory').is_hidden()
     no_overflow(page)
@@ -310,7 +296,7 @@ def run(browser,width,base):
     register(page,'위생티슈',2,'hygiene',[(2,'2027-07-01')])
     before=stored(page);assert len(before['bag']['items'])==5
     page.reload(wait_until='networkidle')
-    expect(page.locator('#item-count')).to_have_text('5')
+    expect(page.locator('.personal-item')).to_have_count(5)
     assert stored(page)==before,'refresh lost actual records'
     page.locator('[data-nav="inventory"]').click()
     more_action(card(page),'take')
@@ -372,6 +358,7 @@ def run(browser,width,base):
     page.locator('[data-nav="settings"]').click();expect(page.locator('#panel-settings')).to_be_visible()
     # Browser storage remains functional with the already loaded page offline.
     context.set_offline(True)
+    settings_page(page,'schedule')
     page.locator('[data-command="settings"]').click()
     page.locator('#editor [name="bagName"]').fill('오프라인 시험 가방')
     page.locator('#editor [name="rotationLeadDays"]').fill('30');confirm_save(page)
@@ -420,7 +407,7 @@ def faults(page,context,url):
     page.reload(wait_until='networkidle')
     expect(page.locator('#load-error')).to_be_visible()
     expect(page.locator('[data-command="add"]').first).to_be_disabled()
-    expect(page.locator('#item-count')).to_have_text('—')
+    expect(page.locator('#needs-count')).to_have_text('—')
     assert page.evaluate("async()=>(await import('./storage.mjs')).readRawRecord()")==raw
     with page.expect_download() as download_info: page.locator('#raw-export').click()
     assert json.loads(Path(download_info.value.path()).read_text(encoding='utf-8'))==raw
@@ -441,7 +428,7 @@ def denied_storage(browser,base):
     page.add_init_script("Object.defineProperty(window,'indexedDB',{get(){throw new DOMException('test storage denied','SecurityError')}})")
     page.goto(address(base),wait_until='networkidle')
     expect(page.locator('#load-error')).to_be_visible()
-    expect(page.locator('#item-count')).to_have_text('—')
+    expect(page.locator('#needs-count')).to_have_text('—')
     expect(page.locator('[data-command="add"]').first).to_be_disabled()
     context.close();print('PASS denied storage: no fake empty/saved state')
 
@@ -465,11 +452,13 @@ def check_refill_flow(browser,base):
         page.locator('[data-guide-add="guide-25"]').click()
         more_action(card(page,'생수 500mL'),'take')
         expect(page.locator('#needs-count')).to_have_text('1')
-        page.locator('[data-nav="bag"]').click()
-        expect(page.locator('#refill-list')).to_contain_text('1병 부족')
-        page.locator('#refill-list [data-mode="refill"]').click()
-        confirm_save(page)
-        expect(page.locator('#refill-list')).to_be_empty()
+        close_detail(page)
+        page.locator('#tab-bag').click()
+        page.locator('.status-chips [data-filter=short]').click()
+        expect(page.locator('.personal-item')).to_have_count(1)
+        more_action(card(page,'생수 500mL'),'pack')
+        expect(page.locator('#needs-count')).to_have_text('0')
+        close_detail(page)
         page.reload()
         expect(page.locator('#needs-count')).to_have_text('0')
         item=stored(page)['bag']['items'][0]

@@ -14,7 +14,7 @@ if (operator || new URLSearchParams(location.search).has('view') || location.has
   entry.src = script
   entry.addEventListener('load', () => {
     document.getElementById('static-site').hidden = true
-    document.querySelectorAll('[data-static-style]').forEach(link => link.remove())
+    document.querySelectorAll('[data-static-style]').forEach(link => { if (!link.href.endsWith('/barodaebi/typography.css')) link.remove() })
     document.body.removeAttribute('data-category')
   })
   document.head.append(entry)

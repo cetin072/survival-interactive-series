@@ -1,12 +1,12 @@
 .guide-glance {margin:1.5rem 0 2.5rem}
 .glance-heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.65rem}
 #static-site .glance-heading h2 {margin:0}
-.glance-heading a {font-size:.83rem;color:var(--muted);padding-block:.6rem;text-underline-offset:.22em}
+.glance-heading a {font-size:var(--fs-small);color:var(--muted);padding-block:.6rem;text-underline-offset:.22em}
 .glance-panel {padding:clamp(.85rem,3vw,1.35rem);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);margin:.75rem 0}
-#static-site .glance-panel h3 {margin:0 0 .8rem;color:var(--brand);font-size:1rem}
+#static-site .glance-panel h3 {margin:0 0 .8rem;color:var(--brand);font-size:var(--fs-prose)}
 .glance-icon {width:22px;height:22px;display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--brand)}
 .glance-flow,.glance-actions,.glance-checks,.glance-steps {list-style:none;padding:0;margin:0}
-.glance-panel li,.glance-panel dd {margin:0;line-height:1.5;font-size:.92rem}
+.glance-panel li,.glance-panel dd {margin:0;line-height:1.5;font-size:var(--fs-small)}
 .glance-flow li {display:grid;grid-template-columns:minmax(0,1fr) 1rem minmax(0,1.06fr);align-items:center;gap:.35rem;padding:.6rem 0;border-top:1px solid var(--line)}
 .glance-flow li:last-child {padding-bottom:0}
 .glance-situation {display:flex;align-items:center;gap:.45rem}
@@ -16,7 +16,7 @@
 .glance-actions,.glance-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .glance-actions li,.glance-facts>div {display:grid;align-content:start;gap:.4rem;background:var(--brand-tint);border-radius:9px;padding:.65rem .7rem}
 .glance-actions strong {font-weight:650}
-.glance-facts dt {display:flex;align-items:center;gap:.35rem;color:var(--muted);font-size:.83rem}
+.glance-facts dt {display:flex;align-items:center;gap:.35rem;color:var(--muted);font-size:var(--fs-small)}
 .glance-facts dd {font-weight:700}
 .glance-steps {counter-reset:sequence;display:grid;gap:0}
 .glance-steps li {counter-increment:sequence;display:grid;grid-template-columns:1.7rem 1.4rem 1fr;gap:.65rem;align-items:center;position:relative;padding:.5rem 0}

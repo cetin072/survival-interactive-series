@@ -12,7 +12,7 @@
   border-radius: 5px;
   background: #f3f6f0;
   color: #38543b;
-  font-size: 13px;
+  font-size:var(--fs-small);
   font-weight: 750;
   cursor: pointer;
   list-style: none;
@@ -22,7 +22,7 @@
 }
 .wiki-world-index-section .wiki-world-index-disclosure > summary::after {
   content: "⌄";
-  font-size: 16px;
+  font-size:var(--fs-prose);
   line-height: 1;
 }
 .wiki-world-index-section .wiki-world-index-disclosure[open] > summary::after {
@@ -71,7 +71,7 @@
   gap: 8px 16px;
   margin: 4px 4px 12px;
   color: #60686d;
-  font-size: 11px;
+  font-size:var(--fs-min);
 }
 .wiki-illustration-legend > span {
   display: inline-flex;

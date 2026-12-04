@@ -1,6 +1,6 @@
 import {CATALOG,GROUPS,entryStatus} from './catalog.mjs';
 import {groupIcons,icon} from './picker-icons.mjs';
-import {escapeHtml as esc} from './inventory-ui.mjs';
+import {escapeHtml as esc,unitLabel} from './inventory-ui.mjs';
 
 const groups=['food',...GROUPS.map(g=>g.id).filter(id=>id!=='food')].map(id=>GROUPS.find(g=>g.id===id));
 export function categoryTiles(){
@@ -12,7 +12,7 @@ export function categoryTiles(){
 export function itemTiles(group,bag){
   return CATALOG.filter(e=>e.group===group).sort((a,b)=>b.basic-a.basic).map(entry=>{
     const {item,quantity}=entryStatus(entry,bag);
-    const badge=quantity>0?'✓ 담음 · '+quantity+esc(item.unit):item?'목록에 있음 · 0'+esc(item.unit):'';
+    const badge=quantity>0?'✓ 담음 · '+quantity+esc(unitLabel(item)):item?'목록에 있음 · 0'+esc(unitLabel(item)):'';
     return `<button type="button" class="picker-item" data-guide-add="${entry.id}" data-ready>${icon(entry.icon)}<strong>${esc(entry.name)}</strong><small>${entry.basic?'기본':'선택'}</small>${badge?`<span class="packed-tag">${badge}</span>`:''}</button>`;
   }).join('');
 }

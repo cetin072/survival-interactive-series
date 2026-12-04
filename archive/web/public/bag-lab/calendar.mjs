@@ -3,7 +3,6 @@ import {localToday} from './logic.mjs';
 
 const encoder = new TextEncoder();
 const stamp = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-const escapeText = text => text.replaceAll('\\','\\\\').replace(/\r\n?|\n/g,'\\n').replaceAll(',', '\\,').replaceAll(';', '\\;');
 
 function fold(line) {
   let result = '', bytes = 0;
@@ -24,17 +23,14 @@ export function suggestedDay(due, now = new Date()) {
   return localToday(day);
 }
 
-export function inspectionCalendar({item, batch, date, time}, now = new Date()) {
-  const start = new Date(date + 'T' + time + ':00');
-  if (!/^20\d{2}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
-      localToday(start) !== date || start.getHours() !== Number(time.slice(0,2)) || start <= now)
-    throw new Error('현재보다 뒤의 날짜와 시간을 선택해 주세요.');
-  const title = escapeText('생존가방 점검 · ' + item.name);
+export function inspectionCalendar(now = new Date()) {
+  const day=suggestedDay(null,now).replaceAll('-','');
   return [
     'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Barodaebi//Bag inspection//KO','CALSCALE:GREGORIAN',
-    'BEGIN:VEVENT','UID:' + item.id + '.' + batch.id + '@barodaebi.pages.dev','DTSTAMP:' + stamp(now),
-    'DTSTART:' + stamp(start),'DURATION:PT10M','SUMMARY:' + title,
-    'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:' + title,'END:VALARM',
+    'BEGIN:VEVENT','UID:quarterly-bag-inspection@barodaebi.pages.dev','DTSTAMP:'+stamp(now),
+    'DTSTART:'+day+'T090000','DURATION:PT10M','RRULE:FREQ=MONTHLY;INTERVAL=3',
+    'SUMMARY:생존가방 점검','DESCRIPTION:생존가방을 확인해 주세요. https://barodaebi.pages.dev/bag-lab/alpha.html',
+    'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:생존가방 점검','END:VALARM',
     'END:VEVENT','END:VCALENDAR'
-  ].map(fold).join('\r\n') + '\r\n';
+  ].map(fold).join('\r\n')+'\r\n';
 }

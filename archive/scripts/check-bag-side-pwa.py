@@ -43,32 +43,21 @@ def controlled(page):
 def atomic_text(path,text):
     temporary=path.with_suffix(path.suffix+'.tmp');temporary.write_text(text);temporary.replace(path)
 def permission_checks(browser,base):
-    # Permissions belong to real, explicitly created disposable contexts. Older
-    # Chromium reports a persistent default-context ID it cannot grant to via CDP.
-    for permission in ('denied','granted'):
-        ctx=browser.new_context(permissions=['notifications'] if permission=='granted' else [])
-        try:
-            pg=ctx.new_page()
-            if permission=='denied':
-                session=ctx.new_cdp_session(pg)
-                identifier=session.send('Target.getTargetInfo')['targetInfo']['browserContextId']
-                session.send('Browser.setPermission',{'permission':{'name':'notifications'},'setting':'denied','origin':base,'browserContextId':identifier})
-            alpha.ready(pg,alpha.address(base));controlled(pg)
-            actual=pg.evaluate('Notification.permission');assert actual==permission,f'Notification permission expected {permission}, observed {actual} on {browser.version}'
-            before=alpha.stored(pg)
-            pg.locator('[data-nav="settings"]').click()
-            expect(pg.locator('#reminder-time-label')).to_be_hidden();expect(pg.locator('#reminder-settings')).to_be_hidden()
-            pg.locator('#reminder-enabled').click()
-            if permission=='denied':
-                expect(pg.locator('#reminder-permission')).to_have_text('권한 거부됨');expect(pg.locator('#reminder-enabled')).not_to_be_checked();expect(pg.locator('#reminder-test')).to_be_disabled()
-            else:
-                expect(pg.locator('#reminder-permission')).to_have_text('권한 허용됨')
-                details=pg.locator('details').filter(has=pg.get_by_text('알림 문제 해결·권한 설정',exact=True));details.locator('summary').click()
-                pg.locator('#reminder-test').click();expect(pg.locator('#reminder-status')).to_contain_text('테스트 알림을 확인해 주세요.')
-                expect(pg.locator('#reminder-count')).to_contain_text('0개')
-            assert alpha.stored(pg)==before
-        finally:ctx.close()
-    print('PASS actual browser denied/granted/opt-in/test notification capability; no native-only controls or closed-app web reservations',flush=True)
+    with browser.new_context(accept_downloads=True) as ctx:
+        ctx.add_init_script("window.permissionCalls=0;if(window.Notification)Notification.requestPermission=()=>{window.permissionCalls++;return Promise.resolve('denied')}")
+        pg=ctx.new_page()
+        alpha.ready(pg,alpha.address(base))
+        controlled(pg)
+        before=alpha.stored(pg)
+        alpha.settings_page(pg,'schedule')
+        expect(pg.locator('#reminder-enabled')).to_have_count(0)
+        expect(pg.locator('[data-setting-page=schedule]')).to_contain_text('캘린더에 점검 일정을 넣어두세요')
+        with pg.expect_download() as result:
+            pg.locator('[data-command=calendar]:visible').click()
+        calendar=Path(result.value.path()).read_text()
+        assert 'RRULE:FREQ=MONTHLY;INTERVAL=3' in calendar and 'BEGIN:VALARM' in calendar
+        assert not pg.evaluate('window.permissionCalls') and alpha.stored(pg)==before
+
 def regenerate(root,version):
     bag=root/'bag-lab';manifest=bag/'pwa-assets.js'
     data=json.loads(manifest.read_text().split('self.BAG_PWA_BUILD=',1)[1].rstrip(';\n'))
@@ -153,7 +142,7 @@ def main():
                 alpha.more_action(alpha.card(editing,'가상 PWA 시험품'),'edit')
                 editing.locator('#editor [name="target"]').fill('4')
                 editing.evaluate('window.bagTestControllerChanges=0;navigator.serviceWorker.addEventListener("controllerchange",()=>window.bagTestControllerChanges++)')
-                context.set_offline(True);atomic_text(assets,old);html=root/'bag-lab'/'alpha.html';html.write_text(html.read_text().replace('나의 생존가방 · 웹 1.0','나의 생존가방 · 업데이트 검증'))
+                context.set_offline(True);atomic_text(assets,old);html=root/'bag-lab'/'alpha.html';html.write_text(html.read_text().replace('나의 생존가방 · 웹 1.1','나의 생존가방 · 업데이트 검증'))
                 regenerate(root,'synthetic-update-v2');context.set_offline(False);wait_condition(page,'navigator.onLine');update(page)
                 wait_condition(page,'navigator.serviceWorker.getRegistration("/bag-lab/alpha.html").then(r=>!!r.waiting)')
                 wait_condition(editing,'!document.getElementById("pwa-update").hidden')
@@ -177,7 +166,7 @@ def main():
                 assert alpha.stored(editing)==offline
                 expect(editing.locator('#editor [name="target"]')).to_have_value('4')
                 editing.locator('#cancel').click()
-                editing.locator('[data-nav="settings"]').click()
+                alpha.settings_page(editing,'backup')
                 if not editing.locator('#backup-panel').evaluate('(el)=>el.open'):editing.locator('#backup-panel>summary').click()
                 editing.locator('[data-command="refresh"]').click()
                 expect(editing.locator('#save-status')).to_contain_text('버전 '+str(offline['revision']))

@@ -8,6 +8,9 @@ await cp(new URL('../../archive/web/public/bag-lab/',import.meta.url),new URL('b
 const brand = new URL('barodaebi/brand/',www);
 await mkdir(brand,{recursive:true});
 await cp(new URL('../../archive/web/public/barodaebi/brand/mark-app.svg',import.meta.url),new URL('mark-app.svg',brand));
+for (const resource of ['fonts','typography.css']) {
+  await cp(new URL('../../archive/web/public/barodaebi/'+resource,import.meta.url),new URL('barodaebi/'+resource,www),{recursive:true});
+}
 const html=new URL('bag-lab/alpha.html',www);
 const source=await readFile(html,'utf8');
 await writeFile(html,source.replace('<script type="module" src="./alpha.mjs"></script>','<script type="module" src="./native-bridge.mjs"></script>\n  <script type="module" src="./alpha.mjs"></script>'));

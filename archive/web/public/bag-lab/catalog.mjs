@@ -17,8 +17,8 @@ const rows=[
   ['documents','방수 서류 파우치','documents','개',1,'shared',true,'서류는 젖지 않게 넣고 신상정보를 앱에는 적지 마세요.','folder-closed'],
   ['documents','신분증 사본','documents','부',1,'person',true,'실제 휴대 여부와 재발급 경로를 확인하세요.','id-card'],
   ['documents','가족 비상연락처 메모','documents','장',1,'shared',true,'휴대전화가 꺼져도 확인할 수 있는 종이 연락망.','contact'],
-  ['documents','소액권 현금','other','묶음',1,'shared',true,'결제망이 멈췄을 때를 대비하고 금액은 앱에 적지 마세요.','banknote'],
-  ['documents','중요 서류 사본','documents','묶음',1,'shared',false,'보험·진료 관련 서류는 민감정보 유출에 주의하세요.','files'],
+  ['documents','소액권 현금','other','세트',1,'shared',true,'결제망이 멈췄을 때를 대비하고 금액은 앱에 적지 마세요.','banknote'],
+  ['documents','중요 서류 사본','documents','세트',1,'shared',false,'보험·진료 관련 서류는 민감정보 유출에 주의하세요.','files'],
   ['documents','여분 열쇠','other','세트',1,'shared',false,'휴대 필요성을 따져 분실·도난에 주의하세요.','key-round'],
   ['clothing','우의','equipment','벌',1,'person',true,'계절과 체형에 맞는 방수 의류.','cloud-rain'],
   ['clothing','여벌 속옷','other','벌',1,'person',true,'개인 여건에 맞게 충분한 양을 직접 정하세요.','shirt'],
@@ -27,15 +27,15 @@ const rows=[
   ['clothing','모자·장갑','other','세트',1,'person',false,'폭염·한파 등 계절에 맞추어 선택하세요.','hat-glasses'],
   ['clothing','편한 여벌 신발','other','켤레',1,'person',false,'이동에 익숙한 신발인지 확인하세요.','sport-shoe'],
   ['medical','구급함','medicine','개',1,'shared',true,'사용법을 익힌 응급처치 용품을 점검하세요.','briefcase-medical'],
-  ['medical','개인 상비약','medicine','묶음',1,'person',true,'표시기한·보관 조건을 확인하세요. 복용 지시가 아닙니다.','pill'],
+  ['medical','개인 상비약','medicine','세트',1,'person',true,'표시기한·보관 조건을 확인하세요. 복용 지시가 아닙니다.','pill'],
   ['medical','밴드·거즈','medicine','세트',1,'shared',true,'포장 손상과 오염 여부를 확인하세요.','bandage'],
   ['medical','마스크','hygiene','개',1,'person',true,'용도에 맞는 제품과 착용 상태를 확인하세요.','shield-plus'],
   ['medical','의료 보조기기 예비품','equipment','개',1,'person',false,'필요한 사람만 준비하고 기기별 점검방법을 따르세요.','accessibility'],
-  ['medical','처방약 예비품','medicine','묶음',1,'person',false,'개인별 약사·의사 지침에 따르고 약품명·용량을 앱에 적을 필요는 없습니다.','pill-bottle'],
+  ['medical','처방약 예비품','medicine','세트',1,'person',false,'개인별 약사·의사 지침에 따르고 약품명·용량을 앱에 적을 필요는 없습니다.','pill-bottle'],
   ['tools','호루라기','equipment','개',1,'person',true,'큰 소리를 내기 어려울 때 신호를 보내는 용도.','whistle'],
   ['tools','종이 지도','documents','부',1,'shared',true,'휴대전화 없이도 대피 경로를 확인할 수 있도록.','map'],
   ['tools','다목적 도구','equipment','개',1,'shared',true,'평소 사용법을 알고 법률·장소별 휴대 제한을 지키세요.','pocket-knife'],
-  ['tools','방수 비닐봉투','hygiene','묶음',1,'shared',true,'젖지 않게 보관하거나 쓰레기를 분리하는 용도.','shopping-bag'],
+  ['tools','방수 비닐봉투','hygiene','세트',1,'shared',true,'젖지 않게 보관하거나 쓰레기를 분리하는 용도.','shopping-bag'],
   ['tools','작은 수리 테이프','equipment','개',1,'shared',false,'파손된 물품의 간단한 임시 수리에 사용.','circle-dot'],
   ['tools','고무장갑','hygiene','켤레',1,'person',false,'오염물 접촉 시 쓰임새와 한계를 확인하세요.','hand'],
   ['food','생수','water','L',1,'person',true,'1L는 입력 예시일 뿐 필요한 식수량이 아닙니다. 휴대 중량·계절·보급 조건에 맞춰 목표를 직접 정하세요.','glass-water'],
@@ -50,8 +50,8 @@ const rows=[
   ['hygiene','손소독제','hygiene','개',1,'shared',true,'사용법·유효기한·화기 주변 보관을 확인하세요.','soap-dispenser-droplet'],
   ['hygiene','칫솔·치약','hygiene','세트',1,'person',false,'개인 위생을 유지할 소형 제품.','toothbrush'],
   ['hygiene','수건','hygiene','장',1,'person',false,'잘 마르고 소형인 제품이 휴대에 유리합니다.','towel-rack'],
-  ['hygiene','개인 위생용품','hygiene','묶음',1,'person',false,'생리·피부 관리 등 개인 필요에 맞춰 선택하세요.','heart'],
-  ['hygiene','아기용 위생용품','hygiene','묶음',1,'person',false,'기저귀·수유 관련 필요품은 보호자가 직접 정하세요.','baby'],
+  ['hygiene','개인 위생용품','hygiene','세트',1,'person',false,'생리·피부 관리 등 개인 필요에 맞춰 선택하세요.','heart'],
+  ['hygiene','아기용 위생용품','hygiene','세트',1,'person',false,'기저귀·수유 관련 필요품은 보호자가 직접 정하세요.','baby'],
   ['sleep','담요','equipment','개',1,'person',true,'보온 상태와 젖었을 때의 한계를 확인하세요.','bed-single'],
   ['sleep','단열 매트','equipment','개',1,'person',false,'바닥의 한기를 줄이기 위한 용도.','layers'],
   ['sleep','침낭','equipment','개',1,'person',false,'사용 계절과 체온 유지 성능을 확인하세요.','bed'],
@@ -87,4 +87,10 @@ export function catalogProgress(bag){
   const basic=CATALOG.filter(entry=>entry.basic);
   return {total:basic.length,registered:basic.filter(entry=>entryStatus(entry,bag).registered).length,
     ready:basic.filter(entry=>entryStatus(entry,bag).meetsOwnTarget).length};
+}
+
+export function expectsMarkedDate(item) {
+  if (['water', 'food', 'medicine'].includes(item.category)) return true;
+  const entry = CATALOG.find(e => e.id === item.catalogId || item.id === 'catalog-' + e.id || item.name === e.name);
+  return entry?.group === 'food' || entry?.group === 'medical';
 }

@@ -34,8 +34,9 @@ test('점검 주기가 먼저면 해당 날짜에, 일반 점검은 30일 전부
   assert.equal(status(distant,'2027-06-03').rank,5);
   assert.equal(status(distant,'2027-06-04').rank,4);
   const torch={quantity:1,packedAt:today};
-  assert.equal(status(torch).due,'2027-05-05');
-  assert.equal(status(torch,'2027-05-05').rank,4);
+  assert.equal(status(torch).due,'2027-06-04');
+  assert.equal(status(torch,'2027-05-05').rank,5);
+  assert.equal(status(torch,'2027-06-04').rank,4);
 });
 test('교체는 수량을 보존하고 새 표시기한으로 계산',()=>{
   const next=replaceBatch(water,today,'2027-12-01');
