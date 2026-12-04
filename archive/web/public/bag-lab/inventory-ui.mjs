@@ -20,6 +20,13 @@ export function calendarAction(item, batch) {
   if (!batch || globalThis.BagAndroidNotificationDriver) return '';
   return action(item,'calendar','캘린더에 점검 추가',batch);
 }
+export function itemIcon(category) {
+  const icon={water:'water', food:'food', medicine:'medicine', equipment:'box'}[category] || 'bag';
+  return `<svg class="ui-icon item-icon" aria-hidden="true"><use href="#ic-${icon}"></use></svg>`;
+}
+export function refillRow(item) {
+  return `<article class="refill-row">${itemIcon(item.category)}<div><strong>${esc(item.name)}</strong><span><b>${shortage(item)}${esc(item.unit)}</b> 부족</span></div>${action(item,'refill','채우기')}</article>`;
+}
 export function taskRow({item,status}) {
   return `<article class="task-row"><h3><button type="button" class="task-name" data-focus="${esc(item.id)}">${esc(item.name)} · ${status.batch.quantity}${esc(item.unit)}</button></h3>${statusText(status)}${checks(item,status)}${calendarAction(item,status.batch)}</article>`;
 }
@@ -39,7 +46,7 @@ export function itemCard({item,status},bag,today=localToday()) {
     action(item,'edit','수정'),action(item,'delete','삭제'),
     ...item.batches.map((b,i)=>action(item,'delete-batch',`묶음 ${i+1} 기록 삭제`,b))
   ].join('');
-  return `<article class="item personal-item" id="item-${esc(item.id)}" tabindex="-1"><div class="item-head"><h3>${esc(item.name)}</h3><strong>${total} / ${item.target}${esc(item.unit)}</strong></div>
+  return `<article class="item personal-item" id="item-${esc(item.id)}" tabindex="-1"><div class="item-head"><h3>${itemIcon(item.category)} ${esc(item.name)}</h3><strong>${total} / ${item.target}${esc(item.unit)}</strong></div>
     ${gap?`<span class="item-tag short">보충 ${gap}${esc(item.unit)}</span>`:''}
     ${item.orderedQuantity?`<p class="item-sub">주문 ${item.orderedQuantity}${esc(item.unit)} (재고 제외)</p>`:''}
     ${!total && ['water','food','medicine'].includes(item.category)?'<p class="expiry-warning">제품 기한 확인 필요 · 실제로 넣은 뒤 표시기한을 기록하세요.</p>':''}

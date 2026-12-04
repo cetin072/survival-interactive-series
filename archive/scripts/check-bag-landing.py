@@ -24,6 +24,18 @@ def overflow(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),'horizontal overflow'
     assert page.locator('h1').evaluate('(el)=>el.scrollWidth<=el.clientWidth+1'),'heading overflow'
 
+def open_app(page, activate, width):
+    if width < 1024:
+        activate()
+        return page
+    origin = page.url
+    with page.expect_popup() as opened:
+        activate()
+    app = opened.value
+    app.wait_for_load_state()
+    assert page.url == origin and app.evaluate('window.opener === null')
+    return app
+
 def home(page,base,label,width):
     response=page.goto(base+'/?ntl-drawer-state=hidden',wait_until='networkidle')
     assert response.status==200
@@ -47,7 +59,7 @@ def home(page,base,label,width):
     assert box and box['y']+box['height']<=page.viewport_size['height']
     menu=page.locator('.site-header nav')
     expect(menu.get_by_role('link')).to_have_count(3)
-    for href in ['/knowledge/','/knowledge/bag/','/bag/']:
+    for href in ['/knowledge/','/knowledge/bag/','/bag-lab/alpha.html' if width>=1024 else '/bag/']:
         assert menu.locator(f'a[href="{href}"]').count()==1
     assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
@@ -59,7 +71,15 @@ def home(page,base,label,width):
     original=header_boxes()
     assert original[1]['y']==original[-1]['y'],(width,'main menu wrapped below logo')
     for name in ['생존 지식','물품 가이드','생존가방']:
-        menu.get_by_role('link',name=name,exact=True).click()
+        link=menu.get_by_role('link',name=name,exact=True)
+        if name=='생존가방' and width>=1024:
+            app=open_app(page,link.click,width)
+            app.get_by_role('link',name='바로대비 홈').click()
+            expect(app.locator('.site-header')).to_be_visible()
+            app.close()
+            assert header_boxes()==original
+            return
+        link.click()
         expect(menu.locator('[aria-current="page"]')).to_have_text(name)
         assert header_boxes()==original,(width,name,'header moved')
     expect(page.locator('h1')).to_contain_text('준비는 한 번,')
@@ -114,7 +134,7 @@ def landing(browser,base,width,height,label):
         assert not summary.evaluate('(el)=>el.parentElement.open')
     page.locator('.hero .primary').focus()
     assert page.locator('.hero .primary').evaluate('(el)=>getComputedStyle(el).outlineStyle')!='none'
-    page.keyboard.press('Enter')
+    page=open_app(page,lambda:page.keyboard.press('Enter'),width)
     # Netlify Pretty URLs can canonicalize alpha.html to alpha; the app is the same.
     page.wait_for_url(lambda url:urlsplit(url).path.rstrip('/') in ('/bag-lab/alpha.html','/bag-lab/alpha'))
     expect(page.locator('[data-command="add"]').first).to_be_enabled()
@@ -126,14 +146,14 @@ def landing(browser,base,width,height,label):
     page.goto(base+'/bag/');page.locator('.knowledge-actions a').first.click()
     page.wait_for_url('**/knowledge/emergency-supplies-inventory/')
     expect(page.locator('h1')).to_contain_text('비상용품')
-    page.goto(base+'/bag/');page.locator('.hero .primary').click()
+    page.goto(base+'/bag/');page=open_app(page,page.locator('.hero .primary').click,width)
     expect(page.locator('[data-command="add"]').first).to_be_enabled()
     assert await_bag(page)==bag,'Alpha record changed across navigation'
     page.goto(base+'/bag/');page.screenshot(path=str(REPORT/f'{label}-landing-{width}.png'),full_page=True)
     page.screenshot(path=str(REPORT/f'{label}-hero-{width}.png'))
     # Every preset card opens the existing selection workflow without creating inventory.
     for preset in ['light','standard','expanded']:
-        page.locator('.preset.'+preset).click()
+        page=open_app(page,page.locator('.preset.'+preset).click,width)
         expect(page.locator('#editor')).to_be_visible()
         expect(page.locator('#editor-title')).to_contain_text({'light':'경량형','standard':'표준형','expanded':'확장형'}[preset])
         page.locator('#cancel').click()

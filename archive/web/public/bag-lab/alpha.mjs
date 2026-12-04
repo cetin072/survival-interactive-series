@@ -1,9 +1,9 @@
 import {inspectionCalendar, suggestedDay} from './calendar.mjs';
 import {registerBagPwa} from './pwa.mjs';
 import {initializeBagReminders,saveBagWithReminders,refreshBagReminders} from './reminder-ui.mjs';
-import {shortage,dayDifference,localToday} from './logic.mjs';
+import {shortage,localToday} from './logic.mjs';
 import {batchStatus, itemStatus, compareStatus, checkBatch, replaceBatch} from './inspection.mjs';
-import {itemCard, taskRow, calendarAction, escapeHtml as esc} from './inventory-ui.mjs';
+import {itemCard, taskRow, refillRow, itemIcon, calendarAction, escapeHtml as esc} from './inventory-ui.mjs';
 import {CATEGORIES,DATE_TYPES,MAX_BACKUP_BYTES,newId,newBatch,upsertItem,removeItem,removeBatch,stockChange,backupText,parseBackup,validateBag} from './personal.mjs';
 import {readBag,readPreviousBag,readRawRecord} from './storage.mjs';
 import {GROUPS,CATALOG,targetFor,seedFor,entryStatus,catalogProgress} from './catalog.mjs';
@@ -63,6 +63,12 @@ function draw(){
   rows.sort((a,b)=>compareStatus(a.status??{rank:6},b.status??{rank:6}) || a.item.name.localeCompare(b.item.name));
   const tasks=rows.filter(row=>row.status && row.status.rank<5);
   $('first-card').hidden=rows.length>0;
+  document.querySelector('.home-add').hidden=!rows.length;
+  const short=rows.filter(({item})=>shortage(item)>0);
+  $('refill-list').innerHTML=short.slice(0,3).map(({item})=>refillRow(item)).join('');
+  const allButton=$('today-card').querySelector('[data-filter]');
+  allButton.dataset.filter=short.length?'all':'soon';
+  allButton.hidden=tasks.length<=3 && short.length<=3;
   $('today-card').hidden=!rows.length;
   $('bag-name').textContent=bag.bagName;
   $('item-count').textContent=rows.length;
@@ -70,8 +76,8 @@ function draw(){
   $('soon-count').textContent=tasks.length;
   $('upcoming-list').innerHTML=tasks.slice(0,3).map(taskRow).join('');
   const next=rows.find(row=>row.status?.due);
-  $('next-check').textContent=tasks.length?'':('지금 확인할 물품이 없어요.'+(next?` 다음 점검: ${next.item.name} · ${next.status.due}(${dayDifference(next.status.due,today)}일 후)`:' 다음 점검 일정이 미기록이에요.'));
-  $('next-check').hidden=!!tasks.length;
+  $('next-check').textContent=next ? '다음 점검 · '+next.status.due : '점검일 미등록';
+  $('next-check').hidden=!!tasks.length || (!next && !!short.length);
   $('next-calendar').innerHTML=!tasks.length && next ? calendarAction(next.item,next.status.batch) : '';
   drawCatalog(bag);drawPresets();
   $('lead-note').textContent=`교체 검토일: 표시기한 ${bag.rotationLeadDays}일 전 · 기본 점검 주기 ${bag.inspectionMonths??6}개월`;
@@ -90,11 +96,16 @@ function quickFields(seed){
   const draft=seed??{name:'',unit:'개',target:1,category:'other'};
   const units=['병','개','팩','장'];
   const direct=!units.includes(draft.unit);
-  return `<div class="quick-fields" data-batch="${newId()}">${field('물품 이름','name','text',draft.name,'required maxlength="80"')}${field('수량','quantity','number',draft.target,'required min="0" max="9999" step="1"')}
-  <fieldset class="unit-chips"><legend>단위</legend>${[...units,'직접'].map(unit=>`<label><input type="radio" name="unitChoice" value="${unit}" ${(unit===draft.unit||(unit==='직접'&&direct))?'checked':''}>${unit}</label>`).join('')}</fieldset>
-  <label class="field" id="custom-unit" ${direct?'':'hidden'}>단위 직접 입력<input name="unit" maxlength="12" value="${esc(draft.unit)}" required></label>
-  ${expiryFields()}
-  <details id="quick-details"><summary>자세히 입력</summary><div class="form-grid"><label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>
+  const nameField=field('물품 이름','name','text',draft.name,'required maxlength="80"');
+  const unitFields=`<fieldset class="unit-chips"><legend>단위</legend>${[...units,'직접'].map(unit=>`<label><input type="radio" name="unitChoice" value="${unit}" ${(unit===draft.unit||(unit==='직접'&&direct))?'checked':''}>${unit}</label>`).join('')}</fieldset>
+    <label class="field" id="custom-unit" ${direct?'':'hidden'}>단위 직접 입력<input name="unit" maxlength="12" value="${esc(draft.unit)}" required></label>`;
+  const quantity=field('수량','quantity','number',draft.target,'required min="0" max="9999" step="1"');
+  return `<div class="quick-fields" data-batch="${newId()}">
+  ${seed?`<strong class="selected-item">${itemIcon(draft.category)} <span id="selected-name">${esc(draft.name)}</span></strong>`:nameField}
+  <div class="quantity-step"><button type="button" data-step="-1" aria-label="수량 줄이기">−</button>${quantity}<span id="step-unit">${esc(draft.unit)}</span><button type="button" data-step="1" aria-label="수량 늘리기">＋</button></div>
+  ${seed?'':unitFields}
+  ${seed?field('제품 표시기한 (선택)','markedUntil','date','',dateRange):expiryFields()}
+  <details id="quick-details"><summary>자세히 입력</summary><div class="form-grid">${seed?nameField+unitFields:''}<label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>
   ${field('목표 수량','target','number',draft.target,'required min="1" max="9999"')}${field('주문 중 수량','orderedQuantity','number',0,'required min="0" max="9999"')}
   ${field('넣은 날','packedAt','date',localToday(),dateRange)}${field('별도 점검일 (선택)','nextInspection','date','',dateRange)}
   <label class="field">표시기한 종류<select name="dateType">${options(DATE_TYPES,'other')}</select></label></div></details></div>`;
@@ -148,6 +159,9 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     const draft=item;
     title='물품 수정';submit='변경 저장';
     body=`<div class="form-grid">${field('물품 이름','name','text',draft.name,'required maxlength="80" autofocus')}<label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>${field('내 목표 수량','target','number',draft.target,'required min="1" max="9999" step="1"')}${field('단위','unit','text',draft.unit,'required maxlength="12"')}${field('주문 중 수량 (생존가방 제외)','orderedQuantity','number',draft.orderedQuantity,'required min="0" max="9999" step="1"')}</div><p class="form-help">실제 생존가방 안을 확인하고 입력하세요. 아직 없는 물품은 생존가방 속 수량을 0으로 기록합니다. 같은 제품도 기한이 다르면 묶음을 나눕니다.${seed?' 추천 기본 수량은 예시일 뿐입니다. 충분한 생존 물자량이 아니므로 목표 수량을 직접 조정하세요.':''}</p><div id="batch-fields">${draft.batches.map((b,i)=>batchFields(b,i)).join('')}</div>`;
+  }else if(mode==='refill'){
+    title=item.name+' 채우기';submit='가방에 담기';
+    body=field('담은 수량 ('+item.unit+')','quantity','number',shortage(item),'required min="1" max="9999" step="1"')+expiryFields();
   }else if(mode==='take'){
     title=`${item.name} · 꺼냈어요`;submit='꺼낸 수량 반영';
     const choices=item.batches.map((b,i)=>[b,i]).filter(([b])=>b.quantity>0);
@@ -182,6 +196,11 @@ function candidate(){
   const form=$('editor-form'), value=name=>form.elements.namedItem(name).value;
   if(mode==='preset')return applyPreset(editBase.bag,presetId,[...$('editor-body').querySelectorAll('[data-preset-row]')].filter(row=>row.querySelector('[name="include"]').checked).map(row=>({catalogId:row.dataset.presetRow,target:Number(row.querySelector('[name="target"]').value),inspection:row.querySelector('[name="inspection"]').value||null})),{today:presetToday,packed:form.elements.namedItem('packed').checked});
   if(mode==='add'||mode==='edit')return upsertItem(editBase.bag,{id:itemId,name:value('name').trim(),category:value('category'),target:Number(value('target')),unit:value('unit').trim(),orderedQuantity:Number(value('orderedQuantity')),batches:readBatches()});
+  if(mode==='refill'){
+    const markedUntil=value('markedUntil')||null;
+    const batch={...newBatch(Number(value('quantity'))),packedAt:localToday(),markedUntil,dateType:markedUntil?'other':'none'};
+    return stockChange(editBase.bag,itemId,'put',{batch});
+  }
   if(mode==='take')return stockChange(editBase.bag,itemId,'take',{quantity:Number(value('quantity')),batchId:value('batchId')});
   if(mode==='order')return stockChange(editBase.bag,itemId,'order',{quantity:Number(value('quantity'))});
   if(mode==='put'||mode==='add-batch'){
@@ -217,8 +236,8 @@ $('editor-form').addEventListener('submit',async event=>{
   try{
     const next=candidate();record=await saveBagWithReminders(next,editBase.revision);
     if(editBase.revision===0&&record.revision>0)document.dispatchEvent(new Event('bag-first-save'));
-    const copy=mode==='preset'?'준비할 목록이 만들어졌어요. 실물 수량과 제품 기한을 확인하세요.':mode==='add'?'내 생존가방 관리가 시작됐어요.':mode==='order'?'주문을 기록했어요. 실제 생존가방 수량은 그대로입니다.':'변경 내용을 기록했어요.';
-    $('editor').close();filter='all';showScreen(mode==='replace'?screen:'inventory');draw();message(record.revision===editBase.revision?'변경 사항이 없어 기존 기록을 유지했습니다.':copy+' 이 브라우저에 저장됨 · 버전 '+record.revision);
+    const copy=mode==='preset'?'준비할 목록이 만들어졌어요. 실물 수량과 제품 기한을 확인하세요.':mode==='add'?'물품을 담았어요.':mode==='order'?'주문을 기록했어요. 실제 생존가방 수량은 그대로입니다.':'변경 내용을 기록했어요.';
+    $('editor').close();filter='all';showScreen(['replace','refill'].includes(mode)?screen:'inventory');draw();message(record.revision===editBase.revision?'변경 사항이 없어 기존 기록을 유지했습니다.':copy);
   }catch(error){$('editor-error').hidden=false;$('editor-error').textContent=error.message;message('저장하지 못했습니다. 기존 기록을 유지했습니다. '+error.message,true);}
   finally{busy=false;readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});}
 });
@@ -232,6 +251,8 @@ $('editor-body').addEventListener('input',event=>{
     f.markedUntil.required=!input.checked;
   }
   if(mode!=='add')return;
+  if(input.name==='name' && $('selected-name'))$('selected-name').textContent=input.value;
+  if(input.name==='unit' || input.name==='unitChoice')$('step-unit').textContent=input.value==='직접'?'':input.value;
   if(input.name==='unitChoice'){
     const custom=input.value==='직접';$('custom-unit').hidden=!custom;
     f.unit.value=custom?'':input.value;
@@ -254,15 +275,23 @@ async function download(content,name,mime='application/json'){
 async function refresh(){
   if(busy)return;
   record=null;readiness();message('저장된 생존가방을 읽는 중입니다.');
-  try{record=await readBag();$('load-error').hidden=true;draw();message(record.revision?'이 브라우저에 저장됨 · 버전 '+record.revision:'빈 생존가방입니다. 실제 물품을 직접 등록하면 이 브라우저에 저장합니다.');}
+  try{record=await readBag();$('load-error').hidden=true;draw();message('');}
   catch(error){$('load-error').hidden=false;['item-count','needs-count','soon-count'].forEach(id=>{$(id).textContent='—';});message('기록을 읽지 못했습니다. '+error.message,true);}
   readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});
 }
 document.addEventListener('click',async event=>{
   const button=event.target.closest('button');if(!button||button.disabled||busy)return;
   try{
+    if(button.dataset.step){
+      const quantity=$('editor-form').elements.quantity;
+      if(button.dataset.step==='1')quantity.stepUp();else quantity.stepDown();
+      quantity.dispatchEvent(new Event('input',{bubbles:true}));return;
+    }
+    if(button.dataset.command==='choose-item'){
+      $('first-card').hidden=false;$('first-card').querySelector('button').focus();return;
+    }
     if(button.dataset.nav){showScreen(button.dataset.nav);return;}
-    if(button.id==='reload'||button.dataset.command==='refresh'){await refresh();return;}
+    if(button.id==='reload'||button.dataset.command==='refresh'){await refresh();if(record)message('최신 기록 · 버전 '+record.revision);return;}
     if(button.id==='raw-export'){
       const raw=await readRawRecord();if(raw===undefined)throw new Error('내보낼 저장 원본이 없습니다.');
       await download(JSON.stringify(raw,null,2),'bag-side-01-storage-original.json');message('저장 원본의 다운로드를 요청했습니다. 일반 백업 형식이 아니며 복구 검토용입니다.');return;
@@ -333,6 +362,7 @@ function focusNotificationItem(itemId){
   const target=$('item-'+itemId);target?.scrollIntoView({block:'center'});target?.focus({preventScroll:true});
 }
 document.addEventListener('bag-open-item',event=>focusNotificationItem(event.detail?.itemId));
+if(globalThis.BagAndroidFileExport)document.querySelector('.site-home').href='https://barodaebi.pages.dev/';
 await refresh();
 focusNotificationItem(new URLSearchParams(location.search).get('item'));
 // Landing selects a preview only. URL parameters never save or add inventory.

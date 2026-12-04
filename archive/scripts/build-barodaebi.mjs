@@ -100,7 +100,7 @@ function page({ path, title, description, body, category = 'life', structured = 
 <meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}">
 <meta property="og:site_name" content="${SITE_NAME}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${canonical}"><meta property="og:type" content="${structured ? 'article' : 'website'}">${css}${structured}${extra}
+<meta property="og:url" content="${canonical}"><meta property="og:type" content="${structured ? 'article' : 'website'}">${css}<script defer src="/barodaebi/bag-links.js"></script>${structured}${extra}
 </head><body data-category="${category}"><div id="static-site"><a class="skip" href="#main">본문 바로가기</a>${mainNav(path)}
 <main class="shell ${klass}" id="main">${unlinkArchive(body)}</main>${footer}</div></body></html>\n`
 }
@@ -111,9 +111,9 @@ const heading = (id, title, href, label) => `<div class="section-title"><h2 id="
 const row = entry => `<li><a class="article-row" href="${esc(entry.href)}">${documentIcon}<span><strong>${esc(entry.title)}</strong><small>${esc(captions[entry.id] || '')}</small></span><span aria-hidden="true">›</span></a></li>`
 const rowList = entries => `<ul class="articles">${entries.map(row).join('')}</ul>`
 const cards = [
-  [bagApp, '생존가방 준비하기', '챙긴 물건의 개수와 확인할 날을 기록해요.', 'M5 9a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v11H5z M9 5V3h6v2 M8 13h8v5H8z'],
-  [bagPath, '내 물품 확인하기', '물건을 고르고 보관하는 방법을 찾아봐요.', 'M7 5h12v16H5V5h2 M9 3h6v4H9z M8 13l2 2 5-5'],
-  [inventory + '#재고표', '비상용품 재고표 받기', '엑셀에 집 안 물건과 보관 장소를 적어요.', 'M4 4h16v16H4z M4 9h16 M4 14h16 M10 9v11'],
+  [bagApp, '생존가방 준비하기', '수량과 점검일 기록', 'M5 9a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v11H5z M9 5V3h6v2 M8 13h8v5H8z'],
+  [bagPath, '내 물품 확인하기', '물품 선택·보관법', 'M7 5h12v16H5V5h2 M9 3h6v4H9z M8 13l2 2 5-5'],
+  [inventory + '#재고표', '비상용품 재고표 받기', '엑셀 양식 다운로드', 'M4 4h16v16H4z M4 9h16 M4 14h16 M10 9v11'],
 ]
 const oldHome = await read('index.html')
 const bundle = oldHome.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/)?.[1]
@@ -124,7 +124,7 @@ const archiveEntry = `<script defer src="/barodaebi/story-entry.js" data-script=
 const buildRef = oldHome.match(/<meta name="archive-build-ref"[^>]+>/)?.[0] ?? ''
 const naverVerification = '<meta name="naver-site-verification" content="a6584bce6636ebb25b6eb2f8e488fa0136bfbded" />'
 await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, extra: naverVerification + archiveEntry + buildRef,
-  body: `<div class="home-heading"><h1>재난, 무엇부터 준비할까요?</h1><p>우리 집 비상용품과 가족 연락처를 챙겨요.</p></div>
+  body: `<div class="home-heading"><h1>재난, 무엇부터 준비할까요?</h1><p>우리 집 비상용품과 연락처를 챙겨요.</p></div>
 <section id="tools" aria-label="준비 도구"><div class="cards">${cards.map(([href, title, why, icon]) =>
     `<a class="tool-card" href="${esc(href)}"><span class="tool-icon">${glyph(icon)}</span><div><h2>${title}</h2><p>${why}</p></div><span class="card-cta">바로 시작 <span aria-hidden="true">›</span></span></a>`).join('')}</div></section>
 <p class="trust-strip">공식 자료 기준 · <time datetime="${edition}">${checkedMonth}월 갱신</time> · 생존가방 기록은 내 휴대폰·PC 브라우저에만 저장돼요.</p>
@@ -137,7 +137,7 @@ await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 �
 <section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items)}</section>` }))
 await write('knowledge/bag/index.html', page({ path: bagPath, title: '물품 가이드', category: 'bag',
   description: '생존가방 물품의 선택·사용·점검 가이드입니다.',
-  body: `<h1>물품 가이드</h1><p class="lead">왜 필요한지, 어떻게 고르고 점검하는지 물품별로 확인하세요.</p>${searchBox}<div class="section">${rowList(items)}</div>` }))
+  body: `<h1>물품 가이드</h1>${searchBox}<div class="section">${rowList(items)}</div>` }))
 
 function articleSchemas(entry, datePublished, dateModified) {
   const canonical = BASE_URL + entry.href

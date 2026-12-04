@@ -442,6 +442,31 @@ def verify_preview(base,expected):
     from bag_side_remote import verify_remote
     return verify_remote(base,expected)
 
+def check_refill_flow(browser,base):
+    with browser.new_context(viewport={'width':390,'height':844}) as ctx:
+        page=ctx.new_page()
+        ready(page,address(base))
+        page.locator('[data-quick="생수"]').click()
+        expect(page.locator('[name="unitChoice"]').first).to_be_hidden()
+        page.get_by_role('button',name='수량 늘리기').click()
+        expect(page.locator('[name="quantity"]')).to_have_value('2')
+        page.get_by_role('button',name='수량 줄이기').click()
+        confirm_save(page)
+        more_action(card(page,'생수 500mL'),'take')
+        confirm_save(page)
+        page.locator('[data-nav="bag"]').click()
+        expect(page.locator('#refill-list')).to_contain_text('1병 부족')
+        page.locator('#refill-list [data-mode="refill"]').click()
+        confirm_save(page)
+        expect(page.locator('#refill-list')).to_be_empty()
+        page.reload()
+        expect(page.locator('#needs-count')).to_have_text('0')
+        item=stored(page)['bag']['items'][0]
+        assert item['target']==1 and sum(b['quantity'] for b in item['batches'])==1
+        for nav in ['inventory','settings','bag']:
+            page.locator(f'[data-nav="{nav}"]').click()
+            expect(page.locator('.site-home')).to_be_visible()
+
 def main():
     base=os.environ.get('BAG_LAB_BASE_URL','http://127.0.0.1:8924')
     expected=os.environ.get('BAG_LAB_EXPECTED_SHA');http=None
@@ -458,6 +483,7 @@ def main():
             if executable: kwargs['executable_path']=executable
             browser=p.chromium.launch(**kwargs)
             try:
+                check_refill_flow(browser,base)
                 for width in (320,390,1280):
                     check_preset_visibility(browser,width,base)
                     run(browser,width,base)
