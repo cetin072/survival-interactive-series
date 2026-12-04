@@ -24,7 +24,7 @@ test('Public landing is indexable while personal inventory and unapproved drafts
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
   assert.equal((html.match(/<details>/g)||[]).length,3);
   assert.ok(html.includes('샘플 데이터 가상 시연'));
-  assert.ok(html.includes('웹앱을 닫은 뒤 날짜별 자동 알림은 제공하지 않습니다.'));
+  assert.ok(html.includes('앱을 열면 확인할 물품을 맨 위에 보여줘요. 앱을 닫아둔 동안에는 알림이 오지 않아요.'));
   assert.ok(html.includes('브라우저 데이터 삭제나 기기 교체'));
   assert.ok(html.includes('https://barodaebi.pages.dev/bag/'));
   assert.ok(html.includes('property="og:image" content="https://barodaebi.pages.dev/bag/share.png"'));

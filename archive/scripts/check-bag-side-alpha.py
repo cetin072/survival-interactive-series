@@ -56,18 +56,25 @@ def fill_batch(row,quantity,date=None,inspection=None):
     if inspection: row.locator('[name="nextInspection"]').fill(inspection)
 
 def register(page,name,target,category,batches):
+    page.locator('#tab-inventory').click()
     page.locator('[data-command="add"]:visible').first.click()
     form=page.locator('#editor-form')
     form.locator('[name="name"]').fill(name)
+    form.locator('#quick-details summary').click()
     form.locator('[name="category"]').select_option(category)
     form.locator('[name="target"]').fill(str(target))
     for index,values in enumerate(batches):
-        if index: form.locator('[data-command="add-batch"]').click()
-        fill_batch(form.locator('[data-batch]').nth(index),*values)
-    confirm_save(page)
+        if index: more_action(card(page,name),'add-batch')
+        fill_batch(form.locator('[data-batch]'),*values)
+        confirm_save(page)
 
 def card(page,name='간편식'):
     return page.locator('.personal-item').filter(has=page.get_by_role('heading',name=name,exact=True))
+
+def more_action(item,mode):
+    menu=item.locator('.item-menu')
+    if not menu.evaluate('e=>e.open'): menu.locator('summary').click()
+    menu.locator('[data-mode="'+mode+'"]').click()
 
 def backup(page):
     page.locator('[data-nav="settings"]').click()
@@ -180,7 +187,7 @@ def check_more_screen(page,width):
 def check_guided_catalog(page,width):
     """Guidance can prefill a draft but cannot create actual inventory or change backups."""
     original=stored(page)
-    expect(page.locator('#catalog-ready-count')).to_contain_text('0 /')
+    expect(page.locator('#catalog-ready-count')).to_contain_text('0/')
     page.locator('[data-command="catalog"]').click()
     expect(page.locator('#catalog-panel')).to_be_visible()
     expect(page.locator('#catalog-items .catalog-entry')).to_have_count(7)
@@ -189,7 +196,7 @@ def check_guided_catalog(page,width):
     expect(page.locator('#editor [name="name"]')).to_have_value('간편식')
     expect(page.locator('#editor [name="category"]')).to_have_value('food')
     expect(page.locator('#editor [name="target"]')).to_have_value('3')
-    expect(page.locator('#editor [name="quantity"]')).to_have_value('0')
+    expect(page.locator('#editor [name="quantity"]')).to_have_value('3')
     assert stored(page)==original,'previewing a guide should never write stock'
     page.locator('#cancel').click()
     page.locator('#family-more').click()
@@ -214,25 +221,26 @@ def check_batch_management(page):
     single-batch deletion requires confirmation and never removes the parent item."""
     original=stored(page)['bag']
     backup_before=backup(page)
-    card(page).locator('[data-mode="put"]').click()
+    more_action(card(page),'order')
+    page.locator('#editor [name="quantity"]').fill('1');confirm_save(page)
+    more_action(card(page),'put')
     expect(page.locator('#editor legend')).to_have_text('추가할 물품')
     fill_batch(page.locator('#editor [data-batch]'),1,'2028-03-31')
-    expect(page.locator('#editor [name="separate"]')).not_to_be_checked()
-    expect(page.locator('#editor')).to_contain_text('기존 묶음에 합산')
     confirm_save(page)
     food=stored(page)['bag']['items'][0]
     assert len(food['batches'])==3 and food['batches'][-1]['quantity']==3,'matching dates did not merge'
     undo_previous(page)
-    assert stored(page)['bag']==original,'merge undo did not return original bag'
+    assert stored(page)['bag']['items'][0]['orderedQuantity']==1
+    apply_restore(page,backup_before)
+    assert stored(page)['bag']==original,'recovery did not return original bag'
 
-    card(page).locator('[data-mode="put"]').click()
+    more_action(card(page),'add-batch')
     fill_batch(page.locator('#editor [data-batch]'),1,'2028-03-31')
-    page.locator('#editor [name="separate"]').check()
     confirm_save(page)
     separated=stored(page)['bag']
     assert len(separated['items'][0]['batches'])==4,'explicitly separated date created no new batch'
     item_card=card(page)
-    item_card.locator('.batch-list summary').click()
+    item_card.locator('.item-menu summary').click()
     buttons=item_card.locator('[data-mode="delete-batch"]')
     expect(buttons).to_have_count(4)
     buttons.last.click()
@@ -253,23 +261,23 @@ def check_preset_visibility(browser,width,base):
     context=browser.new_context(viewport={'width':width,'height':844},locale='ko-KR',accept_downloads=True)
     try:
         page=context.new_page();ready(page,address(base))
-        expect(page.locator('#preset-panel')).to_be_visible();no_overflow(page)
+        expect(page.locator('#preset-panel')).to_be_hidden();expect(page.locator('#first-card')).to_be_visible();no_overflow(page)
         empty=backup(page);assert json.loads(empty)['formatVersion']==1
         register(page,'가상 빈 재고 UI 시험품',1,'equipment',[(0,None,'2030-01-01')])
         registered=stored(page)
         page.locator('[data-nav="bag"]').click();expect(page.locator('#preset-panel')).to_be_hidden()
         page.reload(wait_until='networkidle');expect(page.locator('#preset-panel')).to_be_hidden()
-        page.locator('[data-nav="inventory"]').click();page.locator('[data-command="presets"]').click()
+        page.locator('[data-nav="inventory"]').click();page.locator('[data-command="presets"]:visible').click()
         expect(page.locator('#preset-panel')).to_be_visible();assert stored(page)==registered
         no_overflow(page)
         page.locator('[data-nav="bag"]').click();expect(page.locator('#preset-panel')).to_be_hidden()
-        apply_restore(page,empty);page.locator('[data-nav="bag"]').click();expect(page.locator('#preset-panel')).to_be_visible()
+        apply_restore(page,empty);page.locator('[data-nav="bag"]').click();expect(page.locator('#first-card')).to_be_visible();expect(page.locator('#preset-panel')).to_be_hidden()
         undo_previous(page);assert stored(page)['bag']==registered['bag']
         page.locator('[data-nav="bag"]').click();expect(page.locator('#preset-panel')).to_be_hidden()
         page.locator('[data-nav="inventory"]').click()
-        card(page,'가상 빈 재고 UI 시험품').locator('[data-mode="delete"]').click()
+        more_action(card(page,'가상 빈 재고 UI 시험품'),'delete')
         page.locator('#editor [name="confirm"]').check();confirm_save(page)
-        page.locator('[data-nav="bag"]').click();expect(page.locator('#preset-panel')).to_be_visible()
+        page.locator('[data-nav="bag"]').click();expect(page.locator('#first-card')).to_be_visible();expect(page.locator('#preset-panel')).to_be_hidden()
         assert stored(page)['bag']['items']==[]
         print(f'PASS {width}px empty/registered-zero-stock/re-entry/reload/restore/undo/last deletion preset visibility; JSON v1/download MIME preserved',flush=True)
     finally: context.close()
@@ -295,7 +303,7 @@ def run(browser,width,base):
     expect(page.locator('#item-count')).to_have_text('5')
     assert stored(page)==before,'refresh lost actual records'
     page.locator('[data-nav="inventory"]').click()
-    card(page).locator('[data-mode="take"]').click()
+    more_action(card(page),'take')
     page.locator('#editor [name="quantity"]').fill('2')
     # Two synchronous submissions reproduce fast repeated taps, not two intended actions.
     page.locator('#editor-form').evaluate("form=>{form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));}")
@@ -304,12 +312,12 @@ def run(browser,width,base):
     assert [b['quantity'] for b in food['batches']]==[2,2]
     assert after['revision']==before['revision']+1,'double submission wrote twice'
     expect(page.locator('#needs-count')).to_have_text('1')
-    card(page).locator('[data-mode="order"]').click()
+    more_action(card(page),'order')
     page.locator('#editor [name="quantity"]').fill('2');confirm_save(page)
     assert [b['quantity'] for b in stored(page)['bag']['items'][0]['batches']]==[2,2]
     assert stored(page)['bag']['items'][0]['orderedQuantity']==2
     short_backup=backup(page)
-    card(page).locator('[data-mode="put"]').click()
+    more_action(card(page),'put')
     fill_batch(page.locator('#editor [data-batch]'),2,'2028-03-31');no_overflow(page)
     if width==390: page.screenshot(path=str(REPORT/'alpha-mobile-refill.png'))
     confirm_save(page)
@@ -345,7 +353,7 @@ def run(browser,width,base):
     expect(page.get_by_role('heading',name='<img src=x onerror=alert(1)>',exact=True)).to_be_visible()
     apply_restore(page,full_backup)
     page.locator('[data-nav="bag"]').click()
-    page.locator('.upcoming-row').first.click()
+    page.locator('.task-name').first.click()
     assert page.locator('#panel-inventory').is_visible()
     assert page.locator('.personal-item').evaluate_all('(els)=>els.some(el=>el===document.activeElement)')
     no_overflow(page)
@@ -364,9 +372,9 @@ def run(browser,width,base):
     context.set_offline(False)
     # Deletes require confirmation; recovery copy makes the confirmed delete reversible.
     prior_delete=stored(page)['bag']
-    card(page).locator('[data-mode="delete"]').click();page.locator('#cancel').click()
+    more_action(card(page),'delete');page.locator('#cancel').click()
     assert stored(page)['bag']==prior_delete
-    card(page).locator('[data-mode="delete"]').click();page.locator('#editor [name="confirm"]').check();confirm_save(page)
+    more_action(card(page),'delete');page.locator('#editor [name="confirm"]').check();confirm_save(page)
     assert len(stored(page)['bag']['items'])==4
     undo_previous(page)
     assert stored(page)['bag']==prior_delete
@@ -379,8 +387,8 @@ def run(browser,width,base):
 def faults(page,context,url):
     # True multi-tab stale edit: old screen is not allowed to replace newer data.
     page2=context.new_page();ready(page2,url);page2.locator('[data-nav="inventory"]').click()
-    card(page).locator('[data-mode="edit"]').click()
-    card(page2).locator('[data-mode="edit"]').click()
+    more_action(card(page),'edit')
+    more_action(card(page2),'edit')
     page.locator('#editor [name="target"]').fill('7');confirm_save(page)
     page2.locator('#editor [name="target"]').fill('8');page2.locator('#submit').click()
     expect(page2.locator('#editor-error')).to_contain_text('다른 탭')
@@ -391,7 +399,7 @@ def faults(page,context,url):
     old=stored(page)
     previous=page.evaluate("async()=>(await import('./storage.mjs')).readRawRecord('previous')")
     page.evaluate("()=>{window.originalPut=IDBObjectStore.prototype.put; IDBObjectStore.prototype.put=function(v,k){if(k==='current')throw new DOMException('test quota failure','QuotaExceededError');return window.originalPut.call(this,v,k);};}")
-    card(page).locator('[data-mode="edit"]').click();page.locator('#editor [name="target"]').fill('9');page.locator('#submit').click()
+    more_action(card(page),'edit');page.locator('#editor [name="target"]').fill('9');page.locator('#submit').click()
     expect(page.locator('#editor-error')).to_contain_text('quota')
     assert stored(page)==old,'quota failure changed current'
     assert page.evaluate("async()=>(await import('./storage.mjs')).readRawRecord('previous')")==previous,'quota failure changed recovery copy'

@@ -27,7 +27,8 @@ function date(value) {
   if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0,10) !== value) fail('달력에 없는 날짜입니다.');
 }
 export function validateBag(value) {
-  object(value, ['schemaVersion','sampleOnly','bagName','rotationLeadDays','items'], '생존가방');
+  object(value, ['schemaVersion','sampleOnly','bagName','rotationLeadDays','inspectionMonths','items'], '생존가방');
+  if (value.inspectionMonths !== undefined) number(value.inspectionMonths,1,60,'점검 주기');
   if (value.schemaVersion !== 1 || value.sampleOnly !== false) fail('지원하는 개인 생존가방 형식이 아닙니다. 샘플 또는 다른 버전은 가져올 수 없습니다.');
   text(value.bagName,60,'생존가방 이름'); number(value.rotationLeadDays,0,365,'관리 여유일');
   if (!Array.isArray(value.items) || value.items.length > 200) fail('물품은 최대 200종까지 기록할 수 있습니다.');
@@ -43,7 +44,9 @@ export function validateBag(value) {
     if (!Array.isArray(item.batches) || item.batches.length > 100) fail('물품별 묶음은 최대 100개까지 기록할 수 있습니다.');
     let total = 0;
     for (const batch of item.batches) {
-      object(batch, ['id','quantity','dateType','markedUntil','nextInspection'], '묶음');
+      object(batch, ['id','quantity','dateType','markedUntil','nextInspection','packedAt','lastCheckedAt'], '묶음');
+      if (batch.packedAt !== undefined) date(batch.packedAt);
+      if (batch.lastCheckedAt !== undefined) date(batch.lastCheckedAt);
       uniqueId(batch.id); number(batch.quantity,0,9999,'생존가방 속 수량'); total += batch.quantity;
       date(batch.markedUntil); date(batch.nextInspection);
       if (typeof batch.dateType !== 'string' || !Object.hasOwn(DATE_TYPES,batch.dateType) || ((batch.dateType === 'none') !== (batch.markedUntil === null))) fail('표시기한 종류와 날짜를 함께 확인하세요.');
@@ -93,7 +96,9 @@ export function stockChange(bag,itemId,action,{quantity,batchId,batch,separate=f
     const existing=separate?null:item.batches.find(current=>
       current.dateType===batch.dateType &&
       current.markedUntil===batch.markedUntil &&
-      current.nextInspection===batch.nextInspection
+      current.nextInspection===batch.nextInspection &&
+      (current.packedAt??null)===(batch.packedAt??null) &&
+      (current.lastCheckedAt??null)===(batch.lastCheckedAt??null)
     );
     if(existing) existing.quantity+=batch.quantity;
     else item.batches.push(copy(batch));

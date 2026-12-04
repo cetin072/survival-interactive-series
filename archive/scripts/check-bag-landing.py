@@ -122,6 +122,8 @@ def landing(browser,base,width,height,label):
     # Round-trip a committed synthetic bag through landing and knowledge; preserve exact record.
     bag=page.evaluate("""async()=>{const {emptyBag,newBatch}=await import('/bag-lab/personal.mjs');const {saveBag}=await import('/bag-lab/storage.mjs');const b=emptyBag();b.bagName='랜딩 회귀용 가상 가방';b.items=[{id:'landing-synthetic',name:'가상 손전등',category:'equipment',unit:'개',target:2,orderedQuantity:0,batches:[{...newBatch(1),nextInspection:'2027-01-01'}]}];await saveBag(b,0);return (await import('/bag-lab/storage.mjs')).readBag()}""")
     page.goto(base+'/bag/');page.locator('.hero .text-link').click()
+    page.wait_for_url('**/bag-lab/')
+    page.goto(base+'/bag/');page.locator('.knowledge-actions a').first.click()
     page.wait_for_url('**/knowledge/emergency-supplies-inventory/')
     expect(page.locator('h1')).to_contain_text('비상용품')
     page.goto(base+'/bag/');page.locator('.hero .primary').click()

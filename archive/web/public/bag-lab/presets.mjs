@@ -42,6 +42,7 @@ export function applyPreset(bag,presetId,selection,{today=localToday(),packed=fa
     // Existing records, including targets, orders, batches and dates, are immutable.
     if(row.existing)continue;
     const batch={...newBatch(packed?choice.target:0),nextInspection:choice.inspection};
+    if(packed)batch.packedAt=today;
     batch.id='draft-'+batch.id;
     next.items.push({id:'catalog-'+row.entry.id,...seedFor(row.entry),target:choice.target,orderedQuantity:0,batches:[batch]});
   }

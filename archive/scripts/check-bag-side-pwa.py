@@ -117,7 +117,7 @@ def main():
             outside.goto(base+'/bag/');assert outside.evaluate('navigator.serviceWorker.controller') is None
             outside.goto(base+'/knowledge/');assert outside.evaluate('navigator.serviceWorker.controller') is None;outside.close()
             context.set_offline(True);page.reload(wait_until='networkidle');expect(page.locator('[data-command="add"]').first).to_be_enabled();assert alpha.stored(page)==initial
-            page.locator('[data-nav="inventory"]').click();card=alpha.card(page,'가상 PWA 시험품');card.locator('[data-mode="edit"]').click();page.locator('#editor [name="target"]').fill('3');alpha.confirm_save(page)
+            page.locator('[data-nav="inventory"]').click();card=alpha.card(page,'가상 PWA 시험품');alpha.more_action(card,'edit');page.locator('#editor [name="target"]').fill('3');alpha.confirm_save(page)
             alpha.register(page,'가상 오프라인 등록품',1,'equipment',[(1,None,'2030-02-01')]);offline=alpha.stored(page)
             alpha.ready(page,alpha.address(base));assert alpha.stored(page)==offline
             assert json.loads(alpha.backup(page))['bag']==offline['bag']
@@ -133,7 +133,7 @@ def main():
             if not remote:
                 # Partial update: manifest names a different cohort but bytes are stale.
                 page.locator('[data-nav="inventory"]').click()
-                alpha.card(page,'가상 PWA 시험품').locator('[data-mode="edit"]').click()
+                alpha.more_action(alpha.card(page,'가상 PWA 시험품'),'edit')
                 page.locator('#editor [name="target"]').fill('5')
                 caches_before=page.evaluate('async()=>await caches.keys()')
                 assets=root/'bag-lab'/'pwa-assets.js';old=assets.read_text();atomic_text(assets,old.replace('"version": "','"version": "broken-').replace('"sha256": "','"sha256": "f'))
@@ -150,7 +150,7 @@ def main():
                 editing.on('framenavigated',lambda frame:editing_navigations.append(frame.url) if frame==editing.main_frame else None)
                 alpha.ready(editing,alpha.address(base));controlled(editing)
                 editing.locator('[data-nav="inventory"]').click()
-                alpha.card(editing,'가상 PWA 시험품').locator('[data-mode="edit"]').click()
+                alpha.more_action(alpha.card(editing,'가상 PWA 시험품'),'edit')
                 editing.locator('#editor [name="target"]').fill('4')
                 editing.evaluate('window.bagTestControllerChanges=0;navigator.serviceWorker.addEventListener("controllerchange",()=>window.bagTestControllerChanges++)')
                 context.set_offline(True);atomic_text(assets,old);html=root/'bag-lab'/'alpha.html';html.write_text(html.read_text().replace('나의 생존가방 · 웹 1.0','나의 생존가방 · 업데이트 검증'))
@@ -164,7 +164,7 @@ def main():
                 assert alpha.stored(editing)==offline # input is not a committed inventory write
                 # Another tab saves while the old cohort editor remains open.
                 page.locator('[data-nav="inventory"]').click()
-                alpha.card(page,'가상 PWA 시험품').locator('[data-mode="edit"]').click()
+                alpha.more_action(alpha.card(page,'가상 PWA 시험품'),'edit')
                 page.locator('#editor [name="target"]').fill('6');alpha.confirm_save(page);offline=alpha.stored(page)
                 page.locator('[data-nav="settings"]').click();expect(page.locator('#pwa-update')).to_be_visible()
                 page.locator('#pwa-update').click();wait_condition(page,'document.title.includes("업데이트 검증")');assert alpha.stored(page)==offline
@@ -180,7 +180,7 @@ def main():
                 if not editing.locator('#backup-panel').evaluate('(el)=>el.open'):editing.locator('#backup-panel>summary').click()
                 editing.locator('[data-command="refresh"]').click()
                 expect(editing.locator('#save-status')).to_contain_text('버전 '+str(offline['revision']))
-                editing.locator('[data-nav="inventory"]').click();alpha.card(editing,'가상 PWA 시험품').locator('[data-mode="edit"]').click()
+                editing.locator('[data-nav="inventory"]').click();alpha.more_action(alpha.card(editing,'가상 PWA 시험품'),'edit')
                 editing.locator('#editor [name="target"]').fill('4');alpha.confirm_save(editing);offline=alpha.stored(editing)
                 assert offline['revision']>initial['revision']
                 assert any(item['target']==4 for item in offline['bag']['items'] if item['name']=='가상 PWA 시험품')
