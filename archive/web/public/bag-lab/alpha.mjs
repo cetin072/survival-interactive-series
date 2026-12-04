@@ -1,7 +1,7 @@
 import {registerBagPwa} from './pwa.mjs';
 import {initializeBagReminders,saveBagWithReminders,refreshBagReminders} from './reminder-ui.mjs';
-import {shortage,dayDifference,localToday} from './logic.mjs';
-import {itemStatus, compareStatus, checkBatch, replaceBatch} from './inspection.mjs';
+import {shortage,localToday} from './logic.mjs';
+import {itemStatus, compareStatus, checkBatch, replaceBatch, nextCheckSummary} from './inspection.mjs';
 import {itemCard, taskRow, escapeHtml as esc} from './inventory-ui.mjs';
 import {CATEGORIES,DATE_TYPES,MAX_BACKUP_BYTES,newId,newBatch,upsertItem,removeItem,removeBatch,stockChange,backupText,parseBackup,validateBag} from './personal.mjs';
 import {readBag,readPreviousBag,readRawRecord} from './storage.mjs';
@@ -69,7 +69,7 @@ function draw(){
   $('soon-count').textContent=tasks.length;
   $('upcoming-list').innerHTML=tasks.slice(0,3).map(taskRow).join('');
   const next=rows.find(row=>row.status?.due);
-  $('next-check').textContent=tasks.length?'':('지금 확인할 물품이 없어요.'+(next?` 다음 점검: ${next.item.name} · ${next.status.due}(${dayDifference(next.status.due,today)}일 후)`:' 다음 점검 일정이 미기록이에요.'));
+  $('next-check').textContent=tasks.length?'':nextCheckSummary(next,today);
   $('next-check').hidden=!!tasks.length;
   drawCatalog(bag);drawPresets();
   $('lead-note').textContent=`교체 검토일: 표시기한 ${bag.rotationLeadDays}일 전 · 기본 점검 주기 ${bag.inspectionMonths??6}개월`;
@@ -91,15 +91,16 @@ function quickFields(seed){
   return `<div class="quick-fields" data-batch="${newId()}">${field('물품 이름','name','text',draft.name,'required maxlength="80"')}${field('수량','quantity','number',draft.target,'required min="0" max="9999" step="1"')}
   <fieldset class="unit-chips"><legend>단위</legend>${[...units,'직접'].map(unit=>`<label><input type="radio" name="unitChoice" value="${unit}" ${(unit===draft.unit||(unit==='직접'&&direct))?'checked':''}>${unit}</label>`).join('')}</fieldset>
   <label class="field" id="custom-unit" ${direct?'':'hidden'}>단위 직접 입력<input name="unit" maxlength="12" value="${esc(draft.unit)}" required></label>
-  ${expiryFields()}
+  ${expiryFields(['water','food','medicine'].includes(draft.category))}
   <details id="quick-details"><summary>자세히 입력</summary><div class="form-grid"><label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>
   ${field('목표 수량','target','number',draft.target,'required min="1" max="9999"')}${field('주문 중 수량','orderedQuantity','number',0,'required min="0" max="9999"')}
   ${field('넣은 날','packedAt','date',localToday(),dateRange)}${field('별도 점검일 (선택)','nextInspection','date','',dateRange)}
   <label class="field">표시기한 종류<select name="dateType">${options(DATE_TYPES,'other')}</select></label></div></details></div>`;
 }
 const dateRange='min="2000-01-01" max="2099-12-31"';
-function expiryFields(){
-  return field('제품 표시기한','markedUntil','date','',dateRange)+'<label class="confirm-check"><input type="checkbox" name="noExpiry" checked> 날짜 없음</label>';
+function expiryFields(expectDate){
+  return field('제품 표시기한','markedUntil','date','',dateRange+(expectDate?' required autofocus':''))+
+    `<label class="confirm-check"><input type="checkbox" name="noExpiry" ${expectDate?'':'checked'}> 날짜 없음</label>`;
 }
 function batchFields(batch,index,legend=null){
   return `<fieldset class="batch-fields" data-batch="${esc(batch.id)}"><legend>${esc(legend??`묶음 ${index+1}`)}</legend><div class="form-grid">${field('실제 생존가방 속 수량','quantity','number',batch.quantity,'required min="0" max="9999" step="1"')}<label class="field">표시기한 종류<select name="dateType">${options(DATE_TYPES,batch.dateType)}</select></label>${field('제품에 적힌 표시기한','markedUntil','date',batch.markedUntil,'min="2000-01-01" max="2099-12-31"')}${field('넣은 날 (선택)','packedAt','date',batch.packedAt,dateRange)}${field('다음 점검일 (선택)','nextInspection','date',batch.nextInspection,'min="2000-01-01" max="2099-12-31"')}</div></fieldset>`;
@@ -130,7 +131,8 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     title='내 물품 등록';submit='생존가방에 등록';itemId=newId();
     body=quickFields(seed);
   }else if(mode==='replace'){
-    title=item.name+' · 교체했어요';submit='교체 기록';body=expiryFields();
+    const batch=item.batches.find(b=>b.id===activeBatchId);
+    title=item.name+' · 교체했어요';submit='교체 기록';body=expiryFields(Boolean(batch.markedUntil));
   }else if(mode==='edit'){
     const draft=item;
     title='물품 수정';submit='변경 저장';
@@ -202,7 +204,7 @@ $('cancel').addEventListener('click',()=>{if(!busy)$('editor').close();});
 $('editor-body').addEventListener('change',()=>{if(mode==='preset')updatePresetSummary();});
 $('editor-body').addEventListener('input',event=>{
   const f=$('editor-form').elements, input=event.target;
-  if(input.name==='markedUntil' && f.noExpiry){f.noExpiry.checked=!input.value;f.markedUntil.required=!!input.value;}
+  if(input.name==='markedUntil' && f.noExpiry && input.value){f.noExpiry.checked=false;f.markedUntil.required=true;}
   if(input.name==='noExpiry'){
     if(input.checked)f.markedUntil.value='';
     f.markedUntil.required=!input.checked;

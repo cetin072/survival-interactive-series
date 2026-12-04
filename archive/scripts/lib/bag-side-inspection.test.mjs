@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {batchStatus, checkBatch, replaceBatch, itemStatus} from '../../web/public/bag-lab/inspection.mjs';
+import {batchStatus, checkBatch, replaceBatch, itemStatus, nextCheckSummary} from '../../web/public/bag-lab/inspection.mjs';
 const today='2026-12-04', bag={rotationLeadDays:90};
 const water={quantity:2, dateType:'consumption', markedUntil:'2027-01-15'};
 const status=(batch, day=today)=>batchStatus(batch,bag,day);
@@ -19,8 +19,23 @@ test('표시기한 경과는 확인 후에도 최우선',()=>{
 });
 test('확인 후 42일 남았으면 정상, 30일 경계부터 표시기한 임박',()=>{
   const checked=checkBatch(water,today);
-  assert.equal(status(checked).rank,5); assert.equal(status(checked).due,water.markedUntil);
+  const current=status(checked);
+  assert.equal(current.rank,5); assert.equal(current.due,'2026-12-16');
+  assert.equal(current.message,'다음 확인 2026-12-16 · 표시기한 2027-01-15');
+  assert.equal(nextCheckSummary({item:{name:'생수 500mL'},status:current},today),
+    '지금 확인할 물품이 없어요. 다음 확인: 생수 500mL · 12월 16일(12일 후 · 표시기한 30일 전)');
+  assert.equal(status(checked,'2026-12-15').rank,5);
   assert.equal(status(checked,'2026-12-16').rank,3);
+});
+test('점검 주기가 먼저면 해당 날짜에, 일반 점검은 30일 전부터 목록에 표시',()=>{
+  const distant=checkBatch({...water,markedUntil:'2027-12-31'},today);
+  assert.equal(status(distant).due,'2027-06-04');
+  assert.equal(status(distant).expiryFirst,false);
+  assert.equal(status(distant,'2027-06-03').rank,5);
+  assert.equal(status(distant,'2027-06-04').rank,4);
+  const torch={quantity:1,packedAt:today};
+  assert.equal(status(torch).due,'2027-05-05');
+  assert.equal(status(torch,'2027-05-05').rank,4);
 });
 test('교체는 수량을 보존하고 새 표시기한으로 계산',()=>{
   const next=replaceBatch(water,today,'2027-12-01');

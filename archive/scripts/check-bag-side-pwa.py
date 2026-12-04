@@ -157,6 +157,7 @@ def main():
                 regenerate(root,'synthetic-update-v2');context.set_offline(False);wait_condition(page,'navigator.onLine');update(page)
                 wait_condition(page,'navigator.serviceWorker.getRegistration("/bag-lab/alpha.html").then(r=>!!r.waiting)')
                 wait_condition(editing,'!document.getElementById("pwa-update").hidden')
+                page.locator('[data-nav="bag"]').click();expect(page.locator('#pwa-update')).to_be_visible()
                 # The modal prevents normal button access; also exercise the handler guard.
                 editing.locator('#pwa-update').evaluate('(button)=>button.click()')
                 expect(editing.locator('#pwa-status')).to_contain_text('먼저 저장하거나 취소')
