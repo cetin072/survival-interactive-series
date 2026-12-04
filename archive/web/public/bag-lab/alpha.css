@@ -418,3 +418,9 @@ footer{font-size:var(--fs-min)}
 #panel-settings .settings-guide-primary {background:var(--brand-tint);color:var(--brand);border-color:var(--line)}
 .bag-tabs .bag-tab.active {background:var(--brand);color:var(--surface)}
 #item-detail .check-actions button:first-child {background:var(--brand);color:var(--surface)}
+
+.bag-tab,.shell .quiet-button,dialog .quiet-button,.settings-heading p,.settings-caption,
+.settings-details p,.settings-details summary,.settings-link small,.item-knowledge-link {font-size:var(--fs-small)}
+.check-actions {display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+#item-detail .detail-step output {font-size:var(--fs-body);font-weight:700}
+#item-detail .detail-step button {font-size:var(--fs-h2)}
