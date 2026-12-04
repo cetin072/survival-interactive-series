@@ -441,7 +441,9 @@ focusNotificationItem(new URLSearchParams(location.search).get('item'));
 // Landing selects a preview only. URL parameters never save or add inventory.
 const launch=new URLSearchParams(location.search),requestedPreset=launch.get('preset'),requestedCatalog=launch.get('add')??launch.get('catalog');
 if(record&&PRESETS.some(p=>p.id===requestedPreset)){
-  showScreen('bag');openEditor('preset',requestedPreset);
+  showScreen('bag');
+  $('preset-panel').showModal();
+  openEditor('preset',requestedPreset);
 }else if(record&&CATALOG.some(e=>e.id===requestedCatalog)){
   const entry=CATALOG.find(e=>e.id===requestedCatalog),status=entryStatus(entry,record.bag);
   if(status.registered)focusNotificationItem(status.item.id);

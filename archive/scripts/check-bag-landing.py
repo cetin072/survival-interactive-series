@@ -159,7 +159,7 @@ def landing(browser,base,width,height,label):
         expect(page.locator('#editor-title')).to_contain_text({'light':'경량형','standard':'표준형','expanded':'확장형'}[preset])
         page.locator('#cancel').click()
         expect(page.locator('#preset-cards')).to_be_visible()
-        assert page.locator('#preset-cards article').count()==3
+        assert page.locator('#preset-cards button[data-preset]').count()==3
         assert await_bag(page)==bag
         page.goto(base+'/bag/')
     if (Path(os.environ.get('BAG_LANDING_ROOT',ROOT/'web'/'dist'))/'index.html').exists() or label=='preview':
