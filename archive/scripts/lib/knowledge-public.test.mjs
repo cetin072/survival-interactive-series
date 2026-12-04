@@ -4,7 +4,9 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadKnowledge } from './knowledge-content.mjs'
-import { publicBriefs, publicBriefData } from './knowledge-public.mjs'
+import retired from '../../content/barodaebi/retired-knowledge.json' with { type: 'json' }
+import { onRequest } from '../../web/functions/knowledge/[[path]].js'
+import { publicBriefs, publicBriefData, publicKnowledgeModule } from './knowledge-public.mjs'
 import { assertPublicArtifacts } from '../check-knowledge-public.mjs'
 
 test('public projection preserves approved bodies, sources and tools and strips nested private fields', async () => {
@@ -69,4 +71,27 @@ test('actual artifact scanner rejects draft content, escaped source maps and edi
     await writeFile(join(dir, 'page.html'), 'safe')
     assert.equal((await assertPublicArtifacts(data, dir)).files, 2)
   } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
+test('retired public URLs keep their manuscripts, leave the search module and resolve without a catch-all redirect', async () => {
+  const data = await loadKnowledge()
+  const visible = JSON.parse(await publicKnowledgeModule())
+  const request = (path, method = 'GET') => onRequest({
+    request: new Request('https://preview.example' + path, { method }), next: () => 'static',
+  })
+  for (const [slug, target] of Object.entries(retired)) {
+    if (slug !== 'organizations') assert.ok(data.briefs.find(brief => brief.slug === slug)?.sections.length)
+    assert.ok(!visible.some(brief => brief.slug === slug || brief.related_briefs.some(link => link.slug === slug)))
+    for (const suffix of ['', '/', '/index.html']) {
+      const response = request('/knowledge/' + slug + suffix + '?ref=test')
+      assert.equal(response.status, target ? 301 : 410)
+      if (target) assert.equal(response.headers.get('location'), 'https://preview.example' + target + '?ref=test')
+      else assert.match(await response.text(), /공개가 종료/)
+    }
+  }
+  assert.equal(request('/knowledge/organizations-extra/'), 'static')
+  assert.equal(request('/knowledge/bag/flashlight/'), 'static')
+  const gone = request('/knowledge/community-role-delegation/', 'HEAD')
+  assert.equal(gone.status, 410)
+  assert.equal(gone.body, null)
 })

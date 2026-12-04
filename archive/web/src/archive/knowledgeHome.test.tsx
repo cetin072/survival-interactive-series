@@ -24,11 +24,11 @@ describe('Knowledge home public data', () => {
     expect(html.indexOf('비상용품 관리')).toBeLessThan(html.indexOf('가족 비상연락'))
     expect(html).toContain('공식 안내 우선')
     expect(html).not.toContain('안전 보장')
-    for (const category of ['household', 'information', 'evacuation', 'community']) {
+    for (const category of ['household', 'evacuation']) {
       expect(html).toContain('/knowledge/#knowledge-' + category)
     }
     expect(html).toContain('주제로 찾아보기')
-    for (const id of ['household', 'information', 'evacuation', 'community']) {
+    for (const id of ['household', 'evacuation']) {
       expect(html).toContain('data-knowledge-category="' + id + '"')
     }
 
@@ -50,7 +50,7 @@ describe('Knowledge home public data', () => {
 
   it('automatically adds new public articles with deterministic ties and limits', () => {
     const base = buildKnowledgeGuide('K-003')
-    const guides = [...publishedKnowledgeGuides, ...['K-099', 'K-098'].map((id) => ({
+    const guides = [...publishedKnowledgeGuides, ...['K-102', 'K-101', 'K-099', 'K-098'].map((id) => ({
       ...base, id, slug: id.toLowerCase(), publishedAt: '2099-01-01',
     }))]
     const home = selectHomeKnowledge(guides.reverse())

@@ -23,18 +23,18 @@ describe('KnowledgeGuide adapter', () => {
     expect(guide.sources.length).toBeGreaterThanOrEqual(2)
   })
 
-  it('preserves original titles while exposing short labels for K-012 and K-013', () => {
-    const map = new Map(publishedKnowledgeGuides.map((guide) => [guide.id, guide]))
-    expect(map.get('K-012')?.label).toBe('재난 지도 정보공개 범위')
-    expect(map.get('K-012')?.title).toContain('재난 대응 지도')
-    expect(map.get('K-013')?.label).toBe('외부 대응 인력 자격·체크인')
-    expect(map.get('K-013')?.title).toContain('외부 대응 인력')
+  it('preserves household labels and titles while excluding retired public entries', () => {
+    const map = new Map(publishedKnowledgeGuides.map(guide => [guide.id, guide]))
+    expect(map.get('K-003')?.label).toBe('가족 비상연락')
+    expect(map.get('K-003')?.title).toContain('가족 비상연락 계획')
+    expect(map.has('K-012')).toBe(false)
+    expect(map.has('K-013')).toBe(false)
   })
 
   it('compiles every currently published brief with only supported block types', () => {
     expect(publishedKnowledgeGuides.length).toBeGreaterThan(0)
     expect(publishedKnowledgeGuides.some((guide) => guide.id === 'K-002')).toBe(true)
-    expect(publishedKnowledgeGuides.some((guide) => guide.id === 'K-011')).toBe(true)
+    expect(publishedKnowledgeGuides.some((guide) => guide.id === 'K-011')).toBe(false)
 
     for (const guide of publishedKnowledgeGuides) {
       expect(guide.status).toBe('PUBLISHED')
