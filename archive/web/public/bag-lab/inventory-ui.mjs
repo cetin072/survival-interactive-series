@@ -24,7 +24,7 @@ export function itemCard({item,status},bag) {
   const batches=item.batches.map((b,i)=>{
     const draft=b.id.startsWith('draft-')&&!b.quantity;
     const next=inspectionDate(b,bag);
-    return `<div class="batch-row"><strong>${draft?'준비 초안':'묶음 '+(i+1)} · ${b.quantity}${esc(item.unit)}</strong><span>${b.packedAt?'넣은 날 '+b.packedAt:'넣은 날 미기록'}</span><span>${b.markedUntil?esc(DATE_TYPES[b.dateType])+' '+b.markedUntil:'표시기한 없음'}</span><span class="${draft?'draft-note':''}">${draft?'첫 점검 예정일: ':'다음 점검 '}${next??'미기록'}</span>${b.lastCheckedAt?'<span>마지막 확인 '+b.lastCheckedAt+'</span>':''}</div>`;
+    return `<div class="batch-row"><strong>${draft?'준비 초안':'묶음 '+(i+1)} · ${b.quantity}${esc(item.unit)}</strong><span>${b.packedAt?'넣은 날 '+b.packedAt:'넣은 날 미기록'}</span><span>${b.markedUntil?esc(DATE_TYPES[b.dateType])+' '+b.markedUntil:'표시기한 없음'}</span><span class="${draft?'draft-note':''}">${draft?'첫 점검 예정일: ':'점검 기준일 '}${next??'미기록'}</span>${b.lastCheckedAt?'<span>마지막 확인 '+b.lastCheckedAt+'</span>':''}</div>`;
   }).join('');
   const guide=publishedKnowledgeForItem(item);
   const menu=[

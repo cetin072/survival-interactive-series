@@ -37,7 +37,7 @@ export function batchStatus(batch, bag, today) {
     if (batch.markedUntil) secondary = expiry ? `제품 표시기한은 ${expiry}일 남았어요.` : '제품 표시기한이 오늘이에요.';
   } else if (expiry <= 30) {
     rank = 3; message = expiry ? `표시기한이 ${expiry}일 남았어요.` : '표시기한이 오늘이에요.';
-    if (inspection) secondary = '다음 점검 ' + inspection;
+    if (inspection) secondary = '점검 기준일 ' + inspection;
   } else if (inspectionStart && inspectionStart <= today) {
     rank = 4; message = days ? `${days}일 뒤 점검해요.` : '오늘 점검해요.';
   } else {
