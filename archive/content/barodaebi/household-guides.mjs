@@ -121,7 +121,7 @@ export const guides = {
     icon: 'route', ogImage: null,
     visuals: [
       { type: 'steps', title: '대피 전에 가족과 정해요', rows: [
-        { icon: 'place', text: '만날 곳과 가는 길 정하기', from: 'intro.0' },
+        { icon: 'place', text: '집 근처에서 만날 곳과 가는 길 정하기', from: 'intro.0' },
         { icon: 'route', text: '길이 막힐 때 쓸 다른 길 찾기', from: 'intro.1' },
         { icon: 'people', text: '도움이 필요한 가족·반려동물을 누가 도울지 정하기', from: 'checks.2' },
       ] },

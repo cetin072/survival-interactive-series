@@ -399,3 +399,4 @@ footer{font-size:12px}
 .item-menu summary{cursor:pointer}
 
 .empty-bag-title{display:flex;align-items:center;gap:12px}
+#panel-bag[aria-busy="true"]{visibility:hidden}

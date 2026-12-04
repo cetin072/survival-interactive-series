@@ -1,7 +1,8 @@
 // One origin-local database, one atomic current/previous transaction.
 // No localStorage mirror, server, credentials, analytics or unload-time writes.
 import {emptyBag,validateBag} from './personal.mjs';
-export const DB_NAME='bag-side-01-alpha';
+import {DB_NAME} from './database-name.mjs';
+export {DB_NAME};
 function checkedRecord(raw) {
   if(raw===undefined) return {revision:0,bag:emptyBag()};
   if(!raw || !Number.isSafeInteger(raw.revision) || raw.revision<1 || raw.revision>=Number.MAX_SAFE_INTEGER) throw new Error('저장 기록 형식이 손상되었습니다. 원본을 덮어쓰지 않았습니다.');
@@ -69,9 +70,6 @@ export async function saveBag(candidate,expectedRevision) {
 }
 
 export async function readExistingBag() {
-  if (!globalThis.indexedDB?.databases) return null;
-  const databases = await indexedDB.databases();
-  if (!databases.some(db => db.name === DB_NAME && db.version === 1)) return null;
   const record = await readRawRecord('current', true);
   return record && checkedRecord(record).bag;
 }

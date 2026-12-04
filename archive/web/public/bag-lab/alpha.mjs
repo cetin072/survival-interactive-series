@@ -83,6 +83,7 @@ function draw(){
   const chosen=filter==='soon'?tasks:filter==='short'?rows.filter(({item})=>shortage(item)>0):rows;
   $('item-list').innerHTML=chosen.map(row=>itemCard(row,bag,today)).join('')||'<div class="items-empty">해당하는 물품이 없습니다.</div>';
   document.querySelectorAll('.filters [data-filter]').forEach(el=>{const active=el.dataset.filter===filter;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active));});
+  $('panel-bag').setAttribute('aria-busy','false');
   readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});
 }
 function options(values,current){return Object.entries(values).map(([key,value])=>`<option value="${esc(key)}" ${key===current?'selected':''}>${esc(value)}</option>`).join('');}
@@ -276,6 +277,7 @@ async function refresh(){
   record=null;readiness();message('저장된 생존가방을 읽는 중입니다.');
   try{const loaded=await readBag();canRestoreItems=!loaded.bag.items.length && loaded.revision>0 && !!(await readPreviousBag())?.bag.items.length;record=loaded;$('load-error').hidden=true;draw();message('');}
   catch(error){$('load-error').hidden=false;['item-count','needs-count','soon-count'].forEach(id=>{$(id).textContent='—';});message('기록을 읽지 못했습니다. '+error.message,true);}
+  $('panel-bag').setAttribute('aria-busy','false');
   readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});
 }
 document.addEventListener('click',async event=>{

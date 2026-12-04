@@ -79,7 +79,7 @@ def main():
             ];
             await s.saveBag(bag,0);
           }""")
-          page.reload(wait_until='networkidle')
+          page.goto(url('/bag-lab/alpha.html'),wait_until='networkidle')
           before=landing.await_bag(page)
           page.locator('[data-nav="inventory"]').click()
           assert page.locator('[data-owned-knowledge]').count()==2

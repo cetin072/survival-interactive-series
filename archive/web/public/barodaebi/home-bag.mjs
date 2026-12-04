@@ -1,6 +1,9 @@
+import {DB_NAME} from '/bag-lab/database-name.mjs';
 const summary = document.getElementById('bag-summary');
 async function showRecord() {
   if (!globalThis.indexedDB?.databases) return;
+  const databases = await indexedDB.databases();
+  if (!databases.some(db => db.name === DB_NAME && db.version === 1)) return;
   const {readExistingBag} = await import('/bag-lab/storage.mjs');
   const bag = await readExistingBag();
   if (!bag?.items.length) return;
