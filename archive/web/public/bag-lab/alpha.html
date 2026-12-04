@@ -43,6 +43,7 @@
     </nav>
     <section id="panel-bag" class="bag-screen" role="tabpanel" aria-labelledby="tab-bag" data-screen="bag">
 <button class="action primary-action home-add" type="button" data-command="choose-item" data-ready hidden>＋ 물품 담기</button>
+<button type="button" id="empty-undo" class="quiet-button" data-ready hidden>이전 가방 되돌리기</button>
 <section id="first-card" class="first-card" hidden><h2>무엇을 담을까요?</h2><div class="quick-chips"><button class="quiet-button" type="button" data-quick="생수" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-water"></use></svg>생수</button><button class="quiet-button" type="button" data-quick="간편식" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-food"></use></svg>식량</button><button class="quiet-button" type="button" data-quick="개인 상비약" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-medicine"></use></svg>약</button><button class="quiet-button" type="button" data-quick="손전등" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-light"></use></svg>손전등</button><button class="quiet-button" data-command="add" type="button" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-plus"></use></svg>직접 입력</button></div><button class="preset-back-link quiet-button" data-command="presets" type="button" data-ready aria-controls="preset-panel">추천 구성 보기 →</button></section>
       <section id="preset-panel" class="preset-panel" hidden aria-labelledby="preset-title">
         <h2 id="preset-title">추천 구성으로 한 번에 시작</h2>
@@ -59,7 +60,7 @@
           <button class="stat stat-near" type="button" data-filter="soon" data-ready disabled><span class="stat-label">30일 내 점검 </span><span class="stat-value"><span id="soon-count">—</span><small>종</small></span></button>
         </div>
       </section>
-<div class="toolbar"><button type="button" class="quiet-button" data-command="catalog" data-ready>추천 물품 보기</button><button type="button" class="quiet-button" data-command="backup" data-ready>백업·설정</button></div>
+<div class="toolbar"><button type="button" class="quiet-button" data-command="catalog" data-ready>추천 물품 보기</button><button type="button" class="quiet-button" data-command="backup" data-ready>백업·설정</button><button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready hidden>가방 비우기</button></div>
     </section>
     <section id="panel-inventory" class="bag-screen" role="tabpanel" aria-labelledby="tab-inventory" data-screen="inventory" hidden>
       <div class="toolbar"><h2>내 생존가방 물품</h2><button class="action primary-action" type="button" data-command="add" data-ready disabled>＋ 물품 등록</button></div>
@@ -76,6 +77,7 @@
 
       </details>
       <div class="filters" aria-label="상태 필터"><button type="button" data-filter="all" aria-pressed="true" class="selected">전체</button><button type="button" data-filter="short" aria-pressed="false">보충 필요</button><button type="button" data-filter="soon" aria-pressed="false">30일 이내</button></div>
+      <button type="button" class="quiet-button clear-bag" data-mode="clear" data-ready hidden>가방 비우기</button>
       <div id="item-list" class="items"></div>
       <section class="catalog-overview" aria-labelledby="catalog-overview-title">
         <div><h2 id="catalog-overview-title">추천 기본 물품 중 <strong id="catalog-ready-count" aria-live="polite" aria-atomic="true">0/—</strong> 기록</h2><progress id="catalog-progress" max="100" value="0" aria-label="기본 추천 항목 중 기록한 물품 비율"></progress><small>기록한 물품 종류 기준 · 안전 준비 완료를 뜻하지 않아요.</small></div>
@@ -109,7 +111,7 @@
         <a class="settings-link" href="/knowledge/" target="_blank" rel="noopener noreferrer"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-external"></use></svg> <span><strong>생존지식 전체 둘러보기</strong><small>준비·점검·대피 관련 글</small></span><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-external"></use></svg></a>
         <details class="settings-details">
           <summary>기한·수량·무게 관리 기준</summary>
-          <p>준비 목록은 실제 보유량이 아닙니다. 주문한 물품도 실제 생존가방에 넣기 전까지 재고로 계산하지 않습니다. 표시기한·점검일이 같은 물품은 수량을 합치고, 조건이 다르면 묶음을 분리합니다.</p>
+          <p>준비 목록은 실제 보유량이 아닙니다. 실제로 담은 만큼 넣기를 누르세요. 표시기한·점검일이 같은 물품은 수량을 합치고, 조건이 다르면 묶음을 분리합니다.</p>
           <p>10·15·18kg은 제품의 실제 무게가 아니라 구성 선택을 돕는 참고값입니다. 추천 구성은 성인 1인용 시작 예시이며 개인 상태에 따라 수정해야 합니다.</p>
           <p>첫 점검일은 앱의 관리 제안이며 실제 소비기한이나 식품 안전기준이 아닙니다. 식품·의약품은 제품에 표시된 날짜와 보관조건을 직접 확인하세요. 웹앱에서는 점검 목록과 즉시 테스트 알림을 이용할 수 있지만, 앱을 닫은 뒤 날짜별 자동 알림은 보내지 않습니다. 웹에서 물품의 점검 일정을 파일로 받아 캘린더에 추가할 수 있어요.</p>
           <p>추천 목록의 인원 조절은 새 물품 목표 예시만 바꿉니다. 이미 기록된 재고·목표는 바뀌지 않습니다.</p>

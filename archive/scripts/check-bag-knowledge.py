@@ -83,6 +83,7 @@ def main():
           assert page.locator('[data-owned-knowledge]').count()==2
           assert page.locator('[data-owned-knowledge]').nth(0).get_attribute('href')=='/knowledge/bag/waterproof-document-pouch/'
           assert page.locator('[data-owned-knowledge]').nth(1).get_attribute('href')=='/knowledge/bag/flashlight/'
+          page.locator('#item-custom-light .item-menu summary').click()
           with page.expect_popup() as opened:page.locator('[data-owned-knowledge]').nth(1).click()
           popup=opened.value;popup.wait_for_load_state('networkidle')
           expect(popup.locator('h1')).to_contain_text('손전등')

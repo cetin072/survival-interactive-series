@@ -98,6 +98,25 @@ def run(browser,width,base):
             page.locator('[data-command="presets"]:visible').click();expect(page.locator('#preset-panel')).to_be_visible()
             open_preset(page,'light');page.keyboard.press('Escape');expect(page.locator('#editor')).not_to_be_visible()
             page.screenshot(path=str(a.REPORT/'preset-after-390.png'))
+        page.locator('[data-nav="inventory"]').click()
+        before=a.stored(page)['bag']
+        initial=sum(b['quantity'] for b in before['items'][0]['batches'])
+        chosen=page.locator('.personal-item').first
+        chosen.locator('[data-mode="pack"]').click()
+        expect(chosen.locator('.item-head strong')).to_contain_text(f'{initial+1} /')
+        chosen.locator('[data-mode="take"]').click()
+        expect(chosen.locator('.item-head strong')).to_contain_text(f'{initial} /')
+        expect(chosen.locator('[data-mode="delete"]')).to_be_visible()
+        prior=a.stored(page)['bag']
+        page.locator('[data-mode="clear"]:visible').click()
+        page.locator('#cancel').click()
+        assert prior==a.stored(page)['bag']
+        page.locator('[data-mode="clear"]:visible').click();a.confirm_save(page)
+        expect(page.locator('#item-count')).to_have_text('0')
+        page.reload(wait_until='networkidle')
+        page.locator('#empty-undo').click()
+        page.locator('#editor [name="confirm"]').check();a.confirm_save(page)
+        assert prior==a.stored(page)['bag']
         assert not errors,errors
         ctx.close()
     print(f'PASS presets width={width}: all three/cancel/zero stock/double submit/repeat/reload/backup/restore/overflow',flush=True)
