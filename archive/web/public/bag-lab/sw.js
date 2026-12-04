@@ -24,9 +24,23 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   }));
   try{const cache=await caches.open(CACHE);for(const {path,response} of responses)await cache.put(ROOT+path,response);}
   catch(error){await caches.delete(CACHE);throw error;}
-  // No automatic skipWaiting: old tabs keep the last complete cohort.
+  // Wait until the complete build is installed and existing pages have been
+  // notified. A solo returning tab can switch immediately. With multiple tabs
+  // the visible update button coordinates the switch.
+  const installing=self.registration.installing;
+  if(self.registration.active && installing){
+    installing.addEventListener('statechange',()=>{
+      if(installing.state==='installed')installing.postMessage({type:'BAG_SOLO_UPDATE'});
+    });
+  }
 })()));
-self.addEventListener('message',event=>{if(event.data?.type==='BAG_ACTIVATE')event.waitUntil(self.skipWaiting());});
+self.addEventListener('message',event=>{
+  if(event.data?.type==='BAG_ACTIVATE')event.waitUntil(self.skipWaiting());
+  if(event.data?.type==='BAG_SOLO_UPDATE')event.waitUntil((async()=>{
+    const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    if(clients.filter(client=>isBagPage(new URL(client.url).pathname)).length===1)await self.skipWaiting();
+  })());
+});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   // Old cohorts remain until no older client can request them. No other cache
   // namespace or inventory database is ever deleted by this worker.

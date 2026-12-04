@@ -326,5 +326,5 @@ if(record&&PRESETS.some(p=>p.id===requestedPreset)){
   }else if(status.registered)focusNotificationItem(status.item.id);
   else {catalogGroup=entry.group;showScreen('inventory');draw();$('catalog-panel').open=true;}
 }
-registerBagPwa().catch(()=>{$('pwa-status').textContent='오프라인 준비 실패 · 온라인 기록은 사용할 수 있습니다.';});
+registerBagPwa(()=>busy).catch(()=>{$('pwa-status').textContent='오프라인 준비 실패 · 온라인 기록은 사용할 수 있습니다.';});
 initializeBagReminders().catch(()=>{$('reminder-status').textContent='알림 확인 필요 · 저장 기록은 유지됩니다.';});

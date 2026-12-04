@@ -70,8 +70,8 @@ function initializeInstallShare(){
   });
 }
 
-// Worklog registration contract with explicit BAG-only ownership and opt-in update.
-export async function registerBagPwa(){
+// A controller change never interrupts editing or a pending inventory write.
+export async function registerBagPwa(isSaving=()=>false){
   if(globalThis.Capacitor?.isNativePlatform?.())return {native:true};
   if(!globalThis.isSecureContext||!('serviceWorker' in navigator))return null;
   let wasControlled=Boolean(navigator.serviceWorker.controller);
@@ -82,8 +82,9 @@ export async function registerBagPwa(){
   registration.addEventListener('updatefound',watch);
   watch();
   let controllerChanged=false;
+  const mustWait=()=>isSaving()||Boolean(document.querySelector('dialog[open]'));
   button.addEventListener('click',()=>{
-    if(document.querySelector('dialog[open]')){status.textContent='입력 내용을 먼저 저장하거나 취소한 후 새 버전으로 전환하세요.';return;}
+    if(mustWait()){status.textContent='입력 내용을 먼저 저장하거나 취소한 후 새 버전으로 전환하세요.';return;}
     if(controllerChanged)location.reload();
     else registration.waiting?.postMessage({type:'BAG_ACTIVATE'});
   });
@@ -94,7 +95,7 @@ export async function registerBagPwa(){
     if(!wasControlled){wasControlled=true;button.hidden=true;status.textContent='오프라인 앱 준비됨';return;}
     controllerChanged=true;
     button.hidden=false;
-    if(!reloading&&!document.querySelector('dialog[open]')){reloading=true;location.reload();}
+    if(!reloading&&!mustWait()){reloading=true;location.reload();}
   });
   window.addEventListener('online',()=>registration.update().catch(()=>{}));
   await registration.update().catch(()=>{});
