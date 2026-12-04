@@ -74,7 +74,7 @@ export function articlePage(article,{published=false}={}){
     +'<h1>'+esc(article.title)+'</h1>'+article.content
     +'<section class="bag-article-cta" aria-labelledby="bag-item-cta"><h2 id="bag-item-cta">이 물품을 직접 준비하고 관리하려면?</h2>'
     +'<p>《나의 생존가방》에서 '+esc(CATALOG.find(entry=>entry.id===article.id)?.name??'이 물품')+'의 준비 여부와 수량, 점검일을 기록할 수 있습니다.</p>'
-    +'<a href="/bag-lab/alpha.html?catalog='+article.id+'">생존가방에서 이 물품 확인하기 →</a></section>'
+    +'<a href="/bag-lab/alpha.html?add='+article.id+'">생존가방에서 이 물품 확인하기 →</a></section>'
     +'</main>'
     +(published?'<section class="knowledge-share" aria-labelledby="knowledge-share-heading" data-knowledge-share>'
        +'<h2 id="knowledge-share-heading">이 글 공유하기</h2><p>가이드를 링크로 공유할 수 있습니다.</p>'

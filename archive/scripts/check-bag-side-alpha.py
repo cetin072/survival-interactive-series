@@ -17,6 +17,8 @@ REPORT=Path(__file__).resolve().parent.parent/'reports'/'bag-side-alpha'
 class QuietHTTP(SimpleHTTPRequestHandler):
     def log_message(self, *_args): pass
 
+from check_bag_picker import check_picker
+
 def address(base):
     suffix='?ntl-drawer-state=hidden' if 'netlify.app' in base else ''
     return base.rstrip('/')+'/bag-lab/alpha.html'+suffix
@@ -57,7 +59,8 @@ def fill_batch(row,quantity,date=None,inspection=None):
 
 def register(page,name,target,category,batches):
     page.locator('#tab-inventory').click()
-    page.locator('[data-command="add"]:visible').first.click()
+    if not page.locator('#inventory-categories').is_visible():page.locator('[data-command="choose-item"]').click()
+    page.locator('#inventory-categories [data-command="add"]').click()
     form=page.locator('#editor-form')
     form.locator('[name="name"]').fill(name)
     form.locator('#quick-details summary').click()
@@ -191,11 +194,11 @@ def check_guided_catalog(page,width):
     """Guidance can prefill a draft but cannot create actual inventory or change backups."""
     original=stored(page)
     expect(page.locator('#catalog-ready-count')).to_contain_text('0/')
-    page.locator('[data-command="catalog"]').click()
+    page.locator('#home-categories [data-guide-group="food"]').click()
     expect(page.locator('#catalog-panel')).to_be_visible()
-    expect(page.locator('#catalog-items .catalog-entry')).to_have_count(7)
-    food=page.locator('.catalog-entry').filter(has=page.locator('h4',has_text='간편식'))
-    food.locator('[data-guide-add]').click()
+    expect(page.locator('#catalog-items button')).to_have_count(7)
+    food=page.locator('[data-guide-add="guide-26"]')
+    food.click()
     expect(page.locator('#editor [name="name"]')).to_have_value('간편식')
     expect(page.locator('#editor [name="category"]')).to_have_value('food')
     expect(page.locator('#editor [name="target"]')).to_have_value('3')
@@ -206,18 +209,21 @@ def check_guided_catalog(page,width):
     page.locator('#cancel').click()
     page.locator('#family-more').click()
     expect(page.locator('#family-count')).to_have_text('2명')
-    food=page.locator('.catalog-entry').filter(has=page.locator('h4',has_text='간편식'))
-    food.locator('[data-guide-add]').click()
+    food=page.locator('[data-guide-add="guide-26"]')
+    food.click()
     expect(page.locator('#editor [name="target"]')).to_have_value('6')
     assert stored(page)==original,'family suggestions should not persist'
     page.locator('#cancel').click()
     page.locator('#family-less').click()
-    page.locator('[data-guide-group="documents"]').click()
-    expect(page.locator('[data-guide-group="documents"]')).to_have_attribute('aria-pressed','true')
-    expect(page.locator('#catalog-items .catalog-entry')).to_have_count(6)
-    page.locator('[data-guide-group="food"]').click()
+    page.locator('#sheet-close').click()
+    page.locator('#home-categories [data-guide-group="documents"]').click()
+    expect(page.locator('#sheet-title')).to_have_text('서류·연락')
+    expect(page.locator('#catalog-items button')).to_have_count(6)
+    page.locator('#sheet-close').click()
+    page.locator('#home-categories [data-guide-group="food"]').click()
     no_overflow(page)
     if width==390: page.screenshot(path=str(REPORT/'alpha-guided-catalog-390.png'))
+    page.keyboard.press('Escape')
     page.locator('[data-nav="bag"]').click()
     assert stored(page)==original
 
@@ -286,6 +292,7 @@ def check_preset_visibility(browser,width,base):
     finally: context.close()
 
 def run(browser,width,base):
+    if width in (390,1280):check_picker(browser,base,width,REPORT)
     context=browser.new_context(viewport={'width':width,'height':844},locale='ko-KR',timezone_id='Asia/Seoul',accept_downloads=True)
     page=context.new_page();page.set_default_timeout(10000)
     errors=[];page.on('pageerror',lambda error: errors.append(str(error)))
@@ -446,13 +453,16 @@ def check_refill_flow(browser,base):
     with browser.new_context(viewport={'width':390,'height':844}) as ctx:
         page=ctx.new_page()
         ready(page,address(base))
-        page.locator('[data-quick="생수"]').click()
+        page.locator('#home-categories [data-guide-group="food"]').click()
+        page.locator('[data-guide-add="guide-25"]').click()
         expect(page.locator('[name="unitChoice"]').first).to_be_hidden()
         page.get_by_role('button',name='수량 늘리기').click()
-        expect(page.locator('[name="quantity"]')).to_have_value('2')
+        expect(page.locator('[name="quantity"]')).to_have_value('3')
+        page.get_by_role('button',name='수량 줄이기').click()
         page.get_by_role('button',name='수량 줄이기').click()
         page.locator('[name="noExpiry"]').check()
         confirm_save(page)
+        page.locator('[data-guide-add="guide-25"]').click()
         more_action(card(page,'생수 500mL'),'take')
         expect(page.locator('#needs-count')).to_have_text('1')
         page.locator('[data-nav="bag"]').click()

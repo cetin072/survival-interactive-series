@@ -2,6 +2,7 @@
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {categoryTiles} from '../web/public/bag-lab/category-picker.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export async function writeBagShell(root,{extra=[],check=false}={}){
   const typography=['../barodaebi/typography.css','../barodaebi/fonts/ui-text-v1.woff2','../barodaebi/fonts/pretendard-1.3.9.woff2'];
@@ -10,7 +11,14 @@ export async function writeBagShell(root,{extra=[],check=false}={}){
   // app.mjs is demo-only but cached to keep the static module inventory complete.
   // Netlify Preview injects toolbar markup into .html. A generated plain-text source
   // lets the worker verify canonical HTML without disabling site-wide processing.
-  const html=await readFile(new URL('alpha.html',root));
+  const htmlUrl=new URL('alpha.html',root);
+  const template=await readFile(htmlUrl,'utf8');
+  const html=Buffer.from(template.replace(/(<div class="picker-grid" id="home-categories">).*?(<\/div>)/s,
+    (_,open,close)=>open+categoryTiles()+close));
+  if(html.toString()!==template){
+    if(check)throw new Error('BAG category buttons are stale');
+    await writeFile(htmlUrl,html);
+  }
   const canonical=new URL('alpha-shell.txt',root);
   if(check){if(!(await readFile(canonical)).equals(html))throw new Error('BAG canonical HTML is stale');}
   else await writeFile(canonical,html);

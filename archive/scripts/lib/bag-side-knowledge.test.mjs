@@ -29,11 +29,11 @@ test('all eight user-approved published items have exact catalog identity and cl
    assert.throws(()=>articleFromDraft(raw,item.id==='guide-01'?'guide-02':'guide-01'));
  }
 });
-test('approved article list maps the eight catalog items; unapproved items retain existing public fallback',async()=>{
+test('approved article list maps the eight catalog items; unapproved items have no article link',async()=>{
  assert.ok(Object.keys(PUBLISHED_ITEMS).length>=8);
  assert.equal(knowledgeFor(CATALOG.find(e=>e.id==='guide-43')),'/knowledge/bag/flashlight/');
  for(const entry of CATALOG){
-   if(!PUBLISHED_ITEMS[entry.id])await access(new URL('archive/web/public'+knowledgeFor(entry)+'index.html',root));
+   if(!PUBLISHED_ITEMS[entry.id])assert.equal(knowledgeFor(entry),null);
    else assert.equal(knowledgeFor(entry),PUBLISHED_ITEMS[entry.id]);
  }
  assert.equal(publishedKnowledgeForItem({id:'catalog-guide-43',name:'손전등'}),'/knowledge/bag/flashlight/');
