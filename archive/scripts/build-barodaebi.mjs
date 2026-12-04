@@ -7,6 +7,7 @@ import { esc } from './lib/bag-item-article.mjs'
 import { CATALOG } from '../web/public/bag-lab/catalog.mjs'
 
 import { guides } from '../content/barodaebi/household-guides.mjs'
+import { guideVisuals } from './lib/guide-visuals.mjs'
 import { captions } from '../content/barodaebi/list-captions.mjs'
 
 const dist = new URL('../web/dist/', import.meta.url)
@@ -164,23 +165,26 @@ function relatedEntries(entry) {
 }
 
 for (const entry of all.filter(entry => guides[entry.id])) {
-  const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guides[entry.id]
+  const guide = guides[entry.id]
+  const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guide
+  const glance = guideVisuals(guide, entry.article ? `${bagApp}?catalog=${entry.id}&record=1` : null)
+  const checklistInGlance = guide.visuals?.some(panel => panel.type === 'checklist')
   const workbook = entry.tools?.find(tool => tool.path.endsWith('.xlsx'))
   if (entry.id === 'K-002' && !workbook) throw new Error('K-002 workbook is required')
   const download = workbook ? `<div class="actions" id="재고표"><a class="btn primary" href="${esc(workbook.path)}" download data-metric="inventory-download">비상용품 재고표 받기 (.xlsx)</a><a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
   const bagCta = entry.article ? `<section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><a class="btn primary" href="${bagApp}?catalog=${entry.id}">내 생존가방에 기록하기</a></section>` : ''
   const sources = (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
   const sourceScope = entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
-  const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>
+  const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
 <section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>
-<section id="checklist" class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
+<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
 ${download}${bagCta}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
-    description: entry.summary, klass: 'article-shell', extra: workbook ? metricScript : '',
+    description: entry.summary, klass: 'article-shell', extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
     structured: articleSchemas(entry, entry.published_at || entry.publishedAt, entry.updated_at),
     body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + content }))
 }

@@ -96,6 +96,33 @@ def main():
           expect(popup.locator('h1')).to_have_text(first['title'])
           popup.close()
           assert landing.await_bag(page)==before
+          if width==390:
+            # A checked article row alone never writes a physical stock count.
+            # The record link reopens a matching item, including old custom IDs.
+            torch=url('/knowledge/bag/flashlight/')
+            page.goto(torch,wait_until='networkidle')
+            box=page.locator('.glance-checks input').first
+            box.focus();page.keyboard.press('Space')
+            expect(box).to_be_checked()
+            page.locator('.glance-record').click()
+            expect(page.locator('#editor-title')).to_have_text('물품 수정')
+            assert landing.await_bag(page)==before
+            page.locator('#cancel').click()
+            with browser.new_context(locale='ko-KR') as fresh:
+              article=fresh.new_page()
+              article.goto(torch,wait_until='networkidle')
+              article.locator('.glance-record').click()
+              expect(article.locator('#editor-title')).to_have_text('내 물품 등록')
+              expect(article.locator('#editor [name="name"]')).to_have_value('손전등')
+              assert (landing.await_bag(article))['revision']==0
+              article.locator('#submit').click()
+              expect(article.locator('#editor')).not_to_be_visible()
+              saved=landing.await_bag(article)
+              assert len(saved['bag']['items'])==1
+              article.goto(torch,wait_until='networkidle')
+              article.locator('.glance-record').click()
+              expect(article.locator('#editor-title')).to_have_text('물품 수정')
+              assert landing.await_bag(article)==saved
           assert not errors,errors
           print('PASS Knowledge '+str(width)+'px: '+str(len(articles))+' standalone public articles, search/catalog/owned links, no inventory writes',flush=True)
           ctx.close()
