@@ -63,7 +63,7 @@ def main():
           # The article is discoverable without the app. Opening its CTA does not register stock.
           first=next(item for item in articles if item['id']=='guide-01')
           page.goto(url(first['href']),wait_until='networkidle')
-          page.locator('.bag-article-cta a').click()
+          page=landing.open_app(page,page.locator('.bag-article-cta a').click,width)
           expect(page.locator('[data-command="add"]').first).to_be_enabled()
           assert (landing.await_bag(page))['revision']==0
           # Use real V1 IDs and an arbitrary local item: only matching inventory gets the link.
@@ -108,7 +108,7 @@ def main():
             expect(page.locator('#editor-title')).to_have_text('물품 수정')
             assert landing.await_bag(page)==before
             page.locator('#cancel').click()
-            with browser.new_context(locale='ko-KR') as fresh:
+            with browser.new_context(locale='ko-KR',viewport={'width':width,'height':844}) as fresh:
               article=fresh.new_page()
               article.goto(torch,wait_until='networkidle')
               article.locator('.glance-record').click()
