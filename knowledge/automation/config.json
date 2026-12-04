@@ -2,5 +2,7 @@
   "publication_mode": "PR_ONLY",
   "auto_publish_enabled": false,
   "publication_requires_user_approval": true,
-  "site_origin": "https://barodaebi.pages.dev"
+  "site_origin": "https://barodaebi.pages.dev",
+  "input_mode": "ITEM_ROSTER",
+  "worker_instructions": "knowledge/automation/ITEM_WORKER.md"
 }

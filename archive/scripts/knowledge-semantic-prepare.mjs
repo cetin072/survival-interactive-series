@@ -1,3 +1,4 @@
+import automationConfig from '../../knowledge/automation/config.json' with { type: 'json' }
 import { verifyPins } from './lib/knowledge-semantic-pins.mjs'
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
@@ -389,6 +390,10 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  if (automationConfig.input_mode === 'ITEM_ROSTER') {
+    console.log(JSON.stringify({status:'HOLD', reason:'ARCHIVE_INPUT_DISABLED', instructions:automationConfig.worker_instructions}))
+    process.exit(0)
+  }
   main().catch(async (error) => {
     await recordPrep('ERROR', 'PREPARE_PROGRAM', { blockerCode: 'PREPARE_PROGRAM_ERROR' }).catch(() => {})
     console.error(error.message.split(':')[0])

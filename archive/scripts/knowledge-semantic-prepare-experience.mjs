@@ -1,3 +1,4 @@
+import automationConfig from '../../knowledge/automation/config.json' with { type: 'json' }
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
@@ -55,6 +56,10 @@ export async function runExperienceSeedPrepare() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  if (automationConfig.input_mode === 'ITEM_ROSTER') {
+    console.log(JSON.stringify({status:'HOLD', reason:'ARCHIVE_INPUT_DISABLED', instructions:automationConfig.worker_instructions}))
+    process.exit(0)
+  }
   if (process.argv.length !== 3 || process.argv[2] !== EX001_REF) {
     console.error('Usage: node archive/scripts/knowledge-semantic-prepare-experience.mjs ' + EX001_REF)
     process.exitCode = 1

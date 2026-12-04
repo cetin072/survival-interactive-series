@@ -1,5 +1,8 @@
 # Knowledge Automation V1 — Repository 계약
 
+물품 모드 운영 기준은 [ITEM_WORKER.md](../knowledge/automation/ITEM_WORKER.md)입니다. 아래 아카이브 작업 절차는 복구와 이력 확인용입니다.
+
+
 상태: **Repository-side automation contract ready; external Knowledge Worker not yet connected.**
 
 ## 경계와 흐름

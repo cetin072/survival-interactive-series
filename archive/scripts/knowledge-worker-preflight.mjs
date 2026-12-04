@@ -1,3 +1,4 @@
+import automationConfig from '../../knowledge/automation/config.json' with { type: 'json' }
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -5,6 +6,11 @@ import { planWorkerPreflight } from './lib/knowledge-worker-runtime.mjs'
 import { validateWorkerPolicy, validateProviderConfig } from './lib/knowledge-worker-config.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
+if (automationConfig.input_mode === 'ITEM_ROSTER') {
+  console.log(JSON.stringify({status:'HOLD', reason:'ARCHIVE_INPUT_DISABLED', instructions:automationConfig.worker_instructions}))
+  process.exit(0)
+}
+
 const args = process.argv.slice(2)
 const options = {}
 for (let i = 0; i < args.length; i += 1) {
