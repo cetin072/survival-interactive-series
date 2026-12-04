@@ -63,7 +63,7 @@ const mainNav = `<header class="site-header"><div class="shell"><a class="wordma
 <nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}</nav></div></header>`
 const footer = `<footer class="site-footer"><div class="shell">
 ${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
-const css = ['theme', 'site-template-v1', 'site'].map(name =>
+const css = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">' + ['typography', 'theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
 const schema = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
@@ -179,6 +179,7 @@ for (const entry of all.filter(entry => guides[entry.id])) {
 <section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
 ${download}${bagCta}
+${entry.id === 'K-003' ? '<p class="actions"><a class="btn primary" href="/tools/family-contact-card/">우리 가족 비상연락 카드 만들기</a></p>' : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${related(relatedEntries(entry))}</article>`
@@ -247,17 +248,16 @@ await write('bag/index.html', page({ path: bagIntro, title: '나의 생존가방
   body: icons + landing }))
 const bagAlpha = await read('bag-lab/alpha.html')
 // Keep the styled online and offline BAG shell byte-identical.
-for (const name of ['theme.css', 'app.css', 'metrics.js', 'ui.woff2']) {
+for (const name of ['theme.css', 'app.css', 'metrics.js']) {
   await copyFile(new URL('barodaebi/' + name, dist), new URL('bag-lab/barodaebi-' + name, dist))
 }
-await write('bag-lab/barodaebi-app.css', (await read('bag-lab/barodaebi-app.css')).replace('./ui.woff2', './barodaebi-ui.woff2'))
 const bagShare = await read('bag-lab/pwa.mjs')
 await write('bag-lab/pwa.mjs', bagShare.replaceAll(oldOrigin, BASE_URL).replace('나의 생존가방 | 생존일기', '나의 생존가방 | ' + SITE_NAME))
 await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
   '<link rel="stylesheet" href="/bag-lab/barodaebi-theme.css"><link rel="stylesheet" href="/bag-lab/barodaebi-app.css">' +
   '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>').replace('ONE BAG · ONE HABIT', '생존가방과 확인 습관'))
 await writeBagShell(new URL('bag-lab/', dist), {
-  extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js', 'barodaebi-ui.woff2'],
+  extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js'],
 })
 const pages = [
   ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 생존가방 기록과 비상용품 재고표로 준비 상황을 확인할 수 있습니다.'],
@@ -294,7 +294,7 @@ const searchIndex = [
 await write('barodaebi/search-index.json', JSON.stringify(searchIndex))
 const oldSiteMap = await read('sitemap.xml')
 const previousPaths = [...oldSiteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, href]) => new URL(href).pathname)
-const paths = [...new Set([...previousPaths.filter(path => !excludedPaths.has(path)), ...pages.map(([path]) => path)])]
+const paths = [...new Set([...previousPaths.filter(path => !excludedPaths.has(path)), '/tools/family-contact-card/', ...pages.map(([path]) => path)])]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
 const articleLastmod = new Map(all.map(entry => [entry.href, date(entry.updated_at || entry.published_at || entry.publishedAt)]))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)

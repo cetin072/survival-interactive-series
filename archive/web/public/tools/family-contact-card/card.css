@@ -1,0 +1,71 @@
+:root {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #243754;
+  background: #f7f8fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { padding: .85rem max(1rem, calc((100vw - 960px) / 2)); background: #243754; }
+header a { color: white; font-weight: 750; }
+a { color: #243754; text-underline-offset: .2em; }
+main { max-width: 992px; margin: auto; padding: 1rem; }
+h1 { font-size: clamp(1.55rem, 4vw, 2.3rem); margin: .7em 0 .2em; }
+h2 { font-size: 1.2rem; }
+p { max-width: 42em; }
+label { display: block; margin: .65rem 0; font-weight: 600; }
+input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem;
+  border: 1px solid #738095;
+  border-radius: .45rem;
+  background: white;
+  font: inherit;
+}
+small { font-weight: 400; }
+button {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid #53627a;
+  border-radius: .5rem;
+  background: white;
+  color: #243754;
+  font: inherit;
+  cursor: pointer;
+}
+button:first-child { color: white; background: #94370f; border-color: #94370f; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #a33b12; outline-offset: 2px; }
+.columns { display: grid; gap: 1.4rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+#card { overflow: hidden; background: white; border: 1px solid #aeb9c7; border-radius: 1rem; break-inside: avoid; }
+.band { padding: .7rem 1.2rem; background: #243754; color: white; font-weight: 700; }
+#card h2, dl { margin: 1.2rem; }
+dt { color: #48596e; font-size: .9rem; }
+dd { margin: 0 0 .55rem; padding-bottom: .55rem; border-bottom: 1px solid #d3d9e3; font-weight: 650; overflow-wrap: anywhere; }
+.result { min-width: 0; }
+
+@media (min-width: 730px) {
+  .columns { grid-template-columns: 1fr 1fr; }
+}
+
+@media print {
+  body, main, .columns, .result { display: block; background: white; margin: 0; padding: 0; }
+  header, main > a, main > h1, main > p, #fields, .actions, #status, noscript { display: none; }
+  #card {
+    width: 86mm;
+    min-height: 54mm;
+    margin: 5mm auto;
+    padding: 3mm;
+    overflow: visible;
+    border: .25mm dashed #777;
+    border-radius: 2mm;
+    color: black;
+  }
+  .band { padding: 0; background: white; color: black; font-size: 7.5pt; }
+  #card h2 { margin: 0 0 1.5mm; font-size: 11pt; }
+  dl { display: grid; grid-template-columns: 24mm minmax(0, 1fr); margin: 0; }
+  dt, dd { margin: 0; padding: .65mm 0; border-bottom: .2mm solid #ddd; font-size: 8.5pt; line-height: 1.35; color: black; }
+}

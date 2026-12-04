@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export async function writeBagShell(root,{extra=[],check=false}={}){
-  const files=[...extra,'alpha.html','alpha.css','manifest.webmanifest',...(await readdir(root)).filter(p=>p.endsWith('.mjs')&&p!=='app.mjs'),
+  const typography=['../barodaebi/typography.css','../barodaebi/fonts/ui-text-v1.woff2','../barodaebi/fonts/pretendard-1.3.9.woff2'];
+  const files=[...extra,...typography,'alpha.html','alpha.css','manifest.webmanifest',...(await readdir(root)).filter(p=>p.endsWith('.mjs')&&p!=='app.mjs'),
     'reused/schedule-reminder-service.mjs','icons/bag-192.png','icons/bag-ready-512.webp'].sort();
   // app.mjs is demo-only but cached to keep the static module inventory complete.
   // Netlify Preview injects toolbar markup into .html. A generated plain-text source
