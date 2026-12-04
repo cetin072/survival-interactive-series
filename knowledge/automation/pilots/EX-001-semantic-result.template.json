@@ -5,6 +5,7 @@
   "code": "EXPERIENCE_SEED_FIRST_PILOT",
   "note": "개인 경험을 질문의 출처로만 사용하고 공식 근거로 행동 내용을 검증했습니다. 최초 경험 Seed 파일럿이므로 운영자 검토와 공개 승인이 필요합니다.",
   "candidate": {
+    "audience": "household_or_individual",
     "id": "KC-ex-001-apartment-power-outage-c7d8440243",
     "question": "전등이 꺼졌을 때 우리 집만의 문제인지 아파트 정전인지 어떻게 구분할까",
     "topic_id": "household-emergency-preparedness",

@@ -11,7 +11,7 @@
     "candidate": {
       "type": "object",
       "required": ["status"],
-      "properties": { "status": { "const": "BRIEF_PROPOSED" } }
+      "properties": { "status": { "const": "BRIEF_PROPOSED" }, "audience": { "const": "household_or_individual" } }
     },
     "evidence": { "type": "object" },
     "brief": {

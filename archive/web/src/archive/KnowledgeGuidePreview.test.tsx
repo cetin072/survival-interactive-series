@@ -14,15 +14,17 @@ describe('Knowledge practical guide rollout', () => {
   it('renders a Knowledge library when no brief is selected', () => {
     const markup = renderToStaticMarkup(createElement(KnowledgeGuideLibraryPreview))
     expect(markup).toContain('생존 지식')
-    for (const label of ['생활 대비', '연락·정보', '대피·이동', '공동 대응']) expect(markup).toContain(label)
+    for (const label of ['생활 대비', '대피·이동']) expect(markup).toContain(label)
     for (const guide of publishedKnowledgeGuides) {
       expect(markup).toContain(guide.title)
       expect(markup).toContain('/knowledge/' + guide.slug + '/')
     }
-    for (const id of ['household', 'information', 'evacuation', 'community']) {
+    for (const id of ['household', 'evacuation']) {
       expect(markup).toContain('data-knowledge-category="' + id + '"')
       expect(markup).toContain('href="#knowledge-' + id + '"')
     }
+    expect(markup).not.toContain('data-knowledge-category="community"')
+    expect(markup).not.toContain('data-knowledge-category="information"')
     expect(markup).not.toContain('K-004')
     expect(markup).not.toContain('K-005')
   })
@@ -79,9 +81,9 @@ describe('Knowledge practical guide rollout', () => {
   })
 
   it('renders unordered lists used by other published Guides', () => {
-    const markup = renderToStaticMarkup(createElement(KnowledgeGuidePage, { guide: publishedKnowledgeGuides.find((item) => item.id === 'K-007')! }))
+    const markup = renderToStaticMarkup(createElement(KnowledgeGuidePage, { guide: publishedKnowledgeGuides.find((item) => item.id === 'K-008')! }))
     expect(markup).toContain('knowledge-guide-list')
-    expect(markup).toContain('정보 상태 인계')
+    expect(markup).toContain('대피 결정 계획')
   })
 
   it('fails closed in the UI for READY or unknown brief IDs', () => {

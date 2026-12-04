@@ -13,13 +13,14 @@ describe('unified public Wiki search', () => {
     expect(results.some((entry) => entry.kind === 'knowledge' && entry.id === 'knowledge:K-002')).toBe(true)
     expect(publicSearchIndex.some((entry) => entry.id === 'knowledge:K-004')).toBe(false)
     expect(publicSearchIndex.some((entry) => entry.id === 'knowledge:K-005')).toBe(false)
+    expect(publicSearchIndex.some((entry) => entry.id === 'knowledge:K-012')).toBe(false)
   })
 
   it('shows the short Knowledge label first while keeping the original question searchable', () => {
-    const entry = publicSearchIndex.find((item) => item.id === 'knowledge:K-012')
-    expect(entry?.title).toBe('재난 지도 정보공개 범위')
-    expect(entry?.subtitle).toContain('재난 대응 지도')
-    expect(searchPublicArchive('재난 대응 지도').some((item) => item.id === entry?.id)).toBe(true)
+    const entry = publicSearchIndex.find((item) => item.id === 'knowledge:K-003')
+    expect(entry?.title).toBe('가족 비상연락')
+    expect(entry?.subtitle).toContain('가족 비상연락 계획')
+    expect(searchPublicArchive('가족 비상연락 계획').some((item) => item.id === entry?.id)).toBe(true)
   })
 
   it('finds world events and groups mixed result types', () => {
