@@ -60,8 +60,9 @@ def home(page,base,label,width):
     expect(page.locator('.home-bag a')).to_have_text('내 생존가방 열기')
     menu=page.locator('.site-header nav')
     expect(menu.get_by_role('link')).to_have_count(3)
-    for href in ['/knowledge/','/knowledge/bag/','/bag-lab/alpha.html']:
+    for href in ['/knowledge/','/knowledge/bag/']:
         assert menu.locator(f'a[href="{href}"]').count()==1
+    assert menu.get_by_role('link',name='생존가방',exact=True).get_attribute('href') in ('/bag-lab/alpha.html','/bag-lab/alpha')
     assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
     page.screenshot(path=str(REPORT/f'{label}-home-{width}.png'),full_page=True)
@@ -107,7 +108,7 @@ def landing(browser,base,width,height,label):
     assert page.locator('.guide-intro .lead').bounding_box()['y']<height
     expect(page.locator('.guide-intro img')).to_be_visible()
     assert page.locator('.guide-intro img').evaluate('(el)=>el.complete && el.naturalWidth>0')
-    expect(page.locator('main a[href="/bag-lab/alpha.html"]')).to_have_count(1)
+    expect(page.locator('main a:is([href="/bag-lab/alpha.html"],[href="/bag-lab/alpha"])')).to_have_count(1)
     expect(page.locator('a[href="/bag-lab/"],.app-preview,button[disabled]')).to_have_count(0)
     overflow(page)
     for level in ['h1','h2','h3']:
