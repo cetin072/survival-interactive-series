@@ -1,6 +1,7 @@
 // Public Korean edition. IDs preserve the approved article and its original URL.
 export const guides = {
   'K-014': {
+    icon: 'lightbulb', ogImage: null,
     modified: '2026-12-04',
     visuals: [
       { type: 'flow', title: '어디에서 불이 꺼졌나요?', rows: [
@@ -33,6 +34,8 @@ export const guides = {
     ],
   },
   'K-002': {
+    summaryInGlance: true,
+    icon: 'package', ogImage: null,
     modified: '2026-12-04',
     visuals: [
       { type: 'steps', title: '비상용품 한 개부터 기록해요', rows: [
@@ -56,6 +59,7 @@ export const guides = {
     ],
   },
   'K-003': {
+    icon: 'phone', ogImage: null,
     modified: '2026-12-04',
     visuals: [
       { type: 'steps', title: '가족과 미리 정할 세 가지', rows: [
@@ -78,6 +82,7 @@ export const guides = {
     ],
   },
   'guide-43': {
+    icon: 'flashlight', ogImage: null,
     sourceCheckedAt: '2026-12-04',
     modified: '2026-12-04',
     visuals: [
@@ -99,7 +104,8 @@ export const guides = {
     ],
   },
   'guide-07': {
-    modified: '2026-12-03',
+    icon: 'cloud-rain', ogImage: null,
+    modified: '2026-12-04',
     title: '생존가방에 넣을 우비, 어떤 크기를 골라야 할까요?',
     intro: ['우비(우의)를 입으면 비가 와도 두 손을 쓸 수 있어요.', '팔을 뻗고 걸어 보면서 밑단과 모자가 걸리지 않는지 봐요.', '생존가방 위쪽에 넣고, 쓴 뒤에는 말려서 다시 넣어요.'],
     checks: ['함께 이동할 사람마다 몸에 맞는 우비를 골라요.', '걸어 보며 밑단이 발에 걸리지 않는지 봐요.', '고개를 돌려 모자가 시야를 가리지 않는지 봐요.', '찢어진 곳과 여밈을 확인한 뒤 꺼내기 쉬운 칸에 넣어요.'],
@@ -111,9 +117,11 @@ export const guides = {
     ],
   },
   'K-008': {
+    summaryInGlance: true,
+    icon: 'route', ogImage: null,
     visuals: [
       { type: 'steps', title: '대피 전에 가족과 정해요', rows: [
-        { icon: 'place', text: '만날 곳과 가는 길 정하기', from: 'intro.0' },
+        { icon: 'place', text: '집 근처에서 만날 곳과 가는 길 정하기', from: 'intro.0' },
         { icon: 'route', text: '길이 막힐 때 쓸 다른 길 찾기', from: 'intro.1' },
         { icon: 'people', text: '도움이 필요한 가족·반려동물을 누가 도울지 정하기', from: 'checks.2' },
       ] },
@@ -134,6 +142,8 @@ export const guides = {
     ],
   },
   'guide-01': {
+    summaryInGlance: true,
+    icon: 'file-text', ogImage: null,
     visuals: [
       { type: 'facts', title: '서류 파우치에 넣기 전', rows: [
         { icon: 'note', label: '넣을 것', text: '서류 사본·종이 연락처', from: 'intro.0' },
@@ -152,6 +162,8 @@ export const guides = {
     ],
   },
   'guide-02': {
+    summaryInGlance: true,
+    icon: 'id-card', ogImage: null,
     visuals: [
       { type: 'facts', title: '신분증 사본을 챙길 때', rows: [
         { icon: 'note', label: '용도', text: '잃어버린 증명서 정보 확인', from: 'intro.0' },
@@ -170,6 +182,7 @@ export const guides = {
     ],
   },
   'guide-03': {
+    icon: 'phone', ogImage: null,
     visuals: [
       { type: 'facts', title: '종이 연락처에 적을 것', rows: [
         { icon: 'phone', label: '번호', text: '가족·보호자 전화번호', from: 'intro.0' },
@@ -188,6 +201,7 @@ export const guides = {
     ],
   },
   'guide-04': {
+    icon: 'banknote', ogImage: null,
     visuals: [
       { type: 'facts', title: '예비 현금을 챙길 때', rows: [
         { icon: 'note', label: '금액', text: '우리 집 예산 안에서 정하기', from: 'intro.2' },
@@ -206,6 +220,7 @@ export const guides = {
     ],
   },
   'guide-05': {
+    icon: 'file-text', ogImage: null,
     visuals: [
       { type: 'facts', title: '중요 서류 사본을 고를 때', rows: [
         { icon: 'note', label: '종류', text: '우리 집에 필요한 보험·계약·진료 서류', from: 'checks.0' },
@@ -224,6 +239,8 @@ export const guides = {
     ],
   },
   'guide-06': {
+    summaryInGlance: true,
+    icon: 'key-round', ogImage: null,
     visuals: [
       { type: 'facts', title: '여분 열쇠를 챙길 때', rows: [
         { icon: 'building', label: '대상', text: '집·차에 실제로 맞는 열쇠', from: 'intro.0' },

@@ -53,10 +53,11 @@ def home(page,base,label,width):
 
     expect(page.get_by_role('heading',name='재난, 무엇부터 준비할까요?',exact=True)).to_be_visible()
     expect(page.get_by_role('searchbox',name='사이트 검색')).to_be_visible()
-    tools=page.get_by_role('region',name='준비 도구',exact=True)
-    expect(tools.get_by_role('link')).to_have_count(3)
-    box=tools.get_by_role('link').first.bounding_box()
+    chips=page.get_by_role('navigation',name='상황 바로가기')
+    expect(chips.get_by_role('link')).to_have_count(5)
+    box=chips.bounding_box()
     assert box and box['y']+box['height']<=page.viewport_size['height']
+    expect(page.locator('.home-bag a')).to_have_text('내 생존가방 열기')
     menu=page.locator('.site-header nav')
     expect(menu.get_by_role('link')).to_have_count(3)
     for href in ['/knowledge/','/knowledge/bag/','/bag-lab/alpha.html' if width>=1024 else '/bag/']:
@@ -107,8 +108,8 @@ def landing(browser,base,width,height,label):
     assert page.locator('.hero-description').bounding_box()['y']<height
     # Brand artwork replaces the old CSS-drawn bag; verify rendered asset instead.
     expect(page.locator('.bag-illustration')).to_be_visible()
-    assert 'bag-ready-512.webp' in page.locator('.bag-illustration').evaluate('(el)=>getComputedStyle(el).backgroundImage')
-    assert page.evaluate('''async()=>{const image=new Image();image.src='/bag-lab/icons/bag-ready-512.webp';await image.decode();return [image.naturalWidth,image.naturalHeight]}''')==[512,512]
+    assert 'mark-app.svg' in page.locator('.bag-illustration').evaluate('(el)=>getComputedStyle(el).backgroundImage')
+    assert page.evaluate('''async()=>{const image=new Image();image.src='/bag-lab/icons/bag-512.png';await image.decode();return [image.naturalWidth,image.naturalHeight]}''')==[512,512]
     expect(page.locator('.preview-tabs')).to_be_visible()
     for icon in page.locator('svg.icon').all():
         assert icon.evaluate('(el)=>el.getBBox().width>0'),'missing SVG icon'

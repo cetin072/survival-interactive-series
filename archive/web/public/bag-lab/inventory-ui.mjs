@@ -37,7 +37,7 @@ export function itemCard({item,status},bag,today=localToday()) {
     const next=inspectionDate(b,bag);
     const age=b.packedAt ? dayDifference(today,b.packedAt) : null;
     const elapsed=age>0 ? ' · '+age+'일 전' : '';
-    return `<div class="batch-row"><strong>${draft?'준비 초안':'묶음 '+(i+1)} · ${b.quantity}${esc(item.unit)}</strong><span>${b.packedAt?'넣은 날 '+b.packedAt+elapsed:'넣은 날 미기록'}</span><span>${b.markedUntil?esc(DATE_TYPES[b.dateType])+' '+b.markedUntil:'표시기한 없음'}</span><span class="${draft?'draft-note':''}">${draft?'첫 점검 예정일: ':'다음 점검 '}${next??'미기록'}</span>${b.lastCheckedAt?'<span>마지막 확인 '+b.lastCheckedAt+'</span>':''}${b.quantity?calendarAction(item,b):''}</div>`;
+    return `<div class="batch-row"><strong>${draft?'준비 초안':'묶음 '+(i+1)} · ${b.quantity}${esc(item.unit)}</strong><span>${b.packedAt?'넣은 날 '+b.packedAt+elapsed:'넣은 날 미기록'}</span><span>${b.markedUntil?esc(DATE_TYPES[b.dateType])+' '+b.markedUntil:'표시기한 없음'}</span><span class="${draft?'draft-note':''}">${draft?'첫 점검 예정일: ':'점검 기준일 '}${next??'미기록'}</span>${b.lastCheckedAt?'<span>마지막 확인 '+b.lastCheckedAt+'</span>':''}${b.quantity?calendarAction(item,b):''}</div>`;
   }).join('');
   const guide=publishedKnowledgeForItem(item);
   const unit=esc(item.unit);

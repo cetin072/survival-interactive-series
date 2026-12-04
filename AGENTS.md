@@ -67,6 +67,19 @@
 - 사용자 승인 전에는 중요한 아키텍처 변경, 유료 API 비용 확대, Canon 영향 변경, main 병합, Production 배포를 하지 않습니다.
 - 사용자 검수용 고정 주소는 기존 Netlify 프로젝트의 `qa-preview` 브랜치 배포입니다. 실제 동기화 및 배포 검증 절차는 [`docs/operations/FIXED_QA_PREVIEW.md`](docs/operations/FIXED_QA_PREVIEW.md)를 따르며, PR별 Deploy Preview와 구분합니다. 브랜치 배포가 아직 활성화되지 않은 경우 사용 가능한 QA라고 보고하지 않습니다.
 
+### 바로대비 운영 배포 규칙 A
+
+- Cloudflare Pages `barodaebi`에는 이 절차를 우선 적용합니다. 일반 수정은 PR의 GitHub Actions와 단위 테스트가 통과하면 별도 사용자 승인 없이 main에 병합합니다. Git 연동이 운영 배포를 마치면 결과를 보고합니다.
+- 다음 변경이 포함된 PR은 미리보기와 SHA를 제공하고 사용자 승인 후 병합합니다.
+  1. 주소 삭제·이동(301, 410, 사이트맵 제외)
+  2. 생존가방 저장 구조(IndexedDB 스키마 또는 백업 파일 형식)
+  3. 광고·애드센스, 분석 코드 또는 개인정보처리방침
+  4. 글 여러 편의 일괄 공개 또는 게시 중단
+  5. 자동화 워크플로 변경(A·B·C 포함)
+- 보고에 운영 `deploy-meta.json`의 `commit_ref`, 병합 SHA와의 일치 여부, 바뀐 화면의 운영 주소, 한 줄 확인 방법을 포함합니다.
+- 운영 문제는 후속 수정으로 해결합니다. 화면이 깨지거나 기능이 멈춘 경우에만 직전 정상 상태로 revert하고 보고합니다.
+- 무료 요금제의 월 500빌드에는 미리보기도 포함됩니다. 작은 수정은 한 PR에 모으고 검증할 변경이 생겼을 때 푸시합니다.
+
 ## Learning Loop v0 파일럿
 
 - 이 파일럿의 로컬 SOP는 [`docs/automation/skills/learning-loop-v0/SKILL.md`](docs/automation/skills/learning-loop-v0/SKILL.md)입니다.

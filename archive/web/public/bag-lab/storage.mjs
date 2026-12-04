@@ -1,18 +1,22 @@
 // One origin-local database, one atomic current/previous transaction.
 // No localStorage mirror, server, credentials, analytics or unload-time writes.
 import {emptyBag,validateBag} from './personal.mjs';
-export const DB_NAME='bag-side-01-alpha';
+import {DB_NAME} from './database-name.mjs';
+export {DB_NAME};
 function checkedRecord(raw) {
   if(raw===undefined) return {revision:0,bag:emptyBag()};
   if(!raw || !Number.isSafeInteger(raw.revision) || raw.revision<1 || raw.revision>=Number.MAX_SAFE_INTEGER) throw new Error('저장 기록 형식이 손상되었습니다. 원본을 덮어쓰지 않았습니다.');
   return {revision:raw.revision,bag:validateBag(raw.bag)};
 }
-function openDatabase() {
+function openDatabase(existingOnly=false) {
   return new Promise((resolve,reject)=>{
     if(!globalThis.indexedDB) {reject(new Error('이 브라우저에서 로컬 저장을 사용할 수 없습니다.'));return;}
     let settled=false;
-    const req=globalThis.indexedDB.open(DB_NAME,1);
-    req.onupgradeneeded=()=>req.result.createObjectStore('records');
+    const req=globalThis.indexedDB.open(DB_NAME,...(existingOnly ? [] : [1]));
+    req.onupgradeneeded=()=>{
+      if(existingOnly)req.transaction.abort(); // Database removed between listing and opening.
+      else req.result.createObjectStore('records');
+    };
     req.onblocked=()=>{settled=true;reject(new Error('다른 탭이 저장소를 사용 중입니다. 해당 탭을 닫고 다시 열어주세요.'));};
     req.onerror=()=>reject(req.error);
     req.onsuccess=()=>{
@@ -23,8 +27,8 @@ function openDatabase() {
     };
   });
 }
-export async function readRawRecord(key='current') {
-  const db=await openDatabase();
+export async function readRawRecord(key='current',existingOnly=false) {
+  const db=await openDatabase(existingOnly);
   return new Promise((resolve,reject)=>{
     let value;
     const tx=db.transaction('records','readonly');
@@ -63,4 +67,9 @@ export async function saveBag(candidate,expectedRevision) {
     tx.oncomplete=()=>{db.close();resolve(result);};
     tx.onabort=()=>{db.close();reject(failure??tx.error??new Error('저장이 취소됐습니다. 기존 기록은 유지했습니다.'));};
   });
+}
+
+export async function readExistingBag() {
+  const record = await readRawRecord('current', true);
+  return record && checkedRecord(record).bag;
 }

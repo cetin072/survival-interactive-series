@@ -9,7 +9,7 @@
   <title>나의 생존가방 · 웹 1.0</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/bag-192.png">
-  <link rel="apple-touch-icon" href="./icons/bag-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">
   <link rel="stylesheet" href="/barodaebi/typography.css">
   <link rel="stylesheet" href="./alpha.css">
@@ -36,15 +36,16 @@
     <p id="save-status" class="message" role="status" aria-live="polite">저장된 생존가방을 읽는 중입니다. 아직 수량을 확인하지 않았습니다.</p>
     <div id="load-error" class="error-panel" role="alert" hidden><p>저장소를 읽지 못했습니다. 샘플이나 빈 생존가방으로 덮어쓰지 않았습니다.</p><button id="reload" type="button" class="quiet-button">최신 기록 다시 읽기</button><button id="raw-export" type="button" class="quiet-button">저장 원본 내보내기</button></div>
     <noscript><p class="error-panel">물품 등록과 로컬 저장에는 JavaScript가 필요합니다. <a href="/knowledge/emergency-supplies-inventory/">비상용품 관리 지식 읽기</a></p></noscript>
+    <div role="status"><button id="pwa-update" class="quiet-button" type="button" hidden>새 버전이 있어요 · 업데이트하기</button></div>
     <nav class="bag-tabs" role="tablist" aria-label="나의 생존가방 주요 메뉴">
       <button class="bag-tab active" type="button" id="tab-bag" role="tab" aria-selected="true" aria-controls="panel-bag" tabindex="0" data-nav="bag"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-bag"></use></svg><span>내 생존가방</span></button>
       <button class="bag-tab" type="button" id="tab-inventory" role="tab" aria-selected="false" aria-controls="panel-inventory" tabindex="-1" data-nav="inventory"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-box"></use></svg><span>물품 관리</span></button>
       <button class="bag-tab" type="button" id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1" data-nav="settings"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-settings"></use></svg><span>더보기</span></button>
     </nav>
-    <section id="panel-bag" class="bag-screen" role="tabpanel" aria-labelledby="tab-bag" data-screen="bag">
+    <section id="panel-bag" aria-busy="true" class="bag-screen" role="tabpanel" aria-labelledby="tab-bag" data-screen="bag">
 <button class="action primary-action home-add" type="button" data-command="choose-item" data-ready hidden>＋ 물품 담기</button>
 <button type="button" id="empty-undo" class="quiet-button" data-ready hidden>이전 가방 되돌리기</button>
-<section id="first-card" class="first-card" hidden><h2>무엇을 담을까요?</h2><div class="quick-chips"><button class="quiet-button" type="button" data-quick="생수" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-water"></use></svg>생수</button><button class="quiet-button" type="button" data-quick="간편식" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-food"></use></svg>식량</button><button class="quiet-button" type="button" data-quick="개인 상비약" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-medicine"></use></svg>약</button><button class="quiet-button" type="button" data-quick="손전등" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-light"></use></svg>손전등</button><button class="quiet-button" data-command="add" type="button" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-plus"></use></svg>직접 입력</button></div><button class="preset-back-link quiet-button" data-command="presets" type="button" data-ready aria-controls="preset-panel">추천 구성 보기 →</button></section>
+<section id="first-card" class="first-card" hidden><h2 class="empty-bag-title"><img src="/barodaebi/brand/mark-app.svg" width="44" height="44" alt="">무엇을 담을까요?</h2><div class="quick-chips"><button class="quiet-button" type="button" data-quick="생수" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-water"></use></svg>생수</button><button class="quiet-button" type="button" data-quick="간편식" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-food"></use></svg>식량</button><button class="quiet-button" type="button" data-quick="개인 상비약" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-medicine"></use></svg>약</button><button class="quiet-button" type="button" data-quick="손전등" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-light"></use></svg>손전등</button><button class="quiet-button" data-command="add" type="button" data-ready><svg class="ui-icon" aria-hidden="true"><use href="#ic-plus"></use></svg>직접 입력</button></div><button class="preset-back-link quiet-button" data-command="presets" type="button" data-ready aria-controls="preset-panel">추천 구성 보기 →</button></section>
       <section id="preset-panel" class="preset-panel" hidden aria-labelledby="preset-title">
         <h2 id="preset-title">추천 구성으로 한 번에 시작</h2>
         <p class="preset-intro">하나 고르고, 나에게 맞게 수정하세요.</p>
@@ -131,7 +132,6 @@
       <section class="settings-card" aria-labelledby="settings-reminder-title">
         <h2 id="settings-reminder-title">알림·점검</h2>
         <p id="pwa-status" class="settings-caption" role="status">오프라인 앱 준비 확인 중</p>
-        <button id="pwa-update" class="quiet-button" type="button" hidden>새 버전으로 전환 (기록 유지)</button>
         <p id="reminder-platform" class="settings-caption">실행 환경 확인 중</p>
         <label class="confirm-check"><input id="reminder-enabled" type="checkbox" disabled> 알림 사용</label>
         <p>알림 권한: <strong id="reminder-permission">확인 중</strong></p>

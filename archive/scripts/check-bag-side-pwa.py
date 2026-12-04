@@ -157,6 +157,7 @@ def main():
                 regenerate(root,'synthetic-update-v2');context.set_offline(False);wait_condition(page,'navigator.onLine');update(page)
                 wait_condition(page,'navigator.serviceWorker.getRegistration("/bag-lab/alpha.html").then(r=>!!r.waiting)')
                 wait_condition(editing,'!document.getElementById("pwa-update").hidden')
+                page.locator('[data-nav="bag"]').click();expect(page.locator('#pwa-update')).to_be_visible()
                 # The modal prevents normal button access; also exercise the handler guard.
                 editing.locator('#pwa-update').evaluate('(button)=>button.click()')
                 expect(editing.locator('#pwa-status')).to_contain_text('먼저 저장하거나 취소')
@@ -192,6 +193,11 @@ def main():
                 editing.close()
                 context.set_offline(True);page.reload(wait_until='networkidle');assert '업데이트 검증' in page.title();assert alpha.stored(page)==offline
                 assert json.loads(alpha.backup(page))['bag']==offline['bag'];context.set_offline(False)
+                # With a single app tab the verified shell switches on this visit.
+                html.write_text(html.read_text().replace('업데이트 검증','단일 탭 전환 검증'))
+                regenerate(root,'synthetic-update-v3');update(page)
+                wait_condition(page,'document.title.includes("단일 탭 전환 검증")')
+                assert alpha.stored(page)==offline
                 second=context.new_page();alpha.ready(second,alpha.address(otherbase));assert alpha.stored(second)['revision']==0;second.close()
                 print('PASS failed mixed update retains previous offline cohort; complete version update retains exact IndexedDB/backup; different origins stay separate',flush=True)
                 print('PASS two-tab synthetic update preserves open editor/unsaved values, committed inventory/JSON and offline explicit reload; integrated cohort validated',flush=True)

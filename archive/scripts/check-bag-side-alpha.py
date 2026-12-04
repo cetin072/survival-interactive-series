@@ -200,6 +200,8 @@ def check_guided_catalog(page,width):
     expect(page.locator('#editor [name="category"]')).to_have_value('food')
     expect(page.locator('#editor [name="target"]')).to_have_value('3')
     expect(page.locator('#editor [name="quantity"]')).to_have_value('3')
+    expect(page.locator('[name="markedUntil"]')).to_be_focused()
+    expect(page.locator('[name="noExpiry"]')).not_to_be_checked()
     assert stored(page)==original,'previewing a guide should never write stock'
     page.locator('#cancel').click()
     page.locator('#family-more').click()
@@ -449,6 +451,7 @@ def check_refill_flow(browser,base):
         page.get_by_role('button',name='수량 늘리기').click()
         expect(page.locator('[name="quantity"]')).to_have_value('2')
         page.get_by_role('button',name='수량 줄이기').click()
+        page.locator('[name="noExpiry"]').check()
         confirm_save(page)
         more_action(card(page,'생수 500mL'),'take')
         expect(page.locator('#needs-count')).to_have_text('1')
