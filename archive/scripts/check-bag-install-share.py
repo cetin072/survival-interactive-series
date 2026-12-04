@@ -73,8 +73,11 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
             page.keyboard.press('Escape')
             assert page.evaluate('__bagCalls.copy')==[]
             expect(page.locator('[data-nav="settings"]')).to_be_visible();page.locator('[data-nav="settings"]').click()
+            page.locator('[data-setting=backup]').click()
             expect(page.locator('#backup-panel')).to_be_visible()
             expect(page.locator('#export')).to_be_enabled();expect(page.locator('#import')).to_be_enabled()
+            page.locator('#settings-back').click()
+            page.locator('[data-setting=share]').click()
             guide=page.locator('[data-bag-install-share] details')
             assert not guide.evaluate('(el)=>el.open');guide.locator('summary').click()
         panel=page.locator('[data-bag-install-share]')

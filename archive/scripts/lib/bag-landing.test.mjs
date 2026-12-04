@@ -44,7 +44,7 @@ test('Public-facing copy is launch-ready, with no review disclaimers or false sh
     }
     assert.ok(!visibleHtml.includes('data-bag-share-preview'));
   }
-  assert.ok(appHtml.includes('현재 버전 · 웹 1.0'));
+  assert.ok(appHtml.includes('현재 버전 · 웹 1.1'));
   assert.ok(shareRuntime.includes('선택한 앱에서 링크 전송 여부를 확인해 주세요.'));
   assert.ok(!shareRuntime.includes('공유 요청을 마쳤습니다.'));
   assert.ok(!shareRuntime.includes('data-bag-share-preview'));

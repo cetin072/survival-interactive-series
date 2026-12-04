@@ -64,3 +64,4 @@
   .home-bag img {width:48px;height:48px}
   .home-bag .btn {grid-column:1/-1}
 }
+#static-site .article-shell,.notice-page {padding-inline:var(--gutter)}

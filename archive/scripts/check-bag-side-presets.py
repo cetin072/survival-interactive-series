@@ -8,7 +8,6 @@ from bag_side_remote import verify_remote
 a=importlib.import_module('check-bag-side-alpha')
 
 def open_preset(page,id):
-    page.locator('[data-nav="bag"]').click()
     if not page.locator('#preset-panel').is_visible():
         before=a.stored(page)
         page.locator('[data-nav="inventory"]').click()
@@ -29,8 +28,10 @@ def run(browser,width,base):
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         a.ready(page,a.address(base));original=a.stored(page)
         if id=='light':
-            shades=page.locator('.preset-card').evaluate_all('(els)=>els.map(el=>getComputedStyle(el).backgroundColor)')
-            assert len(shades)==3 and len(set(shades))==3,'three preset colors must be visually distinct'
+            page.locator('#first-card [data-command=presets]').click()
+            rects=page.locator('[data-preset]').evaluate_all('(els)=>els.map(e=>e.getBoundingClientRect().toJSON())')
+            assert len(rects)==3 and all(r['height']>=44 for r in rects)
+            assert all(second['top']>=first['bottom'] for first,second in zip(rects,rects[1:]))
             assert page.locator('#catalog-panel').evaluate('(el)=>!el.open'),'catalog should start folded'
             page.screenshot(path=str(a.REPORT/f'preset-home-{width}.png'))
         open_preset(page,id)
@@ -47,8 +48,10 @@ def run(browser,width,base):
         page.locator('[data-nav="inventory"]').click()
         assert all(b['quantity']==0 and b['markedUntil'] is None for i in saved['bag']['items'] for b in i['batches'])
         expect(page.locator('#soon-count')).to_have_text('0')
-        expect(a.card(page,'생수').locator('.expiry-warning')).to_contain_text('제품 기한 확인 필요')
-        expect(a.card(page,'생수').locator('.draft-note')).to_contain_text('첫 점검 예정일:')
+        detail=a.open_detail(a.card(page,'생수'))
+        expect(detail.locator('[data-mode=edit-batch]')).to_contain_text('다음 확인')
+        assert saved['bag']['items'][0]['batches'][0]['nextInspection']
+        a.close_detail(page)
         a.no_overflow(page);page.reload(wait_until='networkidle');assert a.stored(page)==saved
         open_preset(page,id);expect(page.locator('#preset-summary')).to_contain_text(f'새로 추가 0종 / 기존 유지 {count}종');a.confirm_save(page)
         assert a.stored(page)==saved,'repeat changed dates, batches or revision'
@@ -102,19 +105,21 @@ def run(browser,width,base):
         before=a.stored(page)['bag']
         initial=sum(b['quantity'] for b in before['items'][0]['batches'])
         chosen=page.locator('.personal-item').first
-        chosen.locator('[data-mode="pack"]').click()
-        expect(chosen.locator('.item-head strong')).to_contain_text(f'{initial+1} /')
-        chosen.locator('[data-mode="take"]').click()
-        expect(chosen.locator('.item-head strong')).to_contain_text(f'{initial} /')
-        expect(chosen.locator('[data-mode="delete"]')).to_be_visible()
+        detail=a.open_detail(chosen)
+        detail.locator('[data-mode=pack]').click()
+        expect(detail.locator('output')).to_contain_text(str(initial+1))
+        detail.locator('[data-mode=take]').click()
+        expect(detail.locator('output')).to_contain_text(str(initial))
+        expect(detail.locator('[data-mode=delete]')).to_be_visible()
         prior=a.stored(page)['bag']
+        a.settings_page(page,'backup')
         page.locator('[data-mode="clear"]:visible').click()
         page.locator('#cancel').click()
         assert prior==a.stored(page)['bag']
         page.locator('[data-mode="clear"]:visible').click();a.confirm_save(page)
-        expect(page.locator('#item-count')).to_have_text('0')
+        expect(page.locator('#picker-heading')).to_have_text('무엇을 담을까요?')
         page.reload(wait_until='networkidle')
-        page.locator('#tab-settings').click();page.locator('#undo').click()
+        a.settings_page(page,'backup');page.locator('#undo').click()
         page.locator('#editor [name="confirm"]').check();a.confirm_save(page)
         assert prior==a.stored(page)['bag']
         assert not errors,errors

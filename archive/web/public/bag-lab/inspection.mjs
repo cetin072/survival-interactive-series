@@ -31,7 +31,7 @@ export function batchStatus(batch, bag, today) {
   const expiry = batch.markedUntil ? dayDifference(batch.markedUntil, today) : Infinity;
   // A checked, dated batch returns at its next cycle or its expiry reminder.
   // Other inspections already enter the list during the preceding 30 days.
-  const inspectionStart = inspection && (batch.lastCheckedAt && batch.markedUntil
+  const inspectionStart = inspection && ((!batch.markedUntil && !batch.nextInspection) || (batch.lastCheckedAt && batch.markedUntil)
     ? inspection : minusDays(inspection, 30));
   const expiryStart = batch.markedUntil && minusDays(batch.markedUntil, 30);
   const expiryFirst = Boolean(expiryStart && (!inspectionStart || expiryStart <= inspectionStart));
@@ -80,7 +80,7 @@ export function checkBatch(batch, today) {
 
 export function replaceBatch(batch, today, markedUntil) {
   return {...batch, packedAt:today, lastCheckedAt:null, nextInspection:null, markedUntil,
-    dateType:markedUntil ? (batch.dateType === 'none' ? 'other' : batch.dateType) : 'none'};
+    dateType:markedUntil ? (['none','unknown'].includes(batch.dateType) ? 'other' : batch.dateType) : 'none'};
 }
 
 export function inspectionOverview(bag, today) {

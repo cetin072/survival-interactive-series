@@ -182,3 +182,10 @@ footer p{color:#7b8a99}
   #panel-learn>.study-section{margin-top:18px}
   #panel-learn>.hero{margin-top:21px}
 }
+
+html {background:var(--bg);color:var(--ink)}
+.shell {max-width:var(--shell);padding-inline:var(--gutter)}
+.hero {background:var(--brand-tint);border-radius:var(--radius-card)}
+.hero p {font-size:var(--fs-prose);color:var(--muted);line-height:var(--lh-body)}
+.hero h1 {line-height:var(--lh-heading)}
+button {min-height:var(--touch-small);border-radius:var(--radius-control)}

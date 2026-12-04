@@ -1,7 +1,7 @@
 // Editable adult-one-person examples. Budgets are references, never measured totals.
 // Existing V1 item/batch IDs retain catalog identity and draft provenance without
 // adding fields that older tabs cannot validate. No expiry dates are inferred.
-import {CATALOG,findOwned,seedFor} from './catalog.mjs';
+import {CATALOG,expectsMarkedDate,findOwned,seedFor} from './catalog.mjs';
 import {validateBag,newBatch} from './personal.mjs';
 import {localToday,minusDays} from './logic.mjs';
 const light=[1,2,3,7,13,15,16,19,20,22,25,26,27,39,43,44,45,46,47];
@@ -41,7 +41,7 @@ export function applyPreset(bag,presetId,selection,{today=localToday(),packed=fa
     if(!row)throw new Error('프리셋에 없는 물품입니다.');
     // Existing records, including targets, orders, batches and dates, are immutable.
     if(row.existing)continue;
-    const batch={...newBatch(packed?choice.target:0),nextInspection:choice.inspection};
+    const batch={...newBatch(packed?choice.target:0),dateType:expectsMarkedDate(row.entry)?'unknown':'none',nextInspection:choice.inspection};
     if(packed)batch.packedAt=today;
     batch.id='draft-'+batch.id;
     next.items.push({id:'catalog-'+row.entry.id,...seedFor(row.entry),target:choice.target,orderedQuantity:0,batches:[batch]});

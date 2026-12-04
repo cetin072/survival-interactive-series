@@ -82,10 +82,13 @@ def main():
           page.goto(url('/bag-lab/alpha.html'),wait_until='networkidle')
           before=landing.await_bag(page)
           page.locator('[data-nav="inventory"]').click()
-          assert page.locator('[data-owned-knowledge]').count()==2
-          assert page.locator('[data-owned-knowledge]').nth(0).get_attribute('href')=='/knowledge/bag/waterproof-document-pouch/?from=bag'
-          assert page.locator('[data-owned-knowledge]').nth(1).get_attribute('href')=='/knowledge/bag/flashlight/?from=bag'
-          page.locator('[data-owned-knowledge]').nth(1).click()
+          for item,href in [('catalog-guide-01','/knowledge/bag/waterproof-document-pouch/?from=bag'),('misc-item',None),('custom-light','/knowledge/bag/flashlight/?from=bag')]:
+            page.locator(f'[data-detail="{item}"]').click()
+            link=page.locator('#item-detail [data-owned-knowledge]')
+            if href: expect(link).to_have_attribute('href',href)
+            else: expect(link).to_have_count(0)
+            if item=='custom-light': link.click()
+            else: page.locator('#item-detail [data-close-dialog]').click()
           expect(page.locator('h1')).to_contain_text('손전등')
           page.locator('[data-bag-return]').click()
           expect(page.locator('#tab-inventory')).to_be_visible()

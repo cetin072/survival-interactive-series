@@ -1,6 +1,12 @@
-:root { font-family:var(--font-ui); color: #1f1f23; background: #f7f7f8; font-synthesis: none; }
+:root { font-family:var(--font-ui); color: var(--ink); background: var(--bg); font-synthesis: none; }
 html, body, #root { min-width: 320px; min-height: 100%; overflow-x: clip; }
-body { margin: 0; background: #f7f7f8; }
+body { margin: 0; background: var(--bg); }
 button, input { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
+
+#root main h1 {font-size:var(--fs-h1);line-height:var(--lh-heading)}
+#root main h2 {font-size:var(--fs-h2);line-height:var(--lh-heading)}
+#root main p {line-height:var(--lh-body)}
+#root :is(button,input:not([type=checkbox],[type=radio]),select) {min-height:var(--touch-small)}
+#root main a:focus-visible {outline:2px solid var(--brand);outline-offset:2px}
