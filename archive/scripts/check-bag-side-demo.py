@@ -6,6 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 import json, os, time, urllib.request
+from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parent.parent/"web"/"public"
@@ -21,7 +22,17 @@ def run(browser, width, height, base_url):
     # Netlify injects a bottom feedback drawer into Deploy Previews. Official
     # test parameter hides only that preview overlay; all app controls stay real.
     suffix="?ntl-drawer-state=hidden" if "netlify.app" in base_url else ""
-    page.goto(base_url.rstrip("/")+"/bag-lab/"+suffix,wait_until="networkidle",timeout=30000)
+    demo_url=base_url.rstrip("/")+"/bag-lab/"
+    if os.environ.get("BAG_LAB_BASE_URL"):
+        response=page.request.get(demo_url,max_redirects=0)
+        assert response.status==301
+        assert urljoin(demo_url,response.headers["location"])==base_url.rstrip("/")+"/bag-lab/alpha.html"
+        page.goto(demo_url+suffix,wait_until="networkidle")
+        assert urlsplit(page.url).path in ("/bag-lab/alpha","/bag-lab/alpha.html")
+        assert page.locator('[data-command="add"]').first.is_enabled()
+        page.close()
+        return
+    page.goto(demo_url+suffix,wait_until="networkidle",timeout=30000)
     assert page.locator("#panel-bag").is_visible(),"Default tab is bag status"
     assert page.locator("#panel-inventory").is_hidden(),"inventory should be a separate tab"
     assert page.locator("#panel-learn").is_hidden(),"learn should be a separate tab"

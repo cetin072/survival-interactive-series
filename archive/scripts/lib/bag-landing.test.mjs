@@ -6,24 +6,25 @@ import {PRESETS} from '../../web/public/bag-lab/presets.mjs';
 const html=await readFile(new URL('../../web/public/bag/index.html',import.meta.url),'utf8');
 test('Landing references the current Alpha preset contract without applying inventory',()=>{
   for(const preset of PRESETS){
-    const card=html.match(new RegExp(`<a class="preset ${preset.id}"[\\s\\S]*?</a>`))?.[0];
+    const card=html.match(new RegExp(`<a class="tool-card preset ${preset.id}"[\\s\\S]*?</a>`))?.[0];
     assert.ok(card,preset.name);
     assert.ok(card.includes(`<h3>${preset.name}</h3>`));
-    assert.ok(card.includes(`<strong>${preset.items.length}</strong>종`));
+    assert.ok(card.includes(`${preset.items.length}종`));
     assert.ok(card.includes(`참고 ${preset.budget}kg`));
     assert.ok(card.includes(`href="/bag-lab/alpha.html?preset=${preset.id}"`));
   }
   assert.deepEqual([...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match=>match[1]),['/bag-lab/pwa.mjs']);
   assert.ok(!html.includes('rel="manifest"'),'landing must not become a PWA install target');
-  assert.ok(html.includes('실측값이나 권장 운반 중량이 아닙니다'));
+  assert.ok(html.includes('실제 생존가방을 잰 무게나 권장 운반 중량'));
 });
 test('Public landing is indexable while personal inventory and unapproved drafts stay private to published content',async()=>{
   assert.ok(html.includes('name="robots" content="index,follow"'));
   assert.ok(!html.includes('href="/bag-review/"'));
   assert.ok(html.includes('<html lang="ko">'));
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.equal((html.match(/<details>/g)||[]).length,3);
-  assert.ok(html.includes('샘플 데이터 가상 시연'));
+  assert.equal((html.match(/<details>/g)||[]).length,4);
+  assert.doesNotMatch(html,/href="\/bag-lab\/"|<button[^>]+disabled|app-preview|result-example/);
+  assert.equal((html.match(/href="\/bag-lab\/alpha\.html"/g) || []).length, 1);
   assert.ok(html.includes('웹에서 점검 일정을 파일로 받아 휴대폰이나 PC 캘린더에 추가할 수 있어요.'));
   assert.ok(html.includes('브라우저 데이터 삭제나 기기 교체'));
   assert.ok(html.includes('https://barodaebi.pages.dev/bag/'));
@@ -52,11 +53,9 @@ test('Public-facing copy is launch-ready, with no review disclaimers or false sh
 
 test('Approved bag mark is consistently used by landing, app header and PWA splash', async()=>{
   const appCss=await readFile(new URL('../../web/public/bag-lab/alpha.css',import.meta.url),'utf8');
-  const landingCss=await readFile(new URL('../../web/public/bag/bag.css',import.meta.url),'utf8');
   const manifest=JSON.parse(await readFile(new URL('../../web/public/bag-lab/manifest.webmanifest',import.meta.url),'utf8'));
   const logo='/barodaebi/brand/mark-app.svg';
-  assert.ok(landingCss.includes(logo));
-  assert.ok(landingCss.includes('.preview-art .bag-illustration'));
+  assert.ok(html.includes(logo));
   assert.ok(appCss.includes(logo));
   assert.ok(appCss.includes('.top .mini-bag'));
   assert.equal(manifest.background_color,'#142234');

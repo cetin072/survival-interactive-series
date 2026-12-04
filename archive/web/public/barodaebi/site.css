@@ -31,9 +31,6 @@
 #static-site .knowledge-guide-footnotes,#static-site .article-note,#static-site [aria-label="창작 이야기로 이어보기"] {color:var(--muted);font-size:var(--fs-small)}
 #static-site .knowledge-guide-body table {width:100%}
 #static-site .reader iframe {max-width:100%}
-#static-site .bag-landing .wrap {width:100%}
-#static-site .bag-landing .how-section,#static-site .bag-landing .final-cta {padding-inline:1rem}
-#static-site .bag-landing .primary-cta {background:var(--accent);color:white}
 @media(max-width:440px) {
   .site-header .wordmark {font-size:var(--fs-body);gap:6px}
   .site-header nav a {font-size:var(--fs-small);white-space:nowrap}
@@ -50,7 +47,6 @@
 .plain-guide input[type=checkbox] {flex:none;width:18px;height:18px}
 .plain-guide section[id] {scroll-margin-top:var(--sp-4)}
 #static-site .reader td,#static-site .reader th {overflow-wrap:anywhere}
-#static-site .bag-landing .step-number {color:var(--muted)}
 #static-site .home-heading + .site-search {margin-bottom:1rem}
 .situation-chips {flex-wrap:nowrap;overflow-x:auto;gap:.5rem;padding:3px 2px .4rem}
 .situation-chips a {flex:none;padding:.35rem .85rem;border:1px solid var(--line);border-radius:2rem;background:var(--surface);font-weight:650}
