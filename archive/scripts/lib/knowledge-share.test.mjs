@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { root } from './knowledge-content.mjs'
 
 const script = await readFile(join(root, 'archive/web/public/knowledge/share.js'), 'utf8')
-const canonical = 'https://survival-diary-archive.netlify.app/knowledge/family-emergency-contact-plan/'
+const canonical = 'https://barodaebi.pages.dev/knowledge/family-emergency-contact-plan/'
 
 function fakeControl(hidden = true) {
   return { hidden, handlers: {},

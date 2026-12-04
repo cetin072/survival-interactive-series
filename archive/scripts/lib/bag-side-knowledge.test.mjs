@@ -21,7 +21,7 @@ test('all eight user-approved published items have exact catalog identity and cl
    const page=articlePage(article,{published:true});
    assert.ok(page.includes('이 물품을 직접 준비하고 관리하려면?'));
    assert.ok(page.includes('<meta name="robots" content="index,follow">'));
-   assert.ok(page.includes('rel="canonical" href="https://survival-diary-archive.netlify.app'+item.href+'"'));
+   assert.ok(page.includes('rel="canonical" href="https://barodaebi.pages.dev'+item.href+'"'));
    assert.ok(page.includes('src="/knowledge/share.js"'));
    assert.ok(!page.includes('사용자 발행 승인 대기'));
    assert.equal(PUBLISHED_ITEMS[item.id],item.href);
