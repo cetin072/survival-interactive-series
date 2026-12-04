@@ -26,7 +26,6 @@
     <symbol id="ic-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 6M3 5v6h6M12 7v5l4 2"/></symbol>
     <symbol id="ic-external" viewBox="0 0 24 24"><path d="M12 5H5v14h14v-7M13 4h7v7M20 4l-9 9"/></symbol>
   </svg>
-  <div class="notice"><span class="notice-dot"></span><strong>웹 1.0</strong><span>기기 로컬 기록 · 알림·점검은 더보기</span></div>
   <main class="shell">
     <header class="top"><div><div class="brand"><span class="brand-symbol" aria-hidden="true"><svg class="ui-icon" focusable="false"><use href="#ic-bag"></use></svg></span>나의 생존가방</div><p class="brand-tagline">한 번 준비하고, 꾸준히 돌보는 나만의 생존가방</p></div><div class="mini-bag" aria-hidden="true"><div class="bag-handle"></div><div class="bag-body"><div class="bag-pocket"><div class="bag-pocket-line"></div></div><div class="bag-badge">READY</div></div></div></header>
     <p id="save-status" class="message" role="status" aria-live="polite">저장된 생존가방을 읽는 중입니다. 아직 수량을 확인하지 않았습니다.</p>
@@ -38,26 +37,23 @@
       <button class="bag-tab" type="button" id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1" data-nav="settings"><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-settings"></use></svg><span>더보기</span></button>
     </nav>
     <section id="panel-bag" class="bag-screen" role="tabpanel" aria-labelledby="tab-bag" data-screen="bag">
+<section id="first-card" class="first-card" hidden><h1>첫 물품 기록하기</h1><div class="quick-chips"><button class="quiet-button" type="button" data-quick="생수" data-ready>생수</button><button class="quiet-button" type="button" data-quick="간편식" data-ready>식량</button><button class="quiet-button" type="button" data-quick="개인 상비약" data-ready>약</button><button class="quiet-button" type="button" data-quick="손전등" data-ready>손전등</button><button class="quiet-button" data-command="add" type="button" data-ready>직접 입력</button></div><button class="preset-back-link quiet-button" data-command="presets" type="button" data-ready aria-controls="preset-panel">아직 생존가방을 안 쌌어요 → 추천 구성 보기</button></section>
       <section id="preset-panel" class="preset-panel" hidden aria-labelledby="preset-title">
         <h2 id="preset-title">추천 구성으로 한 번에 시작</h2>
         <p class="preset-intro">하나 고르고, 나에게 맞게 수정하세요.</p>
         <div id="preset-cards" class="preset-cards"></div>
         <p class="preset-note">추천 구성은 준비 목록입니다. 실제 보유 수량은 따로 확인하세요.</p>
-  
+
       </section>
+<section id="today-card" class="first-card" hidden><div class="section-heading"><h2>오늘 확인할 물품</h2><button class="quiet-button" data-filter="soon" type="button">전체 보기</button></div><div id="upcoming-list"></div><p id="next-check" class="next-banner"></p></section>
       <section class="status-section"><div class="status-top"><div><h1 id="bag-name">내 생존가방, <em>지금 상태.</em></h1></div></div>
         <div class="stats">
-          <button class="stat" type="button" data-filter="all" data-ready disabled><span class="stat-label">관리하는 물품 ↗</span><span class="stat-value"><span id="item-count">—</span><small>종</small></span></button>
-          <button class="stat stat-alert" type="button" data-filter="short" data-ready disabled><span class="stat-label">보충할 물품 ↗</span><span class="stat-value"><span id="needs-count">—</span><small>종</small></span></button>
-          <button class="stat stat-near" type="button" data-filter="soon" data-ready disabled><span class="stat-label">30일 이내 관리 ↗</span><span class="stat-value"><span id="soon-count">—</span><small>종</small></span></button>
-        </div><p id="next-check" class="next-banner">저장된 기록 확인 전입니다.</p>
+          <button class="stat" type="button" data-filter="all" data-ready disabled><span class="stat-label">관리하는 물품 </span><span class="stat-value"><span id="item-count">—</span><small>종</small></span></button>
+          <button class="stat stat-alert" type="button" data-filter="short" data-ready disabled><span class="stat-label">보충할 물품 </span><span class="stat-value"><span id="needs-count">—</span><small>종</small></span></button>
+          <button class="stat stat-near" type="button" data-filter="soon" data-ready disabled><span class="stat-label">30일 이내 관리 </span><span class="stat-value"><span id="soon-count">—</span><small>종</small></span></button>
+        </div>
       </section>
-      <section class="catalog-overview" aria-labelledby="catalog-overview-title">
-        <div><h2 id="catalog-overview-title">기본 항목 충족 <strong id="catalog-ready-count" aria-live="polite" aria-atomic="true">0 / —</strong></h2><progress id="catalog-progress" max="100" value="0" aria-label="기본 추천 항목 중 개인 목표 수량 충족 비율"></progress><small>실제 등록 수량 기준 · 안전 준비 완료를 뜻하지 않아요.</small></div>
-        <button class="action primary-action" type="button" data-command="catalog" data-ready disabled>하나씩 추가 →</button>
-      </section>
-      <div class="toolbar"><button class="action confirm-action" type="button" data-command="add" data-ready disabled>＋ 내 물품 등록</button><button class="quiet-button" type="button" data-command="backup" data-ready disabled><svg class="ui-icon" focusable="false" aria-hidden="true"><use href="#ic-save"></use></svg> 백업·설정</button></div>
-      <section class="priority-section"><div class="section-heading"><h2>먼저 확인할 물품</h2></div><div id="upcoming-list" class="upcoming-list"></div></section>
+<div class="toolbar"><button type="button" class="quiet-button" data-command="catalog" data-ready>추천 물품 보기</button><button type="button" class="quiet-button" data-command="backup" data-ready>백업·설정</button></div>
     </section>
     <section id="panel-inventory" class="bag-screen" role="tabpanel" aria-labelledby="tab-inventory" data-screen="inventory" hidden>
       <div class="toolbar"><h2>내 생존가방 물품</h2><button class="action primary-action" type="button" data-command="add" data-ready disabled>＋ 물품 등록</button></div>
@@ -75,6 +71,11 @@
       </details>
       <div class="filters" aria-label="상태 필터"><button type="button" data-filter="all" aria-pressed="true" class="selected">전체</button><button type="button" data-filter="short" aria-pressed="false">보충 필요</button><button type="button" data-filter="soon" aria-pressed="false">30일 이내</button></div>
       <div id="item-list" class="items"></div>
+      <section class="catalog-overview" aria-labelledby="catalog-overview-title">
+        <div><h2 id="catalog-overview-title">추천 기본 물품 중 <strong id="catalog-ready-count" aria-live="polite" aria-atomic="true">0/—</strong> 기록</h2><progress id="catalog-progress" max="100" value="0" aria-label="기본 추천 항목 중 기록한 물품 비율"></progress><small>기록한 물품 종류 기준 · 안전 준비 완료를 뜻하지 않아요.</small></div>
+
+      </section>
+
 
     </section>
     <section id="panel-settings" class="bag-screen settings-screen" role="tabpanel" aria-labelledby="tab-settings" data-screen="settings" hidden>
@@ -168,7 +169,7 @@
         <p class="settings-caption">앱을 업데이트해도 이 브라우저에 저장된 생존가방 기록은 유지됩니다. 중요한 기록은 백업 파일로도 보관해 주세요.</p>
       </section>
     </section>
-    <footer><span>© 2026 바로대비 · 나의 생존가방</span><span>웹 1.0 · 기록은 이 브라우저에 저장됩니다</span><p>설명·백업·업데이트는 <button type="button" class="footer-settings" data-command="more">더보기</button>에서 확인하세요.</p></footer>
+    <footer><span>© 2026 바로대비 · 나의 생존가방</span><span>기록은 이 휴대폰·PC 브라우저에만 저장돼요</span><p>설명·백업·업데이트는 <button type="button" class="footer-settings" data-command="more">더보기</button>에서 확인하세요.</p></footer>
   </main>
   <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form"><h2 id="editor-title"></h2><div id="editor-body"></div><p id="editor-error" class="error-panel" role="alert" hidden></p><div class="dialog-actions"><button id="cancel" class="quiet-button" type="button">취소</button><button id="submit" class="action primary-action" type="submit">저장</button></div></form></dialog>
 </body>

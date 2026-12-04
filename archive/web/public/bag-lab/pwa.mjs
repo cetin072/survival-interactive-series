@@ -32,7 +32,8 @@ function initializeInstallShare(){
       status.textContent=error?.name==='AbortError'?'공유를 취소했어요.':'공유 창을 열지 못했어요. 링크 복사를 이용해 주세요.';
     }finally{share.disabled=false;}
   });
-  copy.addEventListener('click',async()=>{
+  copy.addEventListener('click',async event=>{
+    if(!event.isTrusted || !copy.checkVisibility?.() && !copy.getClientRects().length)return;
     copy.disabled=true;
     try{
       if(typeof navigator.clipboard?.writeText!=='function')throw new Error('CLIPBOARD_UNAVAILABLE');

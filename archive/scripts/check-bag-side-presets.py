@@ -12,7 +12,7 @@ def open_preset(page,id):
     if not page.locator('#preset-panel').is_visible():
         before=a.stored(page)
         page.locator('[data-nav="inventory"]').click()
-        page.locator('[data-command="presets"]').click()
+        page.locator('[data-command="presets"]:visible').click()
         expect(page.locator('#preset-panel')).to_be_visible()
         assert a.stored(page)==before,'preset re-entry must not write inventory'
     page.locator(f'[data-preset="{id}"]').click()
@@ -56,7 +56,7 @@ def run(browser,width,base):
         text=a.backup(page);a.apply_restore(page,text);assert a.stored(page)==saved
         if width==390 and id=='light':
             # Edit a zero-stock draft directly, preserving ID/catalog identity.
-            a.card(page,'생수').locator('[data-mode="edit"]').click()
+            a.more_action(a.card(page,'생수'),'edit')
             page.locator('[name="name"]').fill('가상 검증용 아주 긴 이름의 개인 생수 제품 '+('긴이름'*10))
             page.locator('[name="target"]').fill('7')
             page.locator('[name="nextInspection"]').fill('2027-02-28')
@@ -95,7 +95,7 @@ def run(browser,width,base):
             # Tab keyboard navigation and inventory-to-preset shortcut.
             page.locator('[data-nav="bag"]').focus();page.keyboard.press('ArrowRight')
             expect(page.locator('#panel-inventory')).to_be_visible()
-            page.locator('[data-command="presets"]').click();expect(page.locator('#preset-panel')).to_be_visible()
+            page.locator('[data-command="presets"]:visible').click();expect(page.locator('#preset-panel')).to_be_visible()
             open_preset(page,'light');page.keyboard.press('Escape');expect(page.locator('#editor')).not_to_be_visible()
             page.screenshot(path=str(a.REPORT/'preset-after-390.png'))
         assert not errors,errors
