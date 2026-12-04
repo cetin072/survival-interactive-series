@@ -13,7 +13,10 @@
 | /about/ · /privacy/ · /contact/ · /updates/ | 정적 안내 | 사이트 스타일 | 부분 → 공통 | 본문과 링크 |
 | /tools/family-contact-card/ | 브라우저 전용 도구 | card.css와 Pretendard | 부분 → 공통 | 입력 및 레이블 |
 | /404.html · 공개 종료 글의 410 응답 | 정적 안내와 Pages 함수 | 사이트 스타일 또는 typography만 적용 | 부분 → 공통 | 오류 제목·본문·복귀 링크 |
-| /?view=… · /archive-app.html · /#site-search | React 이야기·책·원문·세계관 위키·자료실·검색 | Vite 번들, 시스템 고딕·명조·고정폭 | 미적용 → 공통 | 기존 배치에서 글꼴·크기·컨트롤 통일 |
+| /?view=story · chronicle/episode 선택 | React 이야기 목록과 읽기 | archive, storyReader, wikiShell | 미적용 → 공통 | 읽기 폭·제목·가로 여백 |
+| /?view=wiki-preview&page=worlds · page=world · 문서 | React 세계관 위키 | wikiShell, worldWikiLobby, survivalDesignLanguage | 미적용 → 공통 | 제목·본문·링크·위키 색 |
+| /?view=tools · /?view=media | React 자료실과 미디어 | wikiShell, survivalDesignLanguage | 미적용 → 공통 | 서체·버튼·검색 |
+| /?view=archive · /archive-app.html · /#site-search · 기존 지식 진입 화면 | React 아카이브·원문·검색 | archive, wikiShell, survivalDesignLanguage | 미적용 → 공통 | 탐색·본문·입력칸 |
 | /operator 및 하위 화면 | 운영 앱 셸 또는 배포 환경의 정적 상태 안내 | 레거시 번들 또는 사이트 스타일 | 부분 → 공통 | 상태 안내와 앱 제목 |
 
 구글 소유권 확인 HTML은 사람이 사용하는 화면이 아니다. 이전 주소의 리디렉션, 공개 상태와 색인 정책은 현행 라우팅 정의를 따른다.
