@@ -8,8 +8,8 @@ import {
 
 describe('Operator password self service', () => {
   it('uses exact production recovery URL outside localhost', () => {
-    expect(operatorPasswordRedirectUrl('https://deploy-preview-999--survival-diary-archive.netlify.app')).toBe(OPERATOR_PASSWORD_PRODUCTION_URL)
-    expect(OPERATOR_PASSWORD_PRODUCTION_URL).toBe('https://survival-diary-archive.netlify.app/operator/')
+    expect(operatorPasswordRedirectUrl('https://knowledge-drafts.barodaebi.pages.dev')).toBe(OPERATOR_PASSWORD_PRODUCTION_URL)
+    expect(OPERATOR_PASSWORD_PRODUCTION_URL).toBe('https://barodaebi.pages.dev/operator/')
   })
 
   it('keeps local password recovery on localhost', () => {

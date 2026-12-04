@@ -67,12 +67,12 @@ describe('KnowledgeGuide adapter', () => {
     expect(knowledgeRiskLabel('HIGH')).toContain('고위험')
   })
 
-  it('numbers mobile-readable sections and places sources before final provenance', () => {
+  it('numbers mobile-readable sections and keeps the sources without a fiction panel', () => {
     const guide = buildKnowledgeGuide('K-002')
     const html = renderToStaticMarkup(createElement(KnowledgeGuidePage, { guide, showTopbar: false }))
     expect(html).toContain('aria-hidden="true">01</span>')
     expect(html).toContain('aria-hidden="true">02</span>')
-    expect(html).toContain('class="knowledge-guide-body knowledge-guide-provenance"')
-    expect(html.indexOf('id="guide-sources-title"')).toBeLessThan(html.indexOf('class="knowledge-guide-body knowledge-guide-provenance"'))
+    expect(html).toContain('id="guide-sources-title"')
+    expect(html).not.toContain('class="knowledge-guide-body knowledge-guide-provenance"')
   })
 })

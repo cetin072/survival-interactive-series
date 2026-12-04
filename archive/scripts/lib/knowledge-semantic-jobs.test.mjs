@@ -595,8 +595,12 @@ test('C-FINALIZER drives an exact-target package through a Git worker branch to 
       status: 'READY', updated_at: '2026-10-01',
     }
     const evidence = { ...templateEvidence, brief_id: briefId, question }
-    const configBytes = await readFile(join(root, 'knowledge/automation/config.json'))
-    const config = JSON.parse(configBytes.toString('utf8'))
+    const configFile = join(root, 'knowledge/automation/config.json')
+    const config = JSON.parse(await readFile(configFile, 'utf8'))
+    // This historical finalizer fixture exercises automatic eligibility in isolation.
+    Object.assign(config, {publication_mode:'AUTO_LOW_RISK', auto_publish_enabled:true})
+    const configBytes = Buffer.from(JSON.stringify(config,null,2)+'\n')
+    await writeFile(configFile,configBytes)
     const policyBytes = await readFile(join(root, 'knowledge/automation/worker-policy.json'))
     const editorialBytes = await readFile(join(root, 'docs/KNOWLEDGE_BRIEF_EDITORIAL_SPEC_V1.md'))
     const policySha = hashPolicyBytes(policyBytes, configBytes, editorialBytes)
@@ -709,10 +713,10 @@ test('C-FINALIZER drives an exact-target package through a Git worker branch to 
   }
 })
 
-test('C-FINALIZER workflow accepts the dispatcher origin input', async () => {
+test('archived finalizer ignores external dispatcher calls', async () => {
   const workflow = await readFile(resolve(import.meta.dirname, '../../../.github/workflows/knowledge-semantic-finalizer.yml'), 'utf8')
-  assert.match(workflow, /workflow_dispatch:\s*\n\s+inputs:\s*\n\s+dispatch_origin:/)
-  assert.match(workflow, /dispatch_origin:\s*\n\s+description: Scheduler origin\s*\n\s+required: false\s*\n\s+default: manual/)
+  assert.match(workflow, /if: \$\{\{ false \}\}/)
+  assert.doesNotMatch(workflow, /^  (workflow_run|pull_request|push|schedule):/m)
 })
 
 test('Knowledge publication workflow allows the C3 runtime-state package file', async () => {

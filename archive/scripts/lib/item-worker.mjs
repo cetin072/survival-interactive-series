@@ -91,6 +91,10 @@ export function buildItems() {
   // Use the actual checked-out revision on production, even for a delayed rebuild.
   const prod = process.env.CF_PAGES_BRANCH==='main' || process.env.CONTEXT==='production' || git('branch','--show-current')==='main'
   const ref = prod ? 'HEAD' : 'refs/remotes/origin/main'
+  if (process.env.CI || process.env.CF_PAGES || process.env.NETLIFY) {
+    if (git('rev-parse','--is-shallow-repository') === 'true') git('fetch','--unshallow','--no-tags','origin')
+    if (!prod) git('fetch','--no-tags','origin','+refs/heads/main:refs/remotes/origin/main')
+  }
   const pending = new Set(stateAt(ref,briefs).map(b => b.id))
   assert(pending.size<=14, '대기함 한도 14편')
   const entries = briefs.filter(b => preview || !pending.has(b.id)).map(b => {
