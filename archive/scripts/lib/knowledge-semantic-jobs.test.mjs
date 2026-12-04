@@ -529,6 +529,7 @@ test('C-FINALIZER drives an exact-target package through a Git worker branch to 
       cp(join(repositoryRoot, 'archive/web/public'), join(root, 'archive/web/public'), { recursive: true }),
       cp(join(repositoryRoot, 'archive/scripts'), join(root, 'archive/scripts'), { recursive: true }),
       cp(join(repositoryRoot, 'archive/web/src'), join(root, 'archive/web/src'), { recursive: true }),
+      cp(join(repositoryRoot, 'archive/web/lib'), join(root, 'archive/web/lib'), { recursive: true }),
       cp(join(repositoryRoot, 'archive/web/vite.config.ts'), join(root, 'archive/web/vite.config.ts')),
       cp(join(repositoryRoot, 'archive/web/render-knowledge.mjs'), join(root, 'archive/web/render-knowledge.mjs')),
       cp(join(repositoryRoot, 'archive/web/.gitignore'), join(root, 'archive/web/.gitignore')),
