@@ -7,14 +7,22 @@ function addMonths(iso, months) {
   return last.toISOString().slice(0, 10);
 }
 
-export function inspectionDate(batch, bag) {
+export function inspectionSchedule(batch, bag) {
+  const tasks = [];
   const months = bag.inspectionMonths ?? 6;
-  if (batch.lastCheckedAt) {
-    const next = addMonths(batch.lastCheckedAt, months);
-    return batch.markedUntil && batch.markedUntil < next ? batch.markedUntil : next;
+  const last = batch.lastCheckedAt;
+  if (batch.markedUntil) {
+    const review = last ? addMonths(last, months) : minusDays(batch.markedUntil, bag.rotationLeadDays);
+    tasks.push({kind:'rotation', due:review < batch.markedUntil ? review : batch.markedUntil});
   }
-  if (batch.markedUntil) return minusDays(batch.markedUntil, bag.rotationLeadDays);
-  return batch.nextInspection || (batch.packedAt ? addMonths(batch.packedAt, months) : null);
+  const anchor = last || batch.packedAt;
+  const inspection = batch.nextInspection || (!batch.markedUntil && anchor ? addMonths(anchor, months) : null);
+  if (inspection) tasks.push({kind:'inspection', due:inspection});
+  return tasks.sort((a, b) => a.due.localeCompare(b.due));
+}
+
+export function inspectionDate(batch, bag) {
+  return inspectionSchedule(batch, bag)[0]?.due ?? null;
 }
 
 export function batchStatus(batch, bag, today) {
