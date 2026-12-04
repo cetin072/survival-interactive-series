@@ -18,11 +18,8 @@ test('human waiting is neither polled nor reconciled by the machine finalizer', 
 
 test('PR reconciliation is driven by changed checks, head, validation code or explicit recovery', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/knowledge-semantic-finalizer.yml', import.meta.url), 'utf8')
-  assert.match(workflow, /types: \[closed\]/)
-  assert.doesNotMatch(workflow, /types: \[synchronize/)
-  assert.match(workflow, /workflow_run:/)
-  assert.match(workflow, /types: \[completed\]/)
-  assert.match(workflow, /push:\s*\n\s+branches: \[main\]/)
+  assert.doesNotMatch(workflow, /^  (workflow_run|pull_request|push|schedule):/m)
+  assert.match(workflow, /if: \$\{\{ false \}\}/)
   const sql = await readFile(new URL('../../../supabase/migrations/20261012041500_knowledge_finalizer_event_reconcile.sql', import.meta.url), 'utf8')
   const dispatch = sql.slice(sql.indexOf('-- PR_OPEN is reconciled'))
   assert.doesNotMatch(dispatch, /status = 'PR_OPEN'/)

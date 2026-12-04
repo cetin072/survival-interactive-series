@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { root } from './knowledge-content.mjs'
 import { safeLink } from './bag-item-article.mjs'
+import { CATALOG } from '../../web/public/bag-lab/catalog.mjs'
+import { itemArticles } from '../../web/public/bag-lab/item-articles.mjs'
 import { guides } from '../../content/barodaebi/household-guides.mjs'
 
 export const rosterPath = 'docs/bunker_os/bag_knowledge/items.json'
@@ -33,10 +35,16 @@ function similarity(a, b) {
 export function verifyBriefs(briefs) {
   const titles = Object.values(guides).map(g => ({title:g.title, body:[...g.intro, ...g.sections.flat()].join(' ')}))
   const paths = new Set(roster.filter(r => r.href && !briefs.some(b => b.id === r.id)).map(r => r.href))
+  const idsOnFile = new Set(briefs.map(b=>b.id))
+  assert(roster.length===CATALOG.length && new Set(roster.map(r=>r.id)).size===roster.length, '물품 대장')
+  for (const r of roster) {
+    assert(CATALOG.some(c=>c.id===r.id && c.name===r.name), '앱 물품 대조 ' + r.id)
+    if (!idsOnFile.has(r.id)) assert(r.href === (itemArticles[r.id]?.[0] ?? null), '원고 없는 글 주소 ' + r.id)
+  }
   const days = new Set()
   for (const b of briefs) {
     const row = roster.find(r => r.id === b.id)
-    assert(row && b.content_type === 'BRIEF' && b.publication_policy === 'HUMAN_APPROVED', b.id)
+    assert(row && !row.hold_reason && !itemArticles[b.id] && b.content_type === 'BRIEF' && b.publication_policy === 'HUMAN_APPROVED', b.id)
     assert(/^[a-z]+(?:-[a-z0-9]+)*$/.test(b.slug) && !paths.has(hrefFor(b)), 'slug ' + b.slug)
     paths.add(hrefFor(b))
     assert(b.add === b.id && date(b.drafted_at) && date(b.source_checked_at) && b.source_checked_at <= b.drafted_at, b.id + ' dates / add')
@@ -91,6 +99,10 @@ export function buildItems() {
   // Use the actual checked-out revision on production, even for a delayed rebuild.
   const prod = process.env.CF_PAGES_BRANCH==='main' || process.env.CONTEXT==='production' || git('branch','--show-current')==='main'
   const ref = prod ? 'HEAD' : 'refs/remotes/origin/main'
+  if (process.env.CI || process.env.CF_PAGES || process.env.NETLIFY) {
+    if (git('rev-parse','--is-shallow-repository') === 'true') git('fetch','--unshallow','--no-tags','origin')
+    if (!prod) git('fetch','--no-tags','origin','+refs/heads/main:refs/remotes/origin/main')
+  }
   const pending = new Set(stateAt(ref,briefs).map(b => b.id))
   assert(pending.size<=14, '대기함 한도 14편')
   const entries = briefs.filter(b => preview || !pending.has(b.id)).map(b => {
