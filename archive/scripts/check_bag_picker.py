@@ -32,7 +32,13 @@ def check_picker(browser, base, width, report):
         expect(page.locator('[name=noExpiry]')).not_to_be_checked()
         save()
         expect(page.locator('[data-guide-add="guide-25"]')).to_contain_text('담음 · 2병')
-        expect(page.locator('#added-article')).to_be_empty()
+        listing = ctx.request.get(base+'/knowledge/bag/index.json')
+        assert listing.ok
+        water = next((article for article in listing.json() if article['id']=='guide-25'), None)
+        if water:
+            expect(page.locator('#added-article a')).to_have_attribute('href',water['href']+'?from=bag')
+        else:
+            expect(page.locator('#added-article')).to_be_empty()
         choose('guide-26')
         page.locator('#quick-details summary').click()
         page.locator('[name="name"]').fill('라면')
