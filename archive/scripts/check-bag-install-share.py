@@ -106,8 +106,14 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
             assert page.evaluate('__bagCalls.prompt')==[]
             if not native:
                 assert not page.evaluate('navigator.serviceWorker.controller'),'landing remains outside BAG worker scope'
-            page.locator('.install-open').click()
-            expect(page.locator('[data-command="add"]').first).to_be_enabled()
+            if width>=1024:
+                with page.expect_popup() as popup:page.locator('.install-open').click()
+                app=popup.value
+                expect(app.locator('[data-command="add"]').first).to_be_enabled()
+                app.close()
+            else:
+                page.locator('.install-open').click()
+                expect(page.locator('[data-command="add"]').first).to_be_enabled()
         else:
             button=panel.locator('[data-bag-install]');expect(button).to_be_hidden()
             if native or standalone:
