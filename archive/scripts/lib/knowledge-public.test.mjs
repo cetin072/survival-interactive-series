@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadKnowledge } from './knowledge-content.mjs'
-import retired from '../../content/barodaebi/retired-knowledge.json' with { type: 'json' }
+import { retired } from '../../content/barodaebi/retired-knowledge.mjs'
 import { onRequest } from '../../web/functions/knowledge/[[path]].js'
 import { publicBriefs, publicBriefData, publicKnowledgeModule } from './knowledge-public.mjs'
 import { assertPublicArtifacts } from '../check-knowledge-public.mjs'

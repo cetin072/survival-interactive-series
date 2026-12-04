@@ -1,5 +1,4 @@
-import { gonePage } from '../../../content/barodaebi/gone-page.mjs'
-import retired from '../../../content/barodaebi/retired-knowledge.json' with { type: 'json' }
+import { retired, gonePage } from '../../../content/barodaebi/retired-knowledge.mjs'
 
 export function onRequest({ request, next }) {
   const url = new URL(request.url)

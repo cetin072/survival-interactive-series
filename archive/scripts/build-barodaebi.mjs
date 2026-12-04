@@ -1,8 +1,7 @@
 import { rm, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
 import { writeBagShell } from './build-bag-pwa.mjs'
 import { loadKnowledge } from './lib/knowledge-content.mjs'
-import { gonePage } from '../content/barodaebi/gone-page.mjs'
-import retired from '../content/barodaebi/retired-knowledge.json' with { type: 'json' }
+import { retired, gonePage } from '../content/barodaebi/retired-knowledge.mjs'
 import { isHouseholdBrief, publicBriefs } from './lib/knowledge-public.mjs'
 import { approvedBagArticles } from './lib/bag-item-publication.mjs'
 import { esc } from './lib/bag-item-article.mjs'

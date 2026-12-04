@@ -1,5 +1,5 @@
 import workerPolicy from '../../../knowledge/automation/worker-policy.json' with { type: 'json' }
-import retired from '../../content/barodaebi/retired-knowledge.json' with { type: 'json' }
+import { retired } from '../../content/barodaebi/retired-knowledge.mjs'
 import { publicationEligibility } from './knowledge-content.mjs'
 import { checkHumanApprovedRelease } from './knowledge-release.mjs'
 
