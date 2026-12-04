@@ -33,7 +33,18 @@ export const guides = {
     ],
   },
   'K-002': {
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'steps', title: '비상용품 한 개부터 기록해요', rows: [
+        { icon: 'bag', text: '물건 하나 꺼내기', from: 'checks.0' },
+        { icon: 'note', text: '이름·개수·둔 곳 적기', from: 'checks.1' },
+        { icon: 'calendar', text: '사용기한이나 교체일 확인', from: 'checks.2' },
+      ] },
+      { type: 'actions', title: '목록을 다시 볼 때', rows: [
+        { icon: 'calendar', text: '마지막 확인일 적기', from: 'intro.1' },
+        { icon: 'note', text: '쓰거나 채우면 목록 고치기', from: 'intro.2' },
+      ] },
+    ],
     title: '집에 둔 비상용품, 어디에 몇 개 있는지 어떻게 적을까요?',
     intro: ['집에 있는 물건부터 이름과 개수, 둔 곳을 적어요.', '바꿀 날짜와 마지막으로 확인한 날도 적어요.', '꺼내 쓰거나 새로 채웠을 때 목록도 함께 고쳐요.'],
     checks: ['집에 있는 비상용품 하나를 꺼내요.', '이름과 개수, 보관 장소를 한 줄에 적어요.', '사용기한이나 바꿀 날짜를 확인해요.', '오늘 날짜와 다음에 채우거나 바꿀 물건을 적어요.'],
@@ -100,6 +111,17 @@ export const guides = {
     ],
   },
   'K-008': {
+    visuals: [
+      { type: 'steps', title: '대피 전에 가족과 정해요', rows: [
+        { icon: 'place', text: '만날 곳과 가는 길 정하기', from: 'intro.0' },
+        { icon: 'route', text: '길이 막힐 때 쓸 다른 길 찾기', from: 'intro.1' },
+        { icon: 'people', text: '도움이 필요한 가족·반려동물을 누가 도울지 정하기', from: 'checks.2' },
+      ] },
+      { type: 'actions', title: '실제로 대피할 때', rows: [
+        { icon: 'phone', text: '지역 재난 안내 따르기', from: 'intro.2' },
+        { icon: 'route', text: '목적지 개방·길 안전 확인', from: 'sections.1.1' },
+      ] },
+    ],
     title: '대피해야 할 때 가족은 어디로, 어떤 길로 갈까요?',
     modified: '2026-12-04',
     sourceIds: ['S1', 'S2', 'S3'],
