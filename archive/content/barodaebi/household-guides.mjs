@@ -1,7 +1,18 @@
 // Public Korean edition. IDs preserve the approved article and its original URL.
 export const guides = {
   'K-014': {
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'flow', title: '어디에서 불이 꺼졌나요?', rows: [
+        { icon: 'bulb', when: '집 안이 어두워요', text: '기기, 방, 집 순서로 봐요', from: 'sections.0.1' },
+        { icon: 'building', when: '공동현관도 꺼졌어요', text: '관리사무소에 문의해요', status: 'contact', from: 'intro.2' },
+        { icon: 'lift', when: '승강기 안에 갇혔어요', text: '인터폰으로 구조를 요청해요', status: 'contact', from: 'sections.1.2' },
+      ] },
+      { type: 'actions', title: '지금 할 일', rows: [
+        { icon: 'light', text: '주변 밝히기', from: 'checks.0' },
+        { icon: 'fridge', text: '냉장고 덜 열기', from: 'sections.3.2' },
+      ] },
+    ],
     sourceUrls: {
       S2: 'https://www.ready.gov/sites/default/files/2024-08/ready.gov_power-outage_info-sheet.pdf',
       S4: 'https://archive.lib.msu.edu/DMC/extension_publications/e812/e812.pdf',
@@ -22,7 +33,18 @@ export const guides = {
     ],
   },
   'K-002': {
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'steps', title: '비상용품 한 개부터 기록해요', rows: [
+        { icon: 'bag', text: '물건 하나 꺼내기', from: 'checks.0' },
+        { icon: 'note', text: '이름·개수·둔 곳 적기', from: 'checks.1' },
+        { icon: 'calendar', text: '사용기한이나 교체일 확인', from: 'checks.2' },
+      ] },
+      { type: 'actions', title: '목록을 다시 볼 때', rows: [
+        { icon: 'calendar', text: '마지막 확인일 적기', from: 'intro.1' },
+        { icon: 'note', text: '쓰거나 채우면 목록 고치기', from: 'intro.2' },
+      ] },
+    ],
     title: '집에 둔 비상용품, 어디에 몇 개 있는지 어떻게 적을까요?',
     intro: ['집에 있는 물건부터 이름과 개수, 둔 곳을 적어요.', '바꿀 날짜와 마지막으로 확인한 날도 적어요.', '꺼내 쓰거나 새로 채웠을 때 목록도 함께 고쳐요.'],
     checks: ['집에 있는 비상용품 하나를 꺼내요.', '이름과 개수, 보관 장소를 한 줄에 적어요.', '사용기한이나 바꿀 날짜를 확인해요.', '오늘 날짜와 다음에 채우거나 바꿀 물건을 적어요.'],
@@ -34,7 +56,18 @@ export const guides = {
     ],
   },
   'K-003': {
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'steps', title: '가족과 미리 정할 세 가지', rows: [
+        { icon: 'phone', text: '먼저 연락할 사람을 정해요', from: 'intro.0' },
+        { icon: 'place', text: '처음 만날 곳과 다음 장소를 정해요', from: 'checks.1' },
+        { icon: 'people', text: '누가 누구를 도울지 정해요', from: 'checks.2' },
+      ] },
+      { type: 'actions', title: '지금 할 일', rows: [
+        { icon: 'note', text: '가족 번호 적기', from: 'checks.0' },
+        { icon: 'route', text: '장소·길 말해 보기', from: 'checks.3' },
+      ] },
+    ],
     title: '가족과 연락이 안 되면 어디서 만날까요?',
     intro: ['가족 전화번호와 먼저 연락할 사람을 한 장에 적어요.', '첫 약속 장소에 못 갈 때 만날 곳도 정해요.', '누가 아이나 어르신을 챙길지 가족끼리 이야기해요.'],
     checks: ['가족과 친지, 집·학교·직장 전화번호를 적어요.', '첫 약속 장소와 다음 장소를 차례로 정해요.', '누가 누구에게 연락하고 누구를 도울지 정해요.', '가족이 각자 만날 곳과 가는 길을 말해 봐요.'],
@@ -46,7 +79,16 @@ export const guides = {
   },
   'guide-43': {
     sourceCheckedAt: '2026-12-04',
-    modified: '2026-12-03',
+    modified: '2026-12-04',
+    visuals: [
+      { type: 'facts', title: '집에서 고르고 보관하는 예', rows: [
+        { icon: 'ruler', label: '크기', text: '손에 쥐기 편한 크기', from: 'sections.1.2' },
+        { icon: 'bag', label: '둘 곳', text: '바로 꺼낼 수 있는 칸', from: 'sections.2.1' },
+        { icon: 'calendar', label: '확인할 때', text: '정한 날에 직접 켜 보기', from: 'sections.2.1' },
+        { icon: 'battery', label: '전원', text: '예비 건전지나 충전 수단', from: 'checks.1' },
+      ] },
+      { type: 'checklist', title: '내 손전등 확인표', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '정전 대비 손전등, 어떤 걸 골라 어디에 둘까요?',
     intro: ['집이 어두워졌을 때 바로 찾아 켤 수 있는 손전등을 골라요.', '손전등으로 발밑을 비추면 휴대폰 배터리를 아낄 수 있어요.', '생존가방에서 손이 쉽게 닿는 칸에 넣고 한 번 켜 봐요.'],
     checks: ['불을 켜서 버튼과 밝기를 확인해요.', '맞는 예비 건전지나 충전 수단을 확인해요.', '생존가방에서 손이 바로 닿는 칸에 넣어요.'],
@@ -69,6 +111,17 @@ export const guides = {
     ],
   },
   'K-008': {
+    visuals: [
+      { type: 'steps', title: '대피 전에 가족과 정해요', rows: [
+        { icon: 'place', text: '만날 곳과 가는 길 정하기', from: 'intro.0' },
+        { icon: 'route', text: '길이 막힐 때 쓸 다른 길 찾기', from: 'intro.1' },
+        { icon: 'people', text: '도움이 필요한 가족·반려동물을 누가 도울지 정하기', from: 'checks.2' },
+      ] },
+      { type: 'actions', title: '실제로 대피할 때', rows: [
+        { icon: 'phone', text: '지역 재난 안내 따르기', from: 'intro.2' },
+        { icon: 'route', text: '목적지 개방·길 안전 확인', from: 'sections.1.1' },
+      ] },
+    ],
     title: '대피해야 할 때 가족은 어디로, 어떤 길로 갈까요?',
     modified: '2026-12-04',
     sourceIds: ['S1', 'S2', 'S3'],
@@ -81,6 +134,14 @@ export const guides = {
     ],
   },
   'guide-01': {
+    visuals: [
+      { type: 'facts', title: '서류 파우치에 넣기 전', rows: [
+        { icon: 'note', label: '넣을 것', text: '서류 사본·종이 연락처', from: 'intro.0' },
+        { icon: 'bag', label: '입구', text: '종이를 넣어도 끝까지 닫히는 것', from: 'intro.1' },
+        { icon: 'place', label: '둘 곳', text: '물병·젖은 우의와 다른 칸', from: 'intro.2' },
+      ] },
+      { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '생존가방 속 서류, 비에 젖지 않게 어떻게 넣을까요?',
     modified: '2026-12-04',
     intro: ['챙길 서류 사본과 종이 연락처를 먼저 골라요.', '종이를 넣고 입구가 끝까지 닫히는 파우치를 써요.', '물병이나 젖은 우의와 다른 칸에 넣어요.'],
@@ -91,6 +152,14 @@ export const guides = {
     ],
   },
   'guide-02': {
+    visuals: [
+      { type: 'facts', title: '신분증 사본을 챙길 때', rows: [
+        { icon: 'note', label: '용도', text: '잃어버린 증명서 정보 확인', from: 'intro.0' },
+        { icon: 'phone', label: '제출 전', text: '받아 주는지 기관에 문의', from: 'intro.1' },
+        { icon: 'bag', label: '보관', text: '필요한 사본만 겉에서 안 보이게', from: 'intro.2' },
+      ] },
+      { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '신분증을 잃어버리면 사본은 어디에 도움이 될까요?',
     modified: '2026-12-04',
     intro: ['신분증 사본은 잃어버린 증명서의 정보를 확인할 때 쓸 수 있어요.', '제출할 때 사본을 받아 주는지는 해당 기관에 먼저 물어요.', '생존가방에는 꼭 필요한 사본만 넣고 겉에서 보이지 않게 해요.'],
@@ -101,6 +170,14 @@ export const guides = {
     ],
   },
   'guide-03': {
+    visuals: [
+      { type: 'facts', title: '종이 연락처에 적을 것', rows: [
+        { icon: 'phone', label: '번호', text: '가족·보호자 전화번호', from: 'intro.0' },
+        { icon: 'people', label: '연락 순서', text: '먼저 연락할 사람과 다음 사람', from: 'checks.1' },
+        { icon: 'place', label: '만날 곳', text: '가족끼리 정한 약속 장소', from: 'sections.0.2' },
+      ] },
+      { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '휴대폰이 꺼졌을 때, 종이 연락처에 무엇을 적을까요?',
     modified: '2026-12-04',
     intro: ['가족과 보호자의 전화번호를 종이에 적어요.', '전화가 안 될 때 소식을 남길 사람과 만날 곳도 적어요.', '가족이 알아볼 크기로 쓰고 생존가방 안쪽에 넣어요.'],
@@ -111,6 +188,14 @@ export const guides = {
     ],
   },
   'guide-04': {
+    visuals: [
+      { type: 'facts', title: '예비 현금을 챙길 때', rows: [
+        { icon: 'note', label: '금액', text: '우리 집 예산 안에서 정하기', from: 'intro.2' },
+        { icon: 'bag', label: '지폐', text: '쓸 곳을 생각해 작은 지폐 섞기', from: 'intro.1' },
+        { icon: 'place', label: '보관', text: '밖에서 보이지 않고 물이 새지 않는 안쪽 칸', from: 'sections.1.1' },
+      ] },
+      { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '재난 때 카드가 안 되면 쓸 현금, 어떻게 챙길까요?',
     modified: '2026-12-04',
     intro: ['정전이나 통신 장애로 카드와 현금인출기를 못 쓸 수 있어요.', '이동하며 살 물건을 생각해 작은 단위의 지폐를 섞어요.', '우리 집 예산 안에서 정한 금액을 닫히는 봉투에 넣어요.'],
@@ -121,6 +206,14 @@ export const guides = {
     ],
   },
   'guide-05': {
+    visuals: [
+      { type: 'facts', title: '중요 서류 사본을 고를 때', rows: [
+        { icon: 'note', label: '종류', text: '우리 집에 필요한 보험·계약·진료 서류', from: 'checks.0' },
+        { icon: 'calendar', label: '교체', text: '이사·계약·처방이 바뀌면 사본 교체', from: 'sections.1.1' },
+        { icon: 'phone', label: '제출 전', text: '기관이 받는 서류 확인', from: 'intro.2' },
+      ] },
+      { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '집에 돌아가기 어려울 때, 어떤 서류 사본이 필요할까요?',
     modified: '2026-12-04',
     intro: ['보험사에 연락하거나 진료받을 때 찾아볼 서류를 골라요.', '계약 날짜와 처방 내용이 지금도 맞는지 살펴봐요.', '사본을 제출해야 한다면 그 기관이 받는 서류를 먼저 확인해요.'],
@@ -131,6 +224,14 @@ export const guides = {
     ],
   },
   'guide-06': {
+    visuals: [
+      { type: 'facts', title: '여분 열쇠를 챙길 때', rows: [
+        { icon: 'building', label: '대상', text: '집·차에 실제로 맞는 열쇠', from: 'intro.0' },
+        { icon: 'bag', label: '보관', text: '주소를 적지 않고 닫히는 안쪽 주머니에', from: 'intro.1' },
+        { icon: 'phone', label: '연락', text: '가방을 잃으면 연락할 사람 정하기', from: 'intro.2' },
+      ] },
+      { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     title: '집이나 차의 여분 열쇠, 어디에 두고 어떻게 확인할까요?',
     modified: '2026-12-04',
     intro: ['집과 차에 실제로 맞는 여분 열쇠만 골라요.', '주소를 적지 않고 닫히는 안쪽 주머니에 넣어요.', '생존가방까지 잃어버렸을 때 연락할 사람도 정해요.'],

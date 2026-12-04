@@ -86,6 +86,7 @@ export function buildSemanticContext({ jobType, source, target, existingKnowledg
     fail(/^archive\/content\/stories\/C\d{2}-[A-Z0-9-]+\/BOOK\.json$/.test(source.reader_book_ref ?? ''), 'SEMANTIC_READER_BOOK_REF_INVALID')
     fail(source.ref === `${source.reader_book_ref}#${source.chapter_id}`, 'SEMANTIC_READER_SOURCE_REF_INVALID')
   }
+  const audience = policy.candidate_policy.audience
   const questions = existingKnowledge.candidates.map((item) => ({
     id: item.id, question: item.question, topic_id: item.topic_id, brief_id: item.brief_id ?? null,
   }))
@@ -119,9 +120,10 @@ export function buildSemanticContext({ jobType, source, target, existingKnowledg
       evidence_arrays: ['claims', 'conflicts', 'unknowns', 'risk_notes'],
       auto_evidence: 'AUTO_LOW_RISK requires no conflicts/unknowns, copyright_status=CLEAR and a verified source-status enum. Otherwise submit HUMAN_REVIEW; never erase uncertainty to pass a gate.',
     },
-    topics: existingKnowledge.topics.map(({ id, title }) => ({ id, title })),
+    topics: existingKnowledge.topics.filter(topic => audience.allowed_topic_ids.includes(topic.id)).map(({ id, title }) => ({ id, title })),
     policy: {
       worker_policy_version: policy.version,
+      audience,
       editorial_spec_ref: policy.editorial_spec_ref,
       minimum_authoritative_sources: policy.research_policy.minimum_authoritative_sources_per_brief,
       story_source_is_narrative_only: true,
@@ -162,6 +164,13 @@ export function validateSemanticResult(job, result) {
   fail(candidate.id === target.candidate_id && brief.id === target.brief_id, 'SEMANTIC_RESERVED_ID_MISMATCH')
   fail(candidate.brief_id === brief.id && evidence.brief_id === brief.id, 'SEMANTIC_PACKAGE_RELATION_MISMATCH')
   fail(candidate.topic_id === brief.topic_id && (topic === null || topic.id === brief.topic_id), 'SEMANTIC_TOPIC_RELATION_MISMATCH')
+  // Older pinned jobs retain their contract. Current jobs must declare the reader
+  // and use an approved household topic, including human-review submissions.
+  const audience = (job.semantic_context ?? job.context)?.policy?.audience
+  if (audience) {
+    fail(candidate.audience === audience.target && audience.allowed_topic_ids.includes(candidate.topic_id),
+      'SEMANTIC_HOUSEHOLD_AUDIENCE_REQUIRED')
+  }
   fail(candidate.question === evidence.question && candidate.question === brief.title, 'SEMANTIC_QUESTION_TITLE_MISMATCH')
   // The existing Worker Gate requires a resolved BRIEF_PROPOSED candidate. It
   // deterministically routes high risk, conflicts, unknowns, or weak support

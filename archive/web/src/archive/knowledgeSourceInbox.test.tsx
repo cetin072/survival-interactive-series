@@ -50,7 +50,7 @@ describe('Source inbox MVP', () => {
     expect(html).toContain('상업적 이용')
     expect(html).toContain('불가 표시')
     expect(html).toContain('/knowledge/emergency-supplies-inventory/')
-    expect(html).toContain('/knowledge/emergency-route-redundancy/')
+    expect(html).not.toContain('/knowledge/emergency-route-redundancy/')
     expect(html).toContain('개정 후보 · 미반영')
     expect(html).not.toContain('>공개 승인</button>')
   })

@@ -1,3 +1,5 @@
+import workerPolicy from '../../../knowledge/automation/worker-policy.json' with { type: 'json' }
+import { retired } from '../../web/lib/retired-knowledge.mjs'
 import { publicationEligibility } from './knowledge-content.mjs'
 import { checkHumanApprovedRelease } from './knowledge-release.mjs'
 
@@ -53,9 +55,15 @@ export function publicBriefData(brief, data) {
   }
 }
 
+export function isHouseholdBrief(brief) {
+  return !Object.hasOwn(retired, brief.slug) && workerPolicy.candidate_policy.audience.allowed_topic_ids.includes(brief.topic_id)
+}
+
 export async function publicKnowledgeModule() {
   const { loadKnowledge, validateKnowledge } = await import('./knowledge-content.mjs')
   const data = await loadKnowledge()
   await validateKnowledge(data)
-  return JSON.stringify((await publicBriefs(data)).map((brief) => publicBriefData(brief, data)))
+  const briefs = (await publicBriefs(data)).filter(isHouseholdBrief)
+  const publicData = { ...data, briefs }
+  return JSON.stringify(briefs.map((brief) => publicBriefData(brief, publicData)))
 }

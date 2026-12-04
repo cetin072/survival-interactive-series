@@ -1,12 +1,14 @@
-import { mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
+import { rm, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
 import { writeBagShell } from './build-bag-pwa.mjs'
 import { loadKnowledge } from './lib/knowledge-content.mjs'
-import { publicBriefs } from './lib/knowledge-public.mjs'
+import { retired, gonePage } from '../web/lib/retired-knowledge.mjs'
+import { isHouseholdBrief, publicBriefs } from './lib/knowledge-public.mjs'
 import { approvedBagArticles } from './lib/bag-item-publication.mjs'
 import { esc } from './lib/bag-item-article.mjs'
 import { CATALOG } from '../web/public/bag-lab/catalog.mjs'
 
 import { guides } from '../content/barodaebi/household-guides.mjs'
+import { guideVisuals } from './lib/guide-visuals.mjs'
 import { captions } from '../content/barodaebi/list-captions.mjs'
 
 const dist = new URL('../web/dist/', import.meta.url)
@@ -16,15 +18,18 @@ const { SITE_NAME, BASE_URL, DESCRIPTION, THEME, CATEGORIES, ADS_ENABLED } = con
 const oldOrigin = 'https://survival-diary-archive.netlify.app'
 const bagApp = '/bag-lab/alpha.html'
 const inventory = '/knowledge/emergency-supplies-inventory/'
-const organizationPath = '/knowledge/organizations/'
 const bagPath = '/knowledge/bag/'
 const bagIntro = '/bag/'
 const data = await loadKnowledge()
-const general = (await publicBriefs(data)).map(brief => ({
-  ...brief, href: `/knowledge/${brief.slug}/`, title: brief.label || brief.title,
-  category: brief.topic_id === 'household-emergency-preparedness' || brief.id === 'K-008'
-    ? 'life' : 'organizations',
+const approved = await publicBriefs(data)
+const general = approved.filter(isHouseholdBrief).map(brief => ({
+  ...brief, href: `/knowledge/${brief.slug}/`, title: brief.label || brief.title, category: 'life',
 }))
+// Vite copies the old pre-rendered archive. Strip those pages from the actual
+// deployment while retaining the reviewed manuscripts and historical snapshots.
+const excluded = new Set([...Object.keys(retired), ...approved.filter(brief => !isHouseholdBrief(brief)).map(brief => brief.slug)])
+const excludedPaths = new Set([...excluded].map(slug => `/knowledge/${slug}/`))
+for (const path of excludedPaths) await rm(new URL('.' + path, dist), { recursive: true, force: true })
 const items = (await approvedBagArticles()).map(item => ({ ...item, category: 'bag' }))
 const all = [...general, ...items]
 const visibleBagTerm = text => text.replace(/비상가방|(?<!생존)가방/g, '생존가방')
@@ -38,8 +43,6 @@ for (const entry of all) {
     entry.updated_at = guide.modified
   }
 }
-const life = general.filter(page => page.category === 'life')
-const organizations = general.filter(page => page.category === 'organizations')
 const dates = all.flatMap(page => [page.published_at, page.updated_at, page.publishedAt]).filter(Boolean).sort()
 const edition = dates.at(-1)
 const checkedMonth = Number(edition.slice(5, 7))
@@ -59,7 +62,7 @@ const documentIcon = glyph('M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6')
 const mainNav = `<header class="site-header"><div class="shell"><a class="wordmark" href="/" aria-label="${SITE_NAME} 홈"><span class="brandmark">${shield}</span>${SITE_NAME}</a>
 <nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}</nav></div></header>`
 const footer = `<footer class="site-footer"><div class="shell">
-${titleLink(organizationPath, '단체·시설 운영')}${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
+${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
 const css = ['theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
@@ -113,15 +116,12 @@ await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCR
     `<a class="tool-card" href="${esc(href)}"><span class="tool-icon">${glyph(icon)}</span><div><h2>${title}</h2><p>${why}</p></div><span class="card-cta">바로 시작 <span aria-hidden="true">›</span></span></a>`).join('')}</div></section>
 <p class="trust-strip">공식 자료 기준 · <time datetime="${edition}">${checkedMonth}월 갱신</time> · 생존가방 기록은 내 휴대폰·PC 브라우저에만 저장돼요.</p>
 ${searchBox}
-<section class="section">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 전체 보기')}${rowList(life)}</section>
+<section class="section">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 전체 보기')}${rowList(general)}</section>
 <section class="section">${heading('items', '물품 가이드', bagPath, '물품 가이드 전체 보기')}${rowList(items.slice(0, 5))}</section>` }))
 await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 지식', description: '공식 자료를 바탕으로 정리한 생활 속 재난 대비 가이드입니다.',
   body: `<h1>생존 지식</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '생활 대비')}${titleLink(bagPath, '물품 가이드')}</nav>
-<section class="section">${heading('life', '생활 대비')}${rowList(life)}</section>
-<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items)}</section><p class="minor-links">${titleLink(organizationPath, '단체·시설 운영 자료')}</p>` }))
-await write('knowledge/organizations/index.html', page({ path: organizationPath, title: '단체·시설 운영', category: 'organizations',
-  description: '소규모 조직과 시설이 비상운영을 준비할 때 참고할 자료 모음입니다.',
-  body: `<h1>단체·시설 운영</h1><p class="lead">공동체와 조직의 비상운영 준비 자료를 한곳에 모았습니다.</p><div class="section">${rowList(organizations)}</div>` }))
+<section class="section">${heading('life', '생활 대비')}${rowList(general)}</section>
+<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items)}</section>` }))
 await write('knowledge/bag/index.html', page({ path: bagPath, title: '물품 가이드', category: 'bag',
   description: '생존가방 물품의 선택·사용·점검 가이드입니다.',
   body: `<h1>물품 가이드</h1><p class="lead">왜 필요한지, 어떻게 고르고 점검하는지 물품별로 확인하세요.</p>${searchBox}<div class="section">${rowList(items)}</div>` }))
@@ -164,16 +164,19 @@ function relatedEntries(entry) {
 }
 
 for (const entry of all.filter(entry => guides[entry.id])) {
-  const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guides[entry.id]
+  const guide = guides[entry.id]
+  const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guide
+  const glance = guideVisuals(guide, entry.article ? `${bagApp}?catalog=${entry.id}&record=1` : null)
+  const checklistInGlance = guide.visuals?.some(panel => panel.type === 'checklist')
   const workbook = entry.tools?.find(tool => tool.path.endsWith('.xlsx'))
   if (entry.id === 'K-002' && !workbook) throw new Error('K-002 workbook is required')
   const download = workbook ? `<div class="actions" id="재고표"><a class="btn primary" href="${esc(workbook.path)}" download data-metric="inventory-download">비상용품 재고표 받기 (.xlsx)</a><a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
   const bagCta = entry.article ? `<section class="bag-article-cta"><h2>이 물품을 직접 준비하고 관리하려면?</h2><a class="btn primary" href="${bagApp}?catalog=${entry.id}">내 생존가방에 기록하기</a></section>` : ''
   const sources = (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
   const sourceScope = entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
-  const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>
+  const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
 <section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>
-<section id="checklist" class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
+<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
 ${download}${bagCta}
 ${entry.id === 'K-003' ? '<p class="actions"><a class="btn primary" href="/tools/family-contact-card/">우리 가족 비상연락 카드 만들기</a></p>' : ''}
@@ -181,7 +184,7 @@ ${entry.id === 'K-003' ? '<p class="actions"><a class="btn primary" href="/tools
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
-    description: entry.summary, klass: 'article-shell', extra: workbook ? metricScript : '',
+    description: entry.summary, klass: 'article-shell', extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
     structured: articleSchemas(entry, entry.published_at || entry.publishedAt, entry.updated_at),
     body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + content }))
 }
@@ -205,7 +208,7 @@ for (const brief of general.filter(entry => !guides[entry.id])) {
   if (!datePublished || !dateModified) metadataGaps.push([brief.id, !datePublished && 'datePublished', !dateModified && 'dateModified'].filter(Boolean))
   await write(path, page({ path: brief.href, title: brief.title, description: brief.meta_description, category: brief.category, klass: 'article-shell',
     structured: articleSchemas({ ...brief, originalTitle }, datePublished, dateModified),
-    body: crumb(brief, brief.category === 'organizations' ? organizationPath : '/knowledge/', CATEGORIES[brief.category].name) +
+    body: crumb(brief, '/knowledge/', CATEGORIES[brief.category].name) +
       `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, dateModified)}${related(choices)}</article>` }))
 }
 
@@ -292,7 +295,7 @@ const searchIndex = [
 await write('barodaebi/search-index.json', JSON.stringify(searchIndex))
 const oldSiteMap = await read('sitemap.xml')
 const previousPaths = [...oldSiteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, href]) => new URL(href).pathname)
-const paths = [...new Set([...previousPaths, '/tools/family-contact-card/', organizationPath, ...pages.map(([path]) => path)])]
+const paths = [...new Set([...previousPaths.filter(path => !excludedPaths.has(path)), '/tools/family-contact-card/', ...pages.map(([path]) => path)])]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
 const articleLastmod = new Map(all.map(entry => [entry.href, date(entry.updated_at || entry.published_at || entry.publishedAt)]))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)
@@ -308,9 +311,19 @@ if (process.env.CF_PAGES === '1') {
   }))
   await write('_redirects', '/operator /operator-status/ 200\n/operator/* /operator-status/ 200\n')
 } else {
-  await write('_redirects', '/operator / 200\n/operator/* / 200\n')
+  await write('410.html', gonePage)
+  const rules = []
+  for (const [slug, to] of Object.entries(retired)) {
+    for (const suffix of ['', '/index.html']) {
+      rules.push(`/knowledge/${slug}${suffix} ${to || '/410.html'} ${to ? 301 : 410}!`)
+    }
+  }
+  await write('_redirects', [...rules, '/operator / 200', '/operator/* / 200', ''].join('\n'))
 }
-await write('_routes.json', JSON.stringify({ version: 1, include: ['/', '/api/metrics/*'], exclude: [] }))
+const retiredFunctionPaths = Object.keys(retired).flatMap(slug =>
+  ['', '/', '/index.html'].map(suffix => `/knowledge/${slug}${suffix}`)
+)
+await write('_routes.json', JSON.stringify({ version: 1, include: ['/', '/api/metrics/*', ...retiredFunctionPaths], exclude: [] }))
 await write('_headers', `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -324,4 +337,4 @@ await write('_headers', `/*
   X-Robots-Tag: noindex, nofollow, noarchive
 `)
 await write('barodaebi/ads-config.js', `export const ADS_ENABLED = ${ADS_ENABLED === true};\n`)
-console.log(JSON.stringify({ publicPaths: paths.length, general: general.length, organizations: organizations.length, items: items.length, metadataGaps }))
+console.log(JSON.stringify({ publicPaths: paths.length, general: general.length, retiredArticles: excluded.size - 1, items: items.length, metadataGaps }))

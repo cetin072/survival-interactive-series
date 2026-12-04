@@ -1,4 +1,5 @@
 import test from 'node:test'
+import workerPolicy from '../../../knowledge/automation/worker-policy.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -242,7 +243,7 @@ test('Reader backfill keeps chronicle identity and does not collide across books
 
 test('semantic context is compact and bounded', () => {
   const data = { candidates: [], briefs: [], topics: [], config: { publication_mode: 'AUTO_LOW_RISK_SHADOW', auto_publish_enabled: false } }
-  const context = buildSemanticContext({ jobType: 'FRESH_BRIEF', source: { kind: 'PUBLIC_ARCHIVE', ref: sourceRef, sha256: sourceSha }, target: { brief_id: 'K-011', candidate_id: 'KC-test' }, existingKnowledge: data, policy: { version: 2, editorial_spec_ref: 'docs/spec.md', research_policy: { minimum_authoritative_sources_per_brief: 2 }, candidate_policy: { allowed_auto_risk_domains: [], high_risk_domains: [] } }, excerpt: 'x'.repeat(8000) })
+  const context = buildSemanticContext({ jobType: 'FRESH_BRIEF', source: { kind: 'PUBLIC_ARCHIVE', ref: sourceRef, sha256: sourceSha }, target: { brief_id: 'K-011', candidate_id: 'KC-test' }, existingKnowledge: data, policy: { version: 2, editorial_spec_ref: 'docs/spec.md', research_policy: { minimum_authoritative_sources_per_brief: 2 }, candidate_policy: workerPolicy.candidate_policy }, excerpt: 'x'.repeat(8000) })
   assert.equal(context.source.excerpt.length, 5000)
   assert.equal(context.policy.publication_mode, 'AUTO_LOW_RISK_SHADOW')
 
@@ -261,7 +262,7 @@ test('semantic context is compact and bounded', () => {
     },
     target: { brief_id: 'K-011', candidate_id: 'KC-reader-test' },
     existingKnowledge: data,
-    policy: { version: 2, editorial_spec_ref: 'docs/spec.md', research_policy: { minimum_authoritative_sources_per_brief: 2 }, candidate_policy: { allowed_auto_risk_domains: [], high_risk_domains: [] } },
+    policy: { version: 2, editorial_spec_ref: 'docs/spec.md', research_policy: { minimum_authoritative_sources_per_brief: 2 }, candidate_policy: workerPolicy.candidate_policy },
     excerpt: 'reader',
   })
   assert.equal(readerContext.source.reader_book_sha256, '3'.repeat(64))
@@ -270,9 +271,27 @@ test('semantic context is compact and bounded', () => {
     source: { kind: 'PUBLIC_READER', ref: 'archive/content/stories/C03-AFTERFALL/BOOK.json#ch-1', sha256: '1'.repeat(64), chapter_id: 'ch-1', chapter_sha256: '1'.repeat(64), reader_book_ref: 'archive/content/stories/C03-AFTERFALL/BOOK.json', refs: ['public/ref'], hashes: ['2'.repeat(64)] },
     target: { brief_id: 'K-011', candidate_id: 'KC-reader-test' },
     existingKnowledge: data,
-    policy: { version: 2, editorial_spec_ref: 'docs/spec.md', research_policy: { minimum_authoritative_sources_per_brief: 2 }, candidate_policy: { allowed_auto_risk_domains: [], high_risk_domains: [] } },
+    policy: { version: 2, editorial_spec_ref: 'docs/spec.md', research_policy: { minimum_authoritative_sources_per_brief: 2 }, candidate_policy: workerPolicy.candidate_policy },
     excerpt: 'reader',
   }), /SEMANTIC_READER_BOOK_SHA_REQUIRED/)
+})
+
+test('current jobs accept household packages and exclude institutional candidates even on the human-review path', () => {
+  const audience = workerPolicy.candidate_policy.audience
+  const job = { ...baseJob, semantic_context: { ...baseJob.semantic_context, policy: { audience } } }
+  for (const decision of ['BRIEF_READY', 'HUMAN_REVIEW']) {
+    const result = packageResult(decision)
+    result.candidate.audience = audience.target
+    result.candidate.topic_id = result.brief.topic_id = audience.allowed_topic_ids[0]
+    assert.equal(validateSemanticResult(job, result).decision, decision)
+    result.candidate.audience = 'facility_operator'
+    assert.throws(() => validateSemanticResult(job, result), /SEMANTIC_HOUSEHOLD_AUDIENCE_REQUIRED/)
+    result.candidate.audience = audience.target
+    result.candidate.topic_id = result.brief.topic_id = 'community-continuity-roles'
+    assert.throws(() => validateSemanticResult(job, result), /SEMANTIC_HOUSEHOLD_AUDIENCE_REQUIRED/)
+  }
+  assert.equal(validateSemanticResult(job, { version: 'knowledge-semantic-result-v1', job_id: job.job_id,
+    decision: 'HOLD', code: 'OUTSIDE_HOUSEHOLD_AUDIENCE', note: '기관 교대근무 편성' }).decision, 'HOLD')
 })
 
 test('result contract binds BRIEF_READY and HUMAN_REVIEW packages to one job and reserved target', () => {

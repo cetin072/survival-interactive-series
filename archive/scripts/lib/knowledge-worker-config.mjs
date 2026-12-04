@@ -7,6 +7,10 @@ export const SUPPORTED_PROVIDERS = Object.freeze(['CHATGPT_SCHEDULED', 'OPENAI_A
 export function validateWorkerPolicy(policy) {
   fail(policy?.version === 2, 'worker policy version')
   fail(policy.worker_enabled === true, 'worker must be enabled')
+  const audience = policy.candidate_policy?.audience
+  fail(audience?.target === 'household_or_individual' && audience.out_of_scope === 'HOLD'
+    && Array.isArray(audience.allowed_topic_ids) && audience.allowed_topic_ids.length > 0
+    && typeof audience.selection_rule === 'string' && audience.selection_rule.length > 0, 'household candidate audience')
   const d = policy.dispatcher
   fail(d?.trigger_interval_hours === 6, 'dispatcher trigger interval must be 6 hours')
   fail(d.timezone === 'Asia/Seoul', 'dispatcher timezone')

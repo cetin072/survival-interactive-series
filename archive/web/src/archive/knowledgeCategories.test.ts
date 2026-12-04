@@ -3,14 +3,12 @@ import { groupKnowledge } from './knowledgeCategories'
 import { publishedKnowledgeGuides, type KnowledgeGuide } from './knowledgeGuide'
 
 describe('STEP 3-2 public Knowledge shelf', () => {
-  it('preserves four core categories while allowing new topics in other', () => {
+  it('shows occupied household categories while allowing new topics in other', () => {
     const groups = groupKnowledge(publishedKnowledgeGuides)
     // Automation C keeps publishing: category identity stays fixed, counts don't.
     expect(groups.filter((group) => group.id !== 'other').map((group) => [group.id, group.label])).toEqual([
       ['household', '생활 대비'],
-      ['information', '연락·정보'],
       ['evacuation', '대피·이동'],
-      ['community', '공동 대응'],
     ])
     expect(groups.every((group) => group.guides.length > 0)).toBe(true)
     const ids = groups.flatMap((group) => group.guides.map((guide) => guide.id))

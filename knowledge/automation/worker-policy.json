@@ -19,6 +19,15 @@
     }
   },
   "candidate_policy": {
+    "audience": {
+      "target": "household_or_individual",
+      "allowed_topic_ids": [
+        "household-emergency-preparedness",
+        "evacuation-decision-planning"
+      ],
+      "out_of_scope": "HOLD",
+      "selection_rule": "가정·개인이 직접 할 수 있는 준비와 판단만 후보로 삼는다. 기관에 문의하거나 대피소를 이용하는 개인 질문은 포함한다. 기관·단체가 인력·물자·시설·권한을 운영하는 질문만 남으면 후보를 만들지 않고 HOLD한다."
+    },
     "auto_candidate_risk_level": "LOW",
     "allowed_auto_risk_domains": [
       "GENERAL_PREPAREDNESS",
