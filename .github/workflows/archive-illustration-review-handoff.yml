@@ -1,11 +1,7 @@
 name: Apply Automation B review handoff
 
 on:
-  push:
-    branches:
-      - automation-b-review-handoff
-    paths:
-      - 'archive/automation/runtime/illustration-review-handoff.json'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,7 +12,7 @@ concurrency:
 
 jobs:
   apply:
-    if: github.repository == 'cetin072/survival-interactive-series'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

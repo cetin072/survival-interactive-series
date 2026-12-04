@@ -1,15 +1,7 @@
 name: Consume Knowledge human review
 
 on:
-  schedule:
-    # Keep the approval-to-action window short without adding Netlify Production deploys.
-    - cron: '17 * * * *'
   workflow_dispatch:
-    inputs:
-      review_item_id:
-        description: 'Exact approved review item; empty uses the existing scheduled queue'
-        type: string
-        required: false
 
 permissions:
   contents: write
@@ -22,6 +14,7 @@ concurrency:
 
 jobs:
   consume:
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

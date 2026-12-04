@@ -2,11 +2,6 @@ name: Finalize Automation B illustration
 
 on:
   workflow_dispatch:
-    inputs:
-      job_id:
-        description: Exact Automation B render job id
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -19,7 +14,7 @@ concurrency:
 
 jobs:
   finalize:
-    if: github.repository == 'cetin072/survival-interactive-series'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

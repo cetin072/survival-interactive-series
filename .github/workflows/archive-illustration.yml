@@ -2,24 +2,13 @@ name: Plan Archive illustrations
 
 on:
   workflow_dispatch:
-    inputs:
-      subjects:
-        description: Optional comma-separated subject IDs to plan (for example, the two guild warehouse subjects)
-        required: false
-        type: string
-  push:
-    branches: [main]
-    paths:
-      - archive/content/visuals/**/VISUALS.json
-      - archive/scripts/run-illustration-worker.mjs
-      - archive/scripts/lib/illustration-worker.mjs
-      - .github/workflows/archive-illustration.yml
 
 permissions:
   contents: read
 
 jobs:
   shadow-plan:
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
