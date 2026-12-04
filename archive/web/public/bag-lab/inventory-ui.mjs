@@ -1,4 +1,4 @@
-import {currentQuantity, shortage} from './logic.mjs';
+import {currentQuantity, shortage, dayDifference, localToday} from './logic.mjs';
 import {DATE_TYPES} from './personal.mjs';
 import {inspectionDate} from './inspection.mjs';
 import {publishedKnowledgeForItem} from './knowledge-links.mjs';
@@ -16,15 +16,21 @@ function checks(item,status) {
   const batch=status?.batch;
   return '<div class="actions check-actions">'+action(item,'check','확인했어요',batch,!batch)+action(item,'replace','교체했어요',batch,!batch)+'</div>';
 }
-export function taskRow({item,status}) {
-  return `<article class="task-row"><h3><button type="button" class="task-name" data-focus="${esc(item.id)}">${esc(item.name)} · ${status.batch.quantity}${esc(item.unit)}</button></h3>${statusText(status)}${checks(item,status)}</article>`;
+export function calendarAction(item, batch) {
+  if (!batch || globalThis.BagAndroidNotificationDriver) return '';
+  return action(item,'calendar','캘린더에 점검 추가',batch);
 }
-export function itemCard({item,status},bag) {
+export function taskRow({item,status}) {
+  return `<article class="task-row"><h3><button type="button" class="task-name" data-focus="${esc(item.id)}">${esc(item.name)} · ${status.batch.quantity}${esc(item.unit)}</button></h3>${statusText(status)}${checks(item,status)}${calendarAction(item,status.batch)}</article>`;
+}
+export function itemCard({item,status},bag,today=localToday()) {
   const gap=shortage(item), total=currentQuantity(item);
   const batches=item.batches.map((b,i)=>{
     const draft=b.id.startsWith('draft-')&&!b.quantity;
     const next=inspectionDate(b,bag);
-    return `<div class="batch-row"><strong>${draft?'준비 초안':'묶음 '+(i+1)} · ${b.quantity}${esc(item.unit)}</strong><span>${b.packedAt?'넣은 날 '+b.packedAt:'넣은 날 미기록'}</span><span>${b.markedUntil?esc(DATE_TYPES[b.dateType])+' '+b.markedUntil:'표시기한 없음'}</span><span class="${draft?'draft-note':''}">${draft?'첫 점검 예정일: ':'다음 점검 '}${next??'미기록'}</span>${b.lastCheckedAt?'<span>마지막 확인 '+b.lastCheckedAt+'</span>':''}</div>`;
+    const age=b.packedAt ? dayDifference(today,b.packedAt) : null;
+    const elapsed=age>0 ? ' · '+age+'일 전' : '';
+    return `<div class="batch-row"><strong>${draft?'준비 초안':'묶음 '+(i+1)} · ${b.quantity}${esc(item.unit)}</strong><span>${b.packedAt?'넣은 날 '+b.packedAt+elapsed:'넣은 날 미기록'}</span><span>${b.markedUntil?esc(DATE_TYPES[b.dateType])+' '+b.markedUntil:'표시기한 없음'}</span><span class="${draft?'draft-note':''}">${draft?'첫 점검 예정일: ':'다음 점검 '}${next??'미기록'}</span>${b.lastCheckedAt?'<span>마지막 확인 '+b.lastCheckedAt+'</span>':''}${b.quantity?calendarAction(item,b):''}</div>`;
   }).join('');
   const guide=publishedKnowledgeForItem(item);
   const menu=[

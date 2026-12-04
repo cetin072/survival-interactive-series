@@ -1,8 +1,9 @@
+import {inspectionCalendar, suggestedDay} from './calendar.mjs';
 import {registerBagPwa} from './pwa.mjs';
 import {initializeBagReminders,saveBagWithReminders,refreshBagReminders} from './reminder-ui.mjs';
 import {shortage,dayDifference,localToday} from './logic.mjs';
-import {itemStatus, compareStatus, checkBatch, replaceBatch} from './inspection.mjs';
-import {itemCard, taskRow, escapeHtml as esc} from './inventory-ui.mjs';
+import {batchStatus, itemStatus, compareStatus, checkBatch, replaceBatch} from './inspection.mjs';
+import {itemCard, taskRow, calendarAction, escapeHtml as esc} from './inventory-ui.mjs';
 import {CATEGORIES,DATE_TYPES,MAX_BACKUP_BYTES,newId,newBatch,upsertItem,removeItem,removeBatch,stockChange,backupText,parseBackup,validateBag} from './personal.mjs';
 import {readBag,readPreviousBag,readRawRecord} from './storage.mjs';
 import {GROUPS,CATALOG,targetFor,seedFor,entryStatus,catalogProgress} from './catalog.mjs';
@@ -71,10 +72,11 @@ function draw(){
   const next=rows.find(row=>row.status?.due);
   $('next-check').textContent=tasks.length?'':('지금 확인할 물품이 없어요.'+(next?` 다음 점검: ${next.item.name} · ${next.status.due}(${dayDifference(next.status.due,today)}일 후)`:' 다음 점검 일정이 미기록이에요.'));
   $('next-check').hidden=!!tasks.length;
+  $('next-calendar').innerHTML=!tasks.length && next ? calendarAction(next.item,next.status.batch) : '';
   drawCatalog(bag);drawPresets();
   $('lead-note').textContent=`교체 검토일: 표시기한 ${bag.rotationLeadDays}일 전 · 기본 점검 주기 ${bag.inspectionMonths??6}개월`;
   const chosen=filter==='soon'?tasks:filter==='short'?rows.filter(({item})=>shortage(item)>0):rows;
-  $('item-list').innerHTML=chosen.map(row=>itemCard(row,bag)).join('')||'<div class="items-empty">해당하는 물품이 없습니다.</div>';
+  $('item-list').innerHTML=chosen.map(row=>itemCard(row,bag,today)).join('')||'<div class="items-empty">해당하는 물품이 없습니다.</div>';
   document.querySelectorAll('.filters [data-filter]').forEach(el=>{const active=el.dataset.filter===filter;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active));});
   readiness();document.querySelectorAll('[data-empty]').forEach(el=>{el.disabled=true;});
 }
@@ -130,7 +132,18 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     title='내 물품 등록';submit='생존가방에 등록';itemId=newId();
     body=quickFields(seed);
   }else if(mode==='replace'){
-    title=item.name+' · 교체했어요';submit='교체 기록';body=expiryFields();
+    title=item.name+' · 교체했어요';submit='교체 기록';const batch=item.batches.find(b=>b.id===batchId && b.quantity>0);
+    if(!batch)throw new Error('교체할 묶음을 찾지 못했어요.');
+    body='<p class="form-help">이 묶음 '+batch.quantity+esc(item.unit)+' 전체를 새 물품으로 교체해요. 새 제품에 적힌 날짜를 입력하세요.</p>'+expiryFields();
+  }else if(mode==='calendar'){
+    const batch=item.batches.find(b=>b.id===batchId && b.quantity>0);
+    if(!batch)throw new Error('일정을 만들 묶음을 찾지 못했어요.');
+    const day=suggestedDay(batchStatus(batch,base.bag,localToday()).due);
+    title='캘린더에 점검 추가';submit='일정 파일 받기';
+    body='<p>'+esc(item.name)+' · '+batch.quantity+esc(item.unit)+'</p>'+
+      field('점검 날짜','eventDate','date',day,'required min="'+localToday()+'" max="2099-12-31"')+
+      field('알림 시간 (기기 시간)','eventTime','time','09:00','required')+
+      '<p class="form-help">받은 파일을 캘린더로 가져오세요. 물품 이름이 일정 제목에 들어가요. 알림 수신은 캘린더 설정을 따르며, 등록한 일정은 생존가방에서 교체해도 자동으로 바뀌지 않아요.</p>';
   }else if(mode==='edit'){
     const draft=item;
     title='물품 수정';submit='변경 저장';
@@ -189,6 +202,17 @@ function candidate(){
 }
 $('editor-form').addEventListener('submit',async event=>{
   event.preventDefault();if(busy||!$('editor-form').reportValidity())return;
+  if(mode==='calendar'){
+    try{
+      const item=editBase.bag.items.find(i=>i.id===itemId);
+      const batch=item.batches.find(b=>b.id===activeBatchId);
+      const {eventDate,eventTime}=$('editor-form').elements;
+      const content=inspectionCalendar({item,batch,date:eventDate.value,time:eventTime.value});
+      await download(content,'bag-check-'+eventDate.value+'.ics','text/calendar');
+      $('editor').close();message('점검 일정 파일을 받았어요. 캘린더에서 가져와 알림을 확인해 주세요.');
+    }catch(error){$('editor-error').textContent=error.message;$('editor-error').hidden=false;}
+    return;
+  }
   busy=true;readiness();$('editor-error').hidden=true;message('기기에 저장 중입니다. 창을 닫지 마세요.');
   try{
     const next=candidate();record=await saveBagWithReminders(next,editBase.revision);
@@ -222,9 +246,9 @@ $('editor-body').addEventListener('input',event=>{
 });
 $('editor').addEventListener('cancel',event=>{if(busy)event.preventDefault();});
 window.addEventListener('beforeunload',event=>{if(busy){event.preventDefault();event.returnValue='';}});
-async function download(content,name){
+async function download(content,name,mime='application/json'){
   if(globalThis.BagAndroidFileExport){await globalThis.BagAndroidFileExport(content,name);return;}
-  const url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
+  const url=URL.createObjectURL(new Blob([content],{type:mime+';charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 async function refresh(){
@@ -254,7 +278,7 @@ document.addEventListener('click',async event=>{
       const entry=CATALOG.find(e=>e.name===button.dataset.quick);
       const owned=entryStatus(entry,record.bag).item;
       if(owned){showScreen('inventory');openEditor('edit',owned.id);return;}
-      openEditor('add',null,null,record,quickSeed(entry));return;
+      openEditor('add',null,null,record,{...quickSeed(entry),target:1});return;
     }
     if(button.dataset.mode==='check'){
       const base=record,item=base.bag.items.find(i=>i.id===button.dataset.item);

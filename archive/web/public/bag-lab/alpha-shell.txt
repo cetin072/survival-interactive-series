@@ -45,7 +45,7 @@
         <p class="preset-note">추천 구성은 준비 목록입니다. 실제 보유 수량은 따로 확인하세요.</p>
 
       </section>
-<section id="today-card" class="first-card" hidden><div class="section-heading"><h2>오늘 확인할 물품</h2><button class="quiet-button" data-filter="soon" type="button">전체 보기</button></div><div id="upcoming-list"></div><p id="next-check" class="next-banner"></p></section>
+<section id="today-card" class="first-card" hidden><div class="section-heading"><h2>오늘 확인할 물품</h2><button class="quiet-button" data-filter="soon" type="button">전체 보기</button></div><div id="upcoming-list"></div><p id="next-check" class="next-banner"></p><div id="next-calendar"></div></section>
       <section class="status-section"><div class="status-top"><div><h1 id="bag-name">내 생존가방, <em>지금 상태.</em></h1></div></div>
         <div class="stats">
           <button class="stat" type="button" data-filter="all" data-ready disabled><span class="stat-label">관리하는 물품 </span><span class="stat-value"><span id="item-count">—</span><small>종</small></span></button>
@@ -105,7 +105,7 @@
           <summary>기한·수량·무게 관리 기준</summary>
           <p>준비 목록은 실제 보유량이 아닙니다. 주문한 물품도 실제 생존가방에 넣기 전까지 재고로 계산하지 않습니다. 표시기한·점검일이 같은 물품은 수량을 합치고, 조건이 다르면 묶음을 분리합니다.</p>
           <p>10·15·18kg은 제품의 실제 무게가 아니라 구성 선택을 돕는 참고값입니다. 추천 구성은 성인 1인용 시작 예시이며 개인 상태에 따라 수정해야 합니다.</p>
-          <p>첫 점검일은 앱의 관리 제안이며 실제 소비기한이나 식품 안전기준이 아닙니다. 식품·의약품은 제품에 표시된 날짜와 보관조건을 직접 확인하세요. 웹앱에서는 점검 목록과 즉시 테스트 알림을 이용할 수 있지만, 앱을 닫은 뒤 날짜별 자동 알림은 보내지 않습니다.</p>
+          <p>첫 점검일은 앱의 관리 제안이며 실제 소비기한이나 식품 안전기준이 아닙니다. 식품·의약품은 제품에 표시된 날짜와 보관조건을 직접 확인하세요. 웹앱에서는 점검 목록과 즉시 테스트 알림을 이용할 수 있지만, 앱을 닫은 뒤 날짜별 자동 알림은 보내지 않습니다. 웹에서 물품의 점검 일정을 파일로 받아 캘린더에 추가할 수 있어요.</p>
           <p>추천 목록의 인원 조절은 새 물품 목표 예시만 바꿉니다. 이미 기록된 재고·목표는 바뀌지 않습니다.</p>
           <p>공식 참고: <a href="https://www.mois.go.kr/frt/bbs/type002/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000530&amp;nttId=119828" target="_blank" rel="noopener noreferrer">행정안전부 비상시 국민행동요령</a> · <a href="https://old.safekorea.go.kr/idsiSFK/neo/main_m/chk/emergencySupplies.html" target="_blank" rel="noopener noreferrer">국민재난안전포털 비상용품</a>. 분류와 기본·선택 등급은 앱의 편집 가능한 예시이며 정부 인증이 아닙니다.</p>
         </details>
