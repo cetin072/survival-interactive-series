@@ -72,6 +72,9 @@ def card(page,name='간편식'):
     return page.locator('.personal-item').filter(has=page.get_by_role('heading',name=name,exact=True))
 
 def more_action(item,mode):
+    button=item.locator('[data-mode="'+mode+'"]')
+    if button.is_visible():
+        button.click();return
     menu=item.locator('.item-menu')
     if not menu.evaluate('e=>e.open'): menu.locator('summary').click()
     menu.locator('[data-mode="'+mode+'"]').click()
@@ -223,16 +226,14 @@ def check_batch_management(page):
     single-batch deletion requires confirmation and never removes the parent item."""
     original=stored(page)['bag']
     backup_before=backup(page)
-    more_action(card(page),'order')
-    page.locator('#editor [name="quantity"]').fill('1');confirm_save(page)
-    more_action(card(page),'put')
-    expect(page.locator('#editor legend')).to_have_text('추가할 물품')
-    fill_batch(page.locator('#editor [data-batch]'),1,'2028-03-31')
+    more_action(card(page),'refill')
+    page.locator('#editor [name="quantity"]').fill('1')
+    page.locator('#editor [name="markedUntil"]').fill('2028-03-31')
     confirm_save(page)
     food=stored(page)['bag']['items'][0]
     assert len(food['batches'])==3 and food['batches'][-1]['quantity']==3,'matching dates did not merge'
     undo_previous(page)
-    assert stored(page)['bag']['items'][0]['orderedQuantity']==1
+    assert stored(page)['bag']['items'][0]['orderedQuantity']==0
     apply_restore(page,backup_before)
     assert stored(page)['bag']==original,'recovery did not return original bag'
 
@@ -278,7 +279,7 @@ def check_preset_visibility(browser,width,base):
         page.locator('[data-nav="bag"]').click();expect(page.locator('#preset-panel')).to_be_hidden()
         page.locator('[data-nav="inventory"]').click()
         more_action(card(page,'가상 빈 재고 UI 시험품'),'delete')
-        page.locator('#editor [name="confirm"]').check();confirm_save(page)
+        confirm_save(page)
         page.locator('[data-nav="bag"]').click();expect(page.locator('#first-card')).to_be_visible();expect(page.locator('#preset-panel')).to_be_hidden()
         assert stored(page)['bag']['items']==[]
         print(f'PASS {width}px empty/registered-zero-stock/re-entry/reload/restore/undo/last deletion preset visibility; JSON v1/download MIME preserved',flush=True)
@@ -314,13 +315,10 @@ def run(browser,width,base):
     assert [b['quantity'] for b in food['batches']]==[2,2]
     assert after['revision']==before['revision']+1,'double submission wrote twice'
     expect(page.locator('#needs-count')).to_have_text('1')
-    more_action(card(page),'order')
-    page.locator('#editor [name="quantity"]').fill('2');confirm_save(page)
-    assert [b['quantity'] for b in stored(page)['bag']['items'][0]['batches']]==[2,2]
-    assert stored(page)['bag']['items'][0]['orderedQuantity']==2
     short_backup=backup(page)
-    more_action(card(page),'put')
-    fill_batch(page.locator('#editor [data-batch]'),2,'2028-03-31');no_overflow(page)
+    more_action(card(page),'refill')
+    page.locator('#editor [name="quantity"]').fill('2')
+    page.locator('#editor [name="markedUntil"]').fill('2028-03-31');no_overflow(page)
     if width==390: page.screenshot(path=str(REPORT/'alpha-mobile-refill.png'))
     confirm_save(page)
     check_batch_management(page)
@@ -376,7 +374,7 @@ def run(browser,width,base):
     prior_delete=stored(page)['bag']
     more_action(card(page),'delete');page.locator('#cancel').click()
     assert stored(page)['bag']==prior_delete
-    more_action(card(page),'delete');page.locator('#editor [name="confirm"]').check();confirm_save(page)
+    more_action(card(page),'delete');confirm_save(page)
     assert len(stored(page)['bag']['items'])==4
     undo_previous(page)
     assert stored(page)['bag']==prior_delete
@@ -444,6 +442,32 @@ def verify_preview(base,expected):
     from bag_side_remote import verify_remote
     return verify_remote(base,expected)
 
+def check_refill_flow(browser,base):
+    with browser.new_context(viewport={'width':390,'height':844}) as ctx:
+        page=ctx.new_page()
+        ready(page,address(base))
+        page.locator('[data-quick="생수"]').click()
+        expect(page.locator('[name="unitChoice"]').first).to_be_hidden()
+        page.get_by_role('button',name='수량 늘리기').click()
+        expect(page.locator('[name="quantity"]')).to_have_value('2')
+        page.get_by_role('button',name='수량 줄이기').click()
+        page.locator('[name="noExpiry"]').check()
+        confirm_save(page)
+        more_action(card(page,'생수 500mL'),'take')
+        expect(page.locator('#needs-count')).to_have_text('1')
+        page.locator('[data-nav="bag"]').click()
+        expect(page.locator('#refill-list')).to_contain_text('1병 부족')
+        page.locator('#refill-list [data-mode="refill"]').click()
+        confirm_save(page)
+        expect(page.locator('#refill-list')).to_be_empty()
+        page.reload()
+        expect(page.locator('#needs-count')).to_have_text('0')
+        item=stored(page)['bag']['items'][0]
+        assert item['target']==1 and sum(b['quantity'] for b in item['batches'])==1
+        for nav in ['inventory','settings','bag']:
+            page.locator(f'[data-nav="{nav}"]').click()
+            expect(page.locator('.site-home')).to_be_visible()
+
 def main():
     base=os.environ.get('BAG_LAB_BASE_URL','http://127.0.0.1:8924')
     expected=os.environ.get('BAG_LAB_EXPECTED_SHA');http=None
@@ -460,6 +484,7 @@ def main():
             if executable: kwargs['executable_path']=executable
             browser=p.chromium.launch(**kwargs)
             try:
+                check_refill_flow(browser,base)
                 for width in (320,390,1280):
                     check_preset_visibility(browser,width,base)
                     run(browser,width,base)

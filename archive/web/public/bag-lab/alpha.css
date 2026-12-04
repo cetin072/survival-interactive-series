@@ -347,9 +347,9 @@ footer{font-size:12px}
 .item-knowledge-link:focus-visible{outline:3px solid #ff955d;outline-offset:2px}
 
 /* Approved READY backpack: one asset for the app header and installed launch identity. */
-.top .mini-bag{width:72px;min-width:72px;height:72px;flex:none;transform:none;background:#142234 url('/bag-lab/icons/bag-ready-512.webp') center/contain no-repeat;border-radius:18px}
+.top .mini-bag{width:72px;min-width:72px;height:72px;flex:none;transform:none;background:transparent url('/barodaebi/brand/mark-app.svg') center/contain no-repeat;border-radius:18px}
 .top .mini-bag>*{display:none}
-.top .brand-symbol{background:#142234 url('/bag-lab/icons/bag-ready-512.webp') center/cover no-repeat;border-radius:9px}
+.top .brand-symbol{background:transparent url('/barodaebi/brand/mark-app.svg') center/cover no-repeat;border-radius:9px}
 .top .brand-symbol .ui-icon{visibility:hidden}
 @media(max-width:740px){.top .mini-bag{width:60px;min-width:60px;height:60px;transform:none}}
 
@@ -367,3 +367,35 @@ footer{font-size:12px}
 .item-tag.short,.item-number,.field input[type=date]{font-size:14px}
 
 .task-name{font:inherit;color:inherit;border:0;background:none;text-align:left;padding:4px 0;cursor:pointer}
+
+/* Inventory controls: one symbol and one short label per action. */
+.top .brand{font-size:clamp(20px,3vw,26px);margin:0;min-width:0;overflow-wrap:anywhere}
+.top .brand-symbol{flex:none}
+.site-home{display:inline-flex;align-items:center;min-height:44px;color:#263f59;font-weight:700;white-space:nowrap}
+.message:empty{display:none}
+.home-add{width:100%;min-height:48px;margin-bottom:12px;font-size:18px}
+.quick-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}
+.quick-chips button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:74px;font-size:16px}
+.quick-chips .ui-icon,.selected-item .ui-icon,.item-icon{width:24px;height:24px;color:#284b67}
+.quantity-step{display:flex;align-items:center;justify-content:center;gap:8px}
+.quantity-step .field{text-align:center}
+.quantity-step input{width:82px;text-align:center;font-size:27px;font-weight:750;appearance:textfield}
+.quantity-step input::-webkit-inner-spin-button{appearance:none}
+.quantity-step button{min-width:46px;min-height:46px;border:1px solid #acbccd;background:white;color:#1a344f;font-size:24px}
+.selected-item,.refill-row strong,.item-head h3{font-size:20px;overflow-wrap:anywhere}
+.item-icon{vertical-align:middle}
+.refill-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #d7e1eb}
+.refill-row div{flex:1;min-width:0}.refill-row span{display:block;color:#923c13;font-weight:700}
+.refill-row b{font-size:22px;font-variant-numeric:tabular-nums}
+.refill-row button,.task-row button,.personal-item button,.primary-action{font-size:16px;min-height:44px}
+.next-banner#next-check{color:#24384d;border:0;padding-top:4px}
+.stats .stat-value{font-size:28px}.stats .stat-label{font-size:14px}
+
+.stock-actions{display:flex;align-items:center;gap:.5rem;margin-block:.65rem}
+.stock-actions button{min-height:44px;font-size:1rem}
+.stock-actions [data-mode="pack"]{background:var(--ink,#172f49);color:white}
+.stock-actions [data-mode="delete"]{margin-inline-start:auto}
+.clear-bag{justify-self:end}
+.item-menu summary{cursor:pointer}
+
+.empty-bag-title{display:flex;align-items:center;gap:12px}

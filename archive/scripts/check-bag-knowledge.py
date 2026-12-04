@@ -37,8 +37,8 @@ def main():
             response=page.goto(url(item['href']),wait_until='networkidle')
             assert response.status==200,item
             expect(page.locator('h1')).to_have_text(item['title'])
-            expect(page.get_by_role('heading',name='지금 바로 할 일')).to_be_visible()
-            expect(page.get_by_role('heading',name='이 물품을 직접 준비하고 관리하려면?')).to_be_visible()
+            expect(page.locator('#checklist')).to_be_visible()
+            expect(page.get_by_role('heading',name='이 물품을 직접 준비하고 관리하려면?')).to_have_count(0)
             assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://barodaebi.pages.dev'+item['href']
             assert page.locator('meta[name="robots"]').get_attribute('content')=='index,follow'
             if preview:assert 'noindex' in response.headers.get('x-robots-tag','')
@@ -51,7 +51,7 @@ def main():
             article=next(node for node in metadata if node['@type']=='Article')
             assert article['dateModified']==page.locator('time[data-date="modified"]').get_attribute('datetime'),item['id']
             from urllib.parse import urlsplit,parse_qs
-            link=page.locator('.bag-article-cta a[href*="catalog=guide-"]')
+            link=page.locator('main a[href*="catalog=guide-"]')
             assert link.count()==1,item
             destination=urlsplit(link.get_attribute('href') or '')
             assert destination.path in ('/bag-lab/alpha.html','/bag-lab/alpha'),destination
@@ -63,8 +63,10 @@ def main():
           # The article is discoverable without the app. Opening its CTA does not register stock.
           first=next(item for item in articles if item['id']=='guide-01')
           page.goto(url(first['href']),wait_until='networkidle')
-          page.locator('.bag-article-cta a').click()
+          page=landing.open_app(page,page.locator('.glance-record').click,width)
           expect(page.locator('[data-command="add"]').first).to_be_enabled()
+          expect(page.locator('#editor')).to_be_visible()
+          page.locator('#cancel').click()
           assert (landing.await_bag(page))['revision']==0
           # Use real V1 IDs and an arbitrary local item: only matching inventory gets the link.
           page.evaluate("""async()=>{
@@ -83,6 +85,7 @@ def main():
           assert page.locator('[data-owned-knowledge]').count()==2
           assert page.locator('[data-owned-knowledge]').nth(0).get_attribute('href')=='/knowledge/bag/waterproof-document-pouch/'
           assert page.locator('[data-owned-knowledge]').nth(1).get_attribute('href')=='/knowledge/bag/flashlight/'
+          page.locator('#item-custom-light .item-menu summary').click()
           with page.expect_popup() as opened:page.locator('[data-owned-knowledge]').nth(1).click()
           popup=opened.value;popup.wait_for_load_state('networkidle')
           expect(popup.locator('h1')).to_contain_text('손전등')
@@ -108,7 +111,7 @@ def main():
             expect(page.locator('#editor-title')).to_have_text('물품 수정')
             assert landing.await_bag(page)==before
             page.locator('#cancel').click()
-            with browser.new_context(locale='ko-KR') as fresh:
+            with browser.new_context(locale='ko-KR',viewport={'width':width,'height':844}) as fresh:
               article=fresh.new_page()
               article.goto(torch,wait_until='networkidle')
               article.locator('.glance-record').click()

@@ -204,8 +204,8 @@
     .preset {transition:none}
     .preset:hover {transform:none}
   }
-  .preview-art .bag-illustration {position:absolute;background:#142234 url('/bag-lab/icons/bag-ready-512.webp') center/contain no-repeat;border-radius:22px;top:56px;left:30px;width:164px;height:174px}
-  .bag-masthead .bag-brand .brand-symbol {background:#142234 url('/bag-lab/icons/bag-ready-512.webp') center/cover no-repeat;border-radius:9px}
+  .preview-art .bag-illustration {position:absolute;background:transparent url('/barodaebi/brand/mark-app.svg') center/contain no-repeat;border-radius:22px;top:56px;left:30px;width:164px;height:174px}
+  .bag-masthead .bag-brand .brand-symbol {background:transparent url('/barodaebi/brand/mark-app.svg') center/cover no-repeat;border-radius:9px}
   .bag-masthead .bag-brand .brand-symbol .icon {visibility:hidden}
   @media(max-width:640px){
     .preview-art .bag-illustration {top:42px;left:14px;width:155px;height:155px}

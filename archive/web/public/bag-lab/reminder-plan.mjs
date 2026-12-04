@@ -1,15 +1,12 @@
 import {validateBag} from './personal.mjs';
-import {nextAction,localToday,dayDifference} from './logic.mjs';
+import {localToday,dayDifference} from './logic.mjs';
 import {validateReminderSettings} from './reminder-storage.mjs';
-// Adapt BAG batches to existing nextAction: no new expiry/stock judgement engine.
+import {inspectionSchedule} from './inspection.mjs';
 export function bagReminderPlan(raw,settings,now=new Date()){
   const bag=validateBag(raw),options=validateReminderSettings(settings),groups=new Map();
   for(const item of bag.items)for(const batch of item.batches){
     if(batch.quantity===0)continue; // Includes presets: draft never means physical stock.
-    const one={...item,batches:[batch],nextInspection:batch.nextInspection};
-    const rotation=nextAction({...one,nextInspection:null},bag.rotationLeadDays);
-    const inspection=nextAction({...one,batches:[]},bag.rotationLeadDays);
-    for(const task of [inspection,rotation].filter(Boolean)){
+    for(const task of inspectionSchedule(batch,bag)){
       const key=JSON.stringify([item.id,task.due]);
       if(!groups.has(key))groups.set(key,{scheduleId:key,itemId:item.id,name:item.name,due:task.due,batchIds:[],kinds:[]});
       const group=groups.get(key);

@@ -56,9 +56,6 @@ def run(browser, width, height, base_url):
     assert page.locator('[data-action="remove-two"]').is_disabled(),"double-tap must be disabled"
     page.locator('.filters [data-filter="short"]').click()
     assert page.locator(".item").count()==1 and "간편식" in page.locator(".item").first.inner_text()
-    page.locator('[data-action="ordered-two"]').click()
-    assert page.locator("#flow-qty").inner_text()=="4 / 6개"
-    assert "부족" in page.locator("#needs-copy").inner_text() or page.locator("#needs-count").inner_text()=="1"
     page.locator('[data-action="put-two"]').click()
     assert page.locator("#flow-qty").inner_text()=="6 / 6개"
     assert page.locator("#needs-count").inner_text()=="0"

@@ -24,7 +24,7 @@ test('Public landing is indexable while personal inventory and unapproved drafts
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
   assert.equal((html.match(/<details>/g)||[]).length,3);
   assert.ok(html.includes('샘플 데이터 가상 시연'));
-  assert.ok(html.includes('앱을 열면 확인할 물품을 맨 위에 보여줘요. 앱을 닫아둔 동안에는 알림이 오지 않아요.'));
+  assert.ok(html.includes('웹에서 점검 일정을 파일로 받아 휴대폰이나 PC 캘린더에 추가할 수 있어요.'));
   assert.ok(html.includes('브라우저 데이터 삭제나 기기 교체'));
   assert.ok(html.includes('https://barodaebi.pages.dev/bag/'));
   assert.ok(html.includes('property="og:image" content="https://barodaebi.pages.dev/bag/share.png"'));
@@ -50,11 +50,11 @@ test('Public-facing copy is launch-ready, with no review disclaimers or false sh
   assert.ok(!shareRuntime.includes('data-bag-share-preview'));
 });
 
-test('Approved READY backpack is consistently used by landing, app header and PWA splash', async()=>{
+test('Approved bag mark is consistently used by landing, app header and PWA splash', async()=>{
   const appCss=await readFile(new URL('../../web/public/bag-lab/alpha.css',import.meta.url),'utf8');
   const landingCss=await readFile(new URL('../../web/public/bag/bag.css',import.meta.url),'utf8');
   const manifest=JSON.parse(await readFile(new URL('../../web/public/bag-lab/manifest.webmanifest',import.meta.url),'utf8'));
-  const logo='/bag-lab/icons/bag-ready-512.webp';
+  const logo='/barodaebi/brand/mark-app.svg';
   assert.ok(landingCss.includes(logo));
   assert.ok(landingCss.includes('.preview-art .bag-illustration'));
   assert.ok(appCss.includes(logo));
@@ -62,12 +62,12 @@ test('Approved READY backpack is consistently used by landing, app header and PW
   assert.equal(manifest.background_color,'#142234');
   assert.equal(manifest.icons[0].src,'/bag-lab/icons/bag-192.png');
   assert.deepEqual(manifest.icons.slice(1).map(icon=>[icon.src,icon.sizes,icon.type,icon.purpose]),
-    [[logo,'512x512','image/webp','any'],[logo,'512x512','image/webp','maskable']]);
+    [['/bag-lab/icons/bag-512.png','512x512','image/png','any'],['/bag-lab/icons/bag-maskable-512.png','512x512','image/png','maskable']]);
   const icon192=await readFile(new URL('../../web/public/bag-lab/icons/bag-192.png',import.meta.url));
   assert.equal(icon192.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(icon192.readUInt32BE(16),192);
   assert.equal(icon192.readUInt32BE(20),192);
-  const icon512=await readFile(new URL('../../web/public/bag-lab/icons/bag-ready-512.webp',import.meta.url));
-  assert.equal(icon512.toString('ascii',0,4),'RIFF');
-  assert.equal(icon512.toString('ascii',8,12),'WEBP');
+  const icon512=await readFile(new URL('../../web/public/bag-lab/icons/bag-512.png',import.meta.url));
+  assert.equal(icon512.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(icon512.readUInt32BE(16),512);
 });

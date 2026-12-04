@@ -51,3 +51,16 @@
 .plain-guide section[id] {scroll-margin-top:var(--sp-4)}
 #static-site .reader td,#static-site .reader th {overflow-wrap:anywhere}
 #static-site .bag-landing .step-number {color:var(--muted)}
+#static-site .home-heading + .site-search {margin-bottom:1rem}
+.situation-chips {flex-wrap:nowrap;overflow-x:auto;gap:.5rem;padding:3px 2px .4rem}
+.situation-chips a {flex:none;padding:.35rem .85rem;border:1px solid var(--line);border-radius:2rem;background:var(--surface);font-weight:650}
+.home-bag {display:grid;grid-template-columns:auto 1fr auto;gap:1.25rem;align-items:center;padding:1.5rem;border-radius:16px;background:var(--brand);color:white}
+.home-bag h2 {color:white;font-size:1.45rem;margin:0 0 .35rem}
+.home-bag p {margin:0;line-height:1.55;color:white}
+.home-bag .btn {background:white;color:var(--brand);border:0}
+.home-bag img {border-radius:14px}
+@media(max-width:640px) {
+  .home-bag {padding:1.1rem;gap:.8rem;grid-template-columns:auto 1fr}
+  .home-bag img {width:48px;height:48px}
+  .home-bag .btn {grid-column:1/-1}
+}

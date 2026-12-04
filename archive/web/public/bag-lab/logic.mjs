@@ -13,7 +13,7 @@ const BASE={
     {id:"wipes",name:"위생티슈",icon:"🧻",target:2,unit:"개",
       batches:[{id:"wipes-A",quantity:2,markedUntil:"2027-07-01"}]}
   ],
-  steps:{removed:false,ordered:false,replenished:false,snoozed:false},
+  steps:{removed:false,replenished:false,snoozed:false},
   lastAction:"샘플 생존가방의 품목 5종을 보고 있어요."
 };
 const DAY=24*60*60*1000;
@@ -77,10 +77,6 @@ export function changeDemo(state,action){
     batch.quantity-=2;
     next.steps.removed=true;
     next.lastAction="간편식 2개를 꺼냈어요. 부족한 2개를 실제 생존가방에 채워야 합니다.";
-  }else if(action==="ordered-two"){
-    if(!next.steps.removed||next.steps.ordered||next.steps.replenished)return state;
-    next.steps.ordered=true;
-    next.lastAction="주문은 했지만 아직 생존가방에 넣지 않았어요. 부족 수량은 그대로입니다.";
   }else if(action==="put-two"){
     if(!next.steps.removed||next.steps.replenished)return state;
     food.batches.push({id:"food-C",quantity:2,markedUntil:"2028-03-31"});

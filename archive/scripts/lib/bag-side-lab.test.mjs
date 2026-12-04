@@ -18,15 +18,9 @@ test("remove 2 -> shortage 2, cannot double subtract",()=>{
   assert.strictEqual(changeDemo(s,"remove-two"),s);
   assert.equal(currentQuantity(food(start)),6,"original state must stay immutable");
 });
-test("ordering is NOT a physical refill",()=>{
-  const s=changeDemo(changeDemo(createDemo(),"remove-two"),"ordered-two");
-  assert.equal(currentQuantity(food(s)),4);
-  assert.equal(shortage(food(s)),2);
-  assert.equal(s.steps.ordered,true);
-});
 test("physical refill preserves both old batch deadlines",()=>{
   const start=createDemo();
-  const s=changeDemo(changeDemo(changeDemo(start,"remove-two"),"ordered-two"),"put-two");
+  const s=changeDemo(changeDemo(start,"remove-two"),"put-two");
   assert.equal(currentQuantity(food(s)),6);
   assert.equal(shortage(food(s)),0);
   assert.deepEqual(food(s).batches.map(b=>[b.id,b.quantity,b.markedUntil]),[
@@ -70,9 +64,7 @@ test("physical shortage becomes first action even when its future label date is 
   const s=changeDemo(createDemo(),"remove-two");
   assert.equal(prioritizedItems(s)[0].id,"food");
   assert.equal(dashboardSummary(s,"2026-10-11").shortages,1);
-  const ordered=changeDemo(s,"ordered-two");
-  assert.equal(prioritizedItems(ordered)[0].id,"food");
-  const filled=changeDemo(ordered,"put-two");
+  const filled=changeDemo(s,"put-two");
   assert.equal(prioritizedItems(filled)[0].id,"light");
 });
 test("empty batches do not produce false future checks",()=>{

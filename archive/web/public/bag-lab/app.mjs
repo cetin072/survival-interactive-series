@@ -92,7 +92,6 @@ function draw(){
   $("flow-label").textContent=gap?"간편식 "+gap+"개 보충 필요":state.steps.replenished?"새 물품까지 기록했어요":"생존가방에 간편식 6개가 들어 있어요";
   $("demo-message").textContent=state.lastAction;
   document.querySelector('[data-action="remove-two"]').disabled=state.steps.removed;
-  document.querySelector('[data-action="ordered-two"]').disabled=!state.steps.removed||state.steps.ordered||state.steps.replenished;
   document.querySelector('[data-action="put-two"]').disabled=!state.steps.removed||state.steps.replenished;
   $("snooze-button").disabled=state.steps.snoozed;
 }

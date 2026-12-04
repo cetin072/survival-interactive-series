@@ -45,6 +45,9 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   // Old cohorts remain until no older client can request them. No other cache
   // namespace or inventory database is ever deleted by this worker.
   await self.clients.claim();
+  for (const key of await caches.keys()) {
+    if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+  }
 })()));
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
