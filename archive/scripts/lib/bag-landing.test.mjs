@@ -26,8 +26,8 @@ test('Public landing is indexable while personal inventory and unapproved drafts
   assert.ok(html.includes('샘플 데이터 가상 시연'));
   assert.ok(html.includes('웹앱을 닫은 뒤 날짜별 자동 알림은 제공하지 않습니다.'));
   assert.ok(html.includes('브라우저 데이터 삭제나 기기 교체'));
-  assert.ok(html.includes('https://survival-diary-archive.netlify.app/bag/'));
-  assert.ok(html.includes('property="og:image" content="https://survival-diary-archive.netlify.app/bag/share.png"'));
+  assert.ok(html.includes('https://barodaebi.pages.dev/bag/'));
+  assert.ok(html.includes('property="og:image" content="https://barodaebi.pages.dev/bag/share.png"'));
   const png=await readFile(new URL('../../web/public/bag/share.png',import.meta.url));
   assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(png.readUInt32BE(16),1200);

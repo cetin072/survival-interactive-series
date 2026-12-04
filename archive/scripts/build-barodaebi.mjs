@@ -20,6 +20,7 @@ const bagApp = '/bag-lab/alpha.html'
 const inventory = '/knowledge/emergency-supplies-inventory/'
 const bagPath = '/knowledge/bag/'
 const bagIntro = '/bag/'
+const contactCard = '/tools/family-contact-card/'
 const data = await loadKnowledge()
 const approved = await publicBriefs(data)
 const general = approved.filter(isHouseholdBrief).map(brief => ({
@@ -59,8 +60,19 @@ await write('barodaebi/theme.css', `:root{${styles};--cat-accent:var(--brand);--
 const glyph = path => `<svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="${path}"/></svg>`
 const shield = glyph('M12 3 4 6v5c0 4 3 8 8 10 5-2 8-6 8-10V6z M8.5 12l2.5 2.5 4.5-5')
 const documentIcon = glyph('M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6')
-const mainNav = `<header class="site-header"><div class="shell"><a class="wordmark" href="/" aria-label="${SITE_NAME} 홈"><span class="brandmark">${shield}</span>${SITE_NAME}</a>
-<nav aria-label="주 메뉴">${titleLink('/knowledge/', '생존 지식')}${titleLink(bagPath, '물품 가이드')}${titleLink(bagIntro, '생존가방')}</nav></div></header>`
+const navSections = [
+  ['/knowledge/', '생존 지식'], [bagPath, '물품 가이드'], [bagIntro, '생존가방'],
+]
+function mainNav(path) {
+  const current = path.startsWith(bagPath) ? bagPath : navSections.find(([href]) => path.startsWith(href))?.[0]
+  const link = ([href, label]) => {
+    const state = current === href ? ` aria-current="${path === href ? 'page' : 'location'}"` : ''
+    return `<a href="${href}"${state}>${label}</a>`
+  }
+  return `<header class="site-header"><div class="shell"><a class="wordmark" href="/" aria-label="${SITE_NAME} 홈"><span class="brandmark">${shield}</span>${SITE_NAME}</a>
+<nav aria-label="주 메뉴">
+${navSections.map(link).join('')}</nav></div></header>`
+}
 const footer = `<footer class="site-footer"><div class="shell">
 ${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
 const css = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">' + ['typography', 'theme', 'site-template-v1', 'site'].map(name =>
@@ -89,7 +101,7 @@ function page({ path, title, description, body, category = 'life', structured = 
 <meta property="og:site_name" content="${SITE_NAME}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}"><meta property="og:type" content="${structured ? 'article' : 'website'}">${css}${structured}${extra}
-</head><body data-category="${category}"><div id="static-site"><a class="skip" href="#main">본문 바로가기</a>${mainNav}
+</head><body data-category="${category}"><div id="static-site"><a class="skip" href="#main">본문 바로가기</a>${mainNav(path)}
 <main class="shell ${klass}" id="main">${unlinkArchive(body)}</main>${footer}</div></body></html>\n`
 }
 
@@ -179,7 +191,7 @@ for (const entry of all.filter(entry => guides[entry.id])) {
 <section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${checks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul></section>
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
 ${download}${bagCta}
-${entry.id === 'K-003' ? '<p class="actions"><a class="btn primary" href="/tools/family-contact-card/">우리 가족 비상연락 카드 만들기</a></p>' : ''}
+${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${related(relatedEntries(entry))}</article>`
@@ -233,29 +245,23 @@ for (const item of items.filter(entry => !guides[entry.id])) {
 }
 
 const bagOriginal = await read('bag/index.html')
-const bagBody = bagOriginal.match(/<main id="main">([\s\S]*?)<\/main>/)?.[1]
-if (!bagBody) throw new Error('Missing bag landing sections')
-const icons = bagOriginal.match(/<svg class="icon-sprite"[\s\S]*?<\/svg>/)?.[0] ?? ''
-const landing = bagBody.replaceAll(oldOrigin, BASE_URL)
-  .replace(/<p class="eyebrow">[^<]*<\/p>/, '')
-  .replace('ONE BAG.<br>ONE HABIT.', '생존가방 하나,<br>점검하는 습관.')
+const landing = bagOriginal.match(/<main id="main">([\s\S]*?)<\/main>/)?.[1]
+if (!landing) throw new Error('Missing bag landing content')
 await write('bag/index.html', page({ path: bagIntro, title: '나의 생존가방', category: 'bag',
-  description: '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.', klass: 'bag-landing',
+  description: '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.', klass: 'bag-landing bag-surface',
   extra: `<link rel="stylesheet" href="/bag/bag.css"><script type="module" src="/bag-lab/pwa.mjs"></script>
 <meta property="og:image" content="${BASE_URL}/bag/share.png"><meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="나의 생존가방">`,
-  body: icons + landing }))
+  body: landing }))
 const bagAlpha = await read('bag-lab/alpha.html')
 // Keep the styled online and offline BAG shell byte-identical.
 for (const name of ['theme.css', 'app.css', 'metrics.js']) {
   await copyFile(new URL('barodaebi/' + name, dist), new URL('bag-lab/barodaebi-' + name, dist))
 }
-const bagShare = await read('bag-lab/pwa.mjs')
-await write('bag-lab/pwa.mjs', bagShare.replaceAll(oldOrigin, BASE_URL).replace('나의 생존가방 | 생존일기', '나의 생존가방 | ' + SITE_NAME))
 await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
   '<link rel="stylesheet" href="/bag-lab/barodaebi-theme.css"><link rel="stylesheet" href="/bag-lab/barodaebi-app.css">' +
-  '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>').replace('ONE BAG · ONE HABIT', '생존가방과 확인 습관'))
+  '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>'))
 await writeBagShell(new URL('bag-lab/', dist), {
   extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js'],
 })
@@ -279,6 +285,7 @@ await write('search/index.html', page({ path: '/search/', title: '검색', descr
 const names = Object.fromEntries(CATALOG.map(item => [item.id, item.name]))
 for (const id of Object.keys(names)) if (!aliases[id]?.length) throw new Error(`Missing search aliases for ${id}`)
 const searchIndex = [
+  { href: contactCard, title: '가족 비상연락 카드 만들기', aliases: ['가족 연락 카드', '가족 비상연락 카드', '연락처 카드'] },
   { href: bagIntro, title: '생존가방 준비하기', aliases: ['체크리스트', '생존가방 준비물', '생존가방 체크리스트'] },
   ...all.map(entry => ({
     href: entry.href, title: entry.title,
@@ -292,9 +299,8 @@ const searchIndex = [
   })),
 ]
 await write('barodaebi/search-index.json', JSON.stringify(searchIndex))
-const oldSiteMap = await read('sitemap.xml')
-const previousPaths = [...oldSiteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, href]) => new URL(href).pathname)
-const paths = [...new Set([...previousPaths.filter(path => !excludedPaths.has(path)), '/tools/family-contact-card/', ...pages.map(([path]) => path)])]
+const paths = ['/', '/knowledge/', bagIntro, ...general.map(entry => entry.href), bagPath,
+  ...items.map(entry => entry.href), contactCard, ...pages.map(([path]) => path)]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
 const articleLastmod = new Map(all.map(entry => [entry.href, date(entry.updated_at || entry.published_at || entry.publishedAt)]))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)

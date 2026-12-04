@@ -52,7 +52,15 @@ def home(page,base,label,width):
     assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
     page.screenshot(path=str(REPORT/f'{label}-home-{width}.png'),full_page=True)
-    menu.get_by_role('link',name='생존가방',exact=True).click()
+    def header_boxes():
+        page.evaluate('document.fonts.ready')
+        return page.locator('.site-header,.wordmark,.site-header nav a').evaluate_all(
+            '(els)=>els.map(el=>el.getBoundingClientRect().toJSON())')
+    original=header_boxes()
+    for name in ['생존 지식','물품 가이드','생존가방']:
+        menu.get_by_role('link',name=name,exact=True).click()
+        expect(menu.locator('[aria-current="page"]')).to_have_text(name)
+        assert header_boxes()==original,(width,name,'header moved')
     expect(page.locator('h1')).to_contain_text('준비는 한 번,')
 
 

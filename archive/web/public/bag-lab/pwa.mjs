@@ -1,8 +1,8 @@
 // Public-link sharing follows knowledge/share.js; never read inventory or backup.
 export const BAG_PUBLIC_SHARE=Object.freeze({
-  title:'나의 생존가방 | 생존일기',
+  title:'나의 생존가방 | 바로대비',
   text:'준비는 한 번, 관리는 계속. 필요한 물품을 고르고 수량과 점검일을 관리하는 나만의 생존가방.',
-  url:'https://survival-diary-archive.netlify.app/bag/',
+  url:'https://barodaebi.pages.dev/bag/',
 });
 
 function initializeInstallShare(){
