@@ -65,6 +65,11 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
         response=page.goto(base+path+'?ntl-drawer-state=hidden',wait_until='networkidle')
         assert response.status==200
         if target=='app':
+            page.locator('#tab-inventory').click()
+            page.locator('#catalog-panel summary').first.click()
+            page.locator('#catalog-items').scroll_into_view_if_needed()
+            page.mouse.wheel(0,400)
+            assert page.evaluate('__bagCalls.copy')==[]
             expect(page.locator('[data-nav="settings"]')).to_be_visible();page.locator('[data-nav="settings"]').click()
             expect(page.locator('#backup-panel')).to_be_visible()
             expect(page.locator('#export')).to_be_enabled();expect(page.locator('#import')).to_be_enabled()
@@ -76,6 +81,7 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
         assert panel.locator('[data-bag-share-preview]').count()==0
         assert '출시 후보' not in page.locator('body').inner_text()
         assert '검수 화면' not in panel.inner_text()
+        panel.locator('[data-bag-copy]').evaluate('button=>button.click()')
         assert page.evaluate('__bagCalls')=={'share':[],'copy':[],'prompt':[]},'no automatic API/permission request'
         page.locator('[data-bag-share]').click()
         status=panel.locator('[data-bag-share-status]')

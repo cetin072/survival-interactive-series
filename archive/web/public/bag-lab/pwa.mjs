@@ -33,7 +33,7 @@ function initializeInstallShare(){
     }finally{share.disabled=false;}
   });
   copy.addEventListener('click',async event=>{
-    if(!event.isTrusted || !copy.checkVisibility?.() && !copy.getClientRects().length)return;
+    if(!event.isTrusted || !copy.getClientRects().length)return;
     copy.disabled=true;
     try{
       if(typeof navigator.clipboard?.writeText!=='function')throw new Error('CLIPBOARD_UNAVAILABLE');
