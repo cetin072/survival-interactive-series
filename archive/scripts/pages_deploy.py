@@ -18,7 +18,7 @@ def preview_origin(url):
 
 
 def read_json(url, headers=None):
-    request = urllib.request.Request(url, headers=headers or {})
+    request = urllib.request.Request(url, headers={'User-Agent': 'barodaebi-deployment-check/1.0', **(headers or {})})
     with urllib.request.urlopen(request, timeout=5) as response:
         if urlsplit(response.url).netloc != urlsplit(url).netloc:
             raise ValueError('unexpected redirect')
