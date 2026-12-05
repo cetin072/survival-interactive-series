@@ -86,6 +86,7 @@ function draw(){
   const bag=record.bag, today=localToday();
   const {rows, prioritized, tasks, next}=inspectionOverview(bag,today);
   $('first-card').hidden=false;
+  $('empty-bag-guide').hidden=rows.length>0;
   $('picker-heading').textContent=rows.length?'더 담기':'무엇을 담을까요?';
   document.querySelectorAll('[data-mode="clear"]').forEach(button=>button.hidden=!rows.length);
   const soon=prioritized.filter(({status})=>status?.due && dayDifference(status.due,today)<=30);
