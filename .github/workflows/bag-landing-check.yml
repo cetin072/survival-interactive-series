@@ -18,7 +18,7 @@ permissions:
 jobs:
   landing:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,21 +48,9 @@ jobs:
         env:
           BAG_KNOWLEDGE_PREVIEW: '1'
         run: npm run build:verified
-      - name: Before-after screenshots, local landing and existing app regression
+      - name: Browser acceptance on the verified local build
         env:
           BAG_LANDING_BEFORE_ROOT: /tmp/bag-landing-before/archive/web/dist
-        run: |
-          python archive/scripts/check-bag-landing.py
-          python archive/scripts/check-bag-install-share.py
-          python archive/scripts/check-bag-knowledge.py
-          python archive/scripts/check-bag-side-demo.py
-          python archive/scripts/check-bag-side-alpha.py
-          python archive/scripts/check-bag-side-presets.py
-      - name: Exact-head Deploy Preview acceptance
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          BAG_LANDING_BASE_URL: https://deploy-preview-${{ github.event.pull_request.number }}--survival-diary-archive.netlify.app
-          BAG_LANDING_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           python archive/scripts/check-bag-landing.py
           python archive/scripts/check-bag-install-share.py

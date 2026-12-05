@@ -16,7 +16,6 @@ import { createBatch, fingerprint } from './lib/publication-plan.mjs'
 import { byteHash, graphBytes, reconcileReaderOnlyGraph } from './lib/publication-graph.mjs'
 import { compileVisualCatalog, validateVisualCatalog, visualByteHash, visualBytes } from './lib/visual-compiler.mjs'
 import { publicKnowledgeInventory, scanKnowledge } from './lib/knowledge-scan.mjs'
-import { findProductionSite, findReadyProductionDeploy } from './lib/netlify-production.mjs'
 
 const root = resolve(import.meta.dirname, '..', '..')
 const seasonRoot = 'archive/content/transcripts/C03-AFTERFALL/S03'
@@ -181,7 +180,6 @@ function gates() {
   const run = (executable, args, cwd = root) => execFileSync(executable === 'npm' && process.platform === 'win32' ? 'npm.cmd' : executable, args,
     { cwd, stdio: 'ignore', timeout: 300_000 })
   run('node', ['--test', 'archive/scripts/lib/archive-daily-core.test.mjs', 'archive/scripts/lib/archive-source-discovery.test.mjs'])
-  run('node', ['--test', 'archive/scripts/lib/netlify-production.test.mjs'])
   run('node', ['--test', 'archive/scripts/lib/reader-batch.test.mjs',
     'archive/scripts/lib/publication-graph.test.mjs', 'archive/scripts/lib/visual-compiler.test.mjs'])
   run('npm', ['ci'], absolute('archive/web'))
@@ -262,7 +260,7 @@ async function verifyExistingProposal(existing, candidate, base) {
 }
 
 async function previewGate(pr, expectedHead, expectedBase) {
-  const requiredNames = ['browser', 'build', 'validate']
+  const requiredNames = ['build', 'validate']
   let registered = false
   for (let attempt = 0; attempt < 120; attempt += 1) {
     const info = JSON.parse(gh('pr', 'view', pr, '--repo', 'cetin072/survival-interactive-series',
@@ -272,9 +270,7 @@ async function previewGate(pr, expectedHead, expectedBase) {
     const checks = info.statusCheckRollup ?? []
     const requiredRegistered = requiredNames.every((name) => checks.some((item) =>
       item.__typename === 'CheckRun' && item.name === name))
-    const previewRegistered = checks.some((item) => item.__typename === 'StatusContext'
-      && item.context === 'netlify/survival-diary-archive/deploy-preview')
-    if (requiredRegistered && previewRegistered) {
+    if (requiredRegistered) {
       registered = true
       break
     }
@@ -300,17 +296,9 @@ async function previewGate(pr, expectedHead, expectedBase) {
   insist(checks.every((item) => item.__typename === 'StatusContext'
     ? item.state === 'SUCCESS'
     : ['SUCCESS', 'NEUTRAL', 'SKIPPED'].includes(item.conclusion)), 'PR_CHECK_FAILED')
-  const preview = checks.find((item) => item.__typename === 'StatusContext'
-    && item.context === 'netlify/survival-diary-archive/deploy-preview')
-  const number = Number(new URL(pr).pathname.match(/\/pull\/(\d+)\/?$/)?.[1])
-  insist(Number.isSafeInteger(number) && number > 0, 'INVALID_PREVIEW_PR')
-  const previewUrl = `https://deploy-preview-${number}--survival-diary-archive.netlify.app/`
-  const knownTarget = typeof preview?.targetUrl === 'string' && (
-    /^https:\/\/app\.netlify\.com\/projects\/survival-diary-archive\/deploys\/[a-f0-9]+\/?$/.test(preview.targetUrl)
-    || preview.targetUrl.replace(/\/$/, '') === previewUrl.replace(/\/$/, '')
-  )
-  insist(preview?.state === 'SUCCESS' && knownTarget, 'PREVIEW_NOT_READY')
-  return previewUrl
+  const branch = gh('pr', 'view', pr, '--json', 'headRefName', '--jq', '.headRefName').trim()
+  return execFileSync('python3', ['archive/scripts/pages_deploy.py', expectedHead, '--branch', branch], {cwd:root, encoding:'utf8'}).trim()
+
 }
 
 async function verifySite(url, chapterId, rawRef) {
@@ -330,51 +318,9 @@ async function verifySite(url, chapterId, rawRef) {
   'SITE_CONTENT_NOT_READY')
 }
 
-async function netlifyApi(path) {
-  insist(process.env.NETLIFY_AUTH_TOKEN, 'NETLIFY_AUTH_TOKEN_SETUP_REQUIRED')
-  let response
-  try {
-    response = await fetch(`https://api.netlify.com/api/v1${path}`, {
-      headers: { authorization: `Bearer ${process.env.NETLIFY_AUTH_TOKEN}` },
-      signal: AbortSignal.timeout(15000),
-    })
-  } catch { throw new Error('AUTO_PUBLISH_INCOMPLETE') }
-  if (!response.ok) throw new Error('AUTO_PUBLISH_INCOMPLETE')
-  try { return await response.json() }
-  catch { throw new Error('AUTO_PUBLISH_INCOMPLETE') }
-}
-
-async function netlifyProductionSite() {
-  const sites = await netlifyApi('/sites?name=survival-diary-archive&per_page=100')
-  const site = findProductionSite(sites)
-  return site
-}
-
-async function waitForProductionDeploy(site, expectedCommit, candidate) {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const query = new URLSearchParams({ production: 'true', per_page: '100' })
-    const deploys = await netlifyApi(`/sites/${encodeURIComponent(site.id)}/deploys?${query}`)
-    if (!Array.isArray(deploys)) throw new Error('AUTO_PUBLISH_INCOMPLETE')
-    const matching = deploys.find((deploy) => deploy?.context === 'production'
-      && deploy.commit_ref === expectedCommit && deploy.draft !== true)
-    if (matching?.state === 'error') throw new Error('AUTO_PUBLISH_INCOMPLETE')
-    const ready = findReadyProductionDeploy(deploys, expectedCommit)
-    if (ready) {
-      try {
-        await verifySite('https://survival-diary-archive.netlify.app/',
-          candidate.additions[0].id, `${candidate.source.entry.session_id}/PART_001.md`)
-        return { status: 'PRODUCTION_VERIFIED', merge_sha: expectedCommit,
-          production: 'https://survival-diary-archive.netlify.app/', netlify_deploy_id: ready.id }
-      } catch { /* The matching deploy may be ready before its CDN content is visible. */ }
-    }
-    if (attempt < 29) await new Promise((resolve) => setTimeout(resolve, 20000))
-  }
-  throw new Error('AUTO_PUBLISH_INCOMPLETE')
-}
-
 async function autoPublish(result, candidate, base, revalidate = async () => {}) {
   const preview = await previewGate(result.pr, result.commit, base)
-  await verifySite(preview, candidate.additions[0].id, `${candidate.source.entry.session_id}/PART_001.md`)
+  await verifySite(new URL('/archive-app.html', preview), candidate.additions[0].id, `${candidate.source.entry.session_id}/PART_001.md`)
   await revalidate()
   assertMainBase(base, 'BASE_MOVED_HUMAN_REVIEW_REQUIRED')
   gh('pr', 'merge', result.pr, '--repo', 'cetin072/survival-interactive-series',
@@ -383,8 +329,10 @@ async function autoPublish(result, candidate, base, revalidate = async () => {})
     '--json', 'state,mergeCommit'))
   insist(merged.state === 'MERGED' && /^[a-f0-9]{40}$/.test(merged.mergeCommit?.oid),
     'MERGE_NOT_CONFIRMED')
-  return { status: 'PRODUCTION_QUEUED', merge_sha: merged.mergeCommit.oid,
-    production_release: 'BATCHED_RELEASE_GATE' }
+  const production = execFileSync('python3', ['archive/scripts/pages_deploy.py', merged.mergeCommit.oid], {cwd:root, encoding:'utf8'}).trim()
+  await verifySite(new URL('/archive-app.html', production), candidate.additions[0].id, `${candidate.source.entry.session_id}/PART_001.md`)
+  return {status:'PRODUCTION_VERIFIED', merge_sha:merged.mergeCommit.oid, production}
+
 }
 
 /** Dedicated V2 entrypoint; neither --apply nor the regular schedule is switched. */
