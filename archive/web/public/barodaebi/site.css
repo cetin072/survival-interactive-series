@@ -38,7 +38,7 @@
 @media(max-width:359px) {
   .site-header .shell {width:calc(100% - 2 * var(--sp-2));gap:var(--sp-1)}
   .site-header nav {gap:var(--sp-1)}
-  .site-header nav a {font-size:.8125rem}
+  .site-header .wordmark img {width:24px;height:24px}
 }
 .plain-guide > section {margin-block:var(--sp-6)}
 .plain-guide section h2 {margin-bottom:var(--sp-2)}
