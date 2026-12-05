@@ -14,11 +14,15 @@ import { homeTopics } from '../content/barodaebi/home-topics.mjs'
 import { guides } from '../content/barodaebi/household-guides.mjs'
 import { guideVisuals } from './lib/guide-visuals.mjs'
 import { captions } from '../content/barodaebi/list-captions.mjs'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { readSeo, verifySeo } from './lib/verify-seo.mjs'
 
 const dist = new URL('../web/dist/', import.meta.url)
 const config = JSON.parse(await readFile(new URL('../web/site-config.json', import.meta.url)))
 const aliases = JSON.parse(await readFile(new URL('../web/public/barodaebi/search-aliases.json', import.meta.url)))
 const { SITE_NAME, BASE_URL, DESCRIPTION, THEME, CATEGORIES, ADS_ENABLED } = config
+const date = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) ? value : undefined
 const oldOrigin = 'https://survival-diary-archive.netlify.app'
 const bagApp = '/bag-lab/alpha.html'
 const inventory = '/knowledge/emergency-supplies-inventory/'
@@ -49,8 +53,12 @@ for (const entry of all) {
     entry.summary = guide.intro.join(' ')
     entry.meta_description = entry.summary
     entry.updated_at = guide.modified || entry.updated_at
+    entry.source_checked_at = guide.sourceCheckedAt || entry.source_checked_at
   }
+  entry.published_at = date(entry.published_at || entry.publishedAt)
+  entry.updated_at = date(entry.updated_at) || entry.published_at
 }
+const publicArticles = all.filter(entry => !entry.waiting)
 for (const item of items) {
   if (!item.guide && itemArticles[item.id]?.[1] !== item.title) throw new Error('Check bag reader title for '+item.id)
 }
@@ -86,6 +94,10 @@ function shareMeta(path, alt) {
   return `<meta property="og:image" content="${esc(url.href)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(alt)}"><meta name="twitter:card" content="summary_large_image">`
 }
 const imagesByPath = new Map(all.map(entry => [entry.href, entry.ogImage || `/barodaebi/share/${entry.id}.png`]))
+const publisher = {
+  '@type': 'Organization', '@id': BASE_URL + '/#organization', name: SITE_NAME, url: BASE_URL + '/',
+  logo: { '@type': 'ImageObject', url: BASE_URL + '/barodaebi/brand/mark-site.svg' },
+}
 const appMeta = shareMeta('/bag/share.png', '내 생존가방 · 챙긴 물품, 점검일까지 기록')
 const navSections = [
   ['/knowledge/', '생존 지식'], [bagPath, '물품 가이드'], [bagApp, '생존가방'],
@@ -106,6 +118,9 @@ const css = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
 const schema = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
+const asSchema = node => schema({ '@context': 'https://schema.org', ...node })
+const webPage = (path, name, description) => asSchema({ '@type': 'WebPage', url: BASE_URL + path, name, description, inLanguage: 'ko' })
+const robots = index => (index ? 'index,follow' : 'noindex,follow') + ',max-image-preview:large'
 function unlinkArchive(html) {
   return html.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (link, href, label) => {
     let url
@@ -124,11 +139,11 @@ function page({ path, title, description, body, category = 'life', structured = 
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${THEME['brand-strong']}">
 <title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}">
-<meta name="robots" content="${index ? 'index,follow' : 'noindex,follow'}"><link rel="canonical" href="${canonical}">
+<meta name="robots" content="${robots(index)}"><link rel="canonical" href="${canonical}">
 ${siteIcons}${path === bagIntro ? appMeta : shareMeta(imagesByPath.get(path) || '/barodaebi/share/site.png', imagesByPath.has(path) ? title : '바로대비 · 바로 쓰는 재난 대비')}
 <meta property="og:site_name" content="${SITE_NAME}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${canonical}"><meta property="og:type" content="${structured ? 'article' : 'website'}">${css}<script defer src="/barodaebi/bag-links.js"></script>${structured}${extra}
+<meta property="og:url" content="${canonical}"><meta property="og:type" content="${imagesByPath.has(path) ? 'article' : 'website'}">${css}<script defer src="/barodaebi/bag-links.js"></script>${structured || webPage(path, title, description)}${extra}
 </head><body data-category="${category}"><div id="static-site"><a class="skip" href="#main">본문 바로가기</a>${mainNav(path)}
 <main class="shell ${klass}" id="main">${unlinkArchive(body)}</main>${footer}</div></body></html>\n`
 }
@@ -150,7 +165,15 @@ await write('archive-app.html', oldHome.replace('</head>', '<link rel="styleshee
 const archiveEntry = `<script defer src="/barodaebi/story-entry.js" data-script="${esc(bundle)}" data-style="${esc(oldStyle)}"></script>`
 const buildRef = oldHome.match(/<meta name="archive-build-ref"[^>]+>/)?.[0] ?? ''
 const naverVerification = '<meta name="naver-site-verification" content="a6584bce6636ebb25b6eb2f8e488fa0136bfbded" />'
-await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, extra: naverVerification + archiveEntry + buildRef + '<script type="module" defer src="/barodaebi/home-bag.mjs"></script>',
+const verification = [['msvalidate.01', config.BING_SITE_VERIFICATION], ['google-site-verification', config.GOOGLE_SITE_VERIFICATION]]
+  .filter(([, token]) => token)
+  .map(([name, token]) => `<meta name="${name}" content="${esc(token)}">`).join('')
+const website = { '@type': 'WebSite', '@id': BASE_URL + '/#website', name: SITE_NAME, url: BASE_URL + '/',
+  inLanguage: 'ko', publisher: { '@id': publisher['@id'] } }
+const feedLink = '<link rel="alternate" type="application/rss+xml" title="바로대비 RSS" href="/rss.xml">'
+await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION,
+  structured: schema({ '@context': 'https://schema.org', '@graph': [website, publisher] }),
+  extra: naverVerification + verification + feedLink + archiveEntry + buildRef + '<script type="module" defer src="/barodaebi/home-bag.mjs"></script>',
   body: `<div class="home-heading"><h1>재난, 무엇부터 준비할까요?</h1></div>
 ${searchBox}<nav class="situation-chips" aria-label="상황 바로가기">${chips}</nav>
 <p class="trust-strip">공식 자료 기준 · <time datetime="${edition}">${checkedMonth}월 갱신</time> · 생존가방 기록은 내 휴대폰·PC 브라우저에만 저장돼요.</p>
@@ -168,15 +191,16 @@ await write('knowledge/bag/index.html', page({ path: bagPath, title: '물품 가
   description: '생존가방 물품의 선택·사용·점검 가이드입니다.',
   body: `<h1>물품 가이드</h1>${searchBox}<p>${titleLink(inventory + '#재고표', '비상용품 재고표 다운로드 (엑셀)')}</p><div class="section">${rowList(items)}</div>` }))
 
-function articleSchemas(entry, datePublished, dateModified) {
+function articleSchemas(entry) {
   const canonical = BASE_URL + entry.href
   return schema({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '생존 지식', item: BASE_URL + '/knowledge/' },
     { '@type': 'ListItem', position: 2, name: entry.title, item: canonical },
   ] }) + schema({
-    '@context': 'https://schema.org', '@type': 'Article', headline: entry.originalTitle || entry.title,
+    '@context': 'https://schema.org', '@type': 'Article', headline: entry.title,
     description: entry.meta_description || entry.summary, mainEntityOfPage: canonical, inLanguage: 'ko',
-    ...(datePublished ? { datePublished } : {}), ...(dateModified ? { dateModified } : {}),
+    datePublished: entry.published_at, dateModified: entry.updated_at,
+    publisher, image: new URL(imagesByPath.get(entry.href), BASE_URL).href,
     author: { '@type': 'Organization', name: SITE_NAME },
   })
 }
@@ -189,8 +213,11 @@ function sectionFrom(html, title) {
   const re = new RegExp(`<section><h2>${escaped}</h2>([\\s\\S]*?)</section>`)
   return html.match(re)
 }
-const date = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) ? value : undefined
-const metadataGaps = []
+function editorCredit(entry) {
+  const verified = date(entry.source_checked_at || entry.sourceCheckedAt)
+  if (!verified) throw Error('출처 확인일 누락 · ' + entry.href)
+  return `<p class="article-note" data-editorial-credit>바로대비 편집팀 · 공식 출처 대조 · 확인일 <time datetime="${verified}">${verified}</time></p>`
+}
 function articleDates(sourceCheckedAt, modified) {
   return [['source-checked', '출처 확인일', sourceCheckedAt], ['modified', '글 수정일', modified]]
     .filter(([, , value]) => date(value))
@@ -229,10 +256,10 @@ ${download}
 ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
-${related(relatedEntries(entry))}</article>`
+${editorCredit(entry)}${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
     description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
-    structured: articleSchemas(entry, entry.published_at || entry.publishedAt, entry.updated_at),
+    structured: articleSchemas(entry),
     body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + (entry.article ? bagReturn : '') + content }))
 }
 await write('knowledge/bag/index.json', JSON.stringify(items.map(({ id, title, summary, href }) => ({ id, title, summary, href })), null, 2) + '\n')
@@ -250,13 +277,10 @@ for (const brief of general.filter(entry => !guides[entry.id])) {
   article = article.replace(/<section class="knowledge-guide-related"><h2>관련 글<\/h2>[\s\S]*?<\/section>/, '')
     .replace(/<section class="knowledge-guide-related" aria-label="창작 이야기로 이어보기">[\s\S]*?<\/section>/, '')
     .replace(/<footer class="knowledge-guide-footer"><p>([\s\S]*?)<\/p>[\s\S]*?<\/footer>/, '<p class="article-note">$1</p>')
-  const datePublished = date(brief.published_at)
-  const dateModified = date(brief.updated_at)
-  if (!datePublished || !dateModified) metadataGaps.push([brief.id, !datePublished && 'datePublished', !dateModified && 'dateModified'].filter(Boolean))
   await write(path, page({ path: brief.href, title: brief.title, description: brief.meta_description, category: brief.category, klass: 'article-shell',
-    structured: articleSchemas({ ...brief, originalTitle }, datePublished, dateModified),
+    structured: articleSchemas(brief),
     body: crumb(brief, '/knowledge/', CATEGORIES[brief.category].name) +
-      `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, dateModified)}${related(choices)}</article>` }))
+      `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, brief.updated_at)}${editorCredit(brief)}${related(choices)}</article>` }))
 }
 
 for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
@@ -266,16 +290,12 @@ for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
   const [check, , sources] = sections
   const content = sections.reduce((html, match) => html.replace(match[0], ''), article.content)
     .replace(/^<p><strong>[^<]+<\/strong><\/p>/, '')
-  // Approval dates come from the publication manifest. An editorial draft date
-  // does not establish a later published revision.
-  const published = date(item.publishedAt)
-  metadataGaps.push([item.id, ...(published ? [] : ['datePublished']), 'dateModified'])
   const links = relatedEntries(item)
   await write(item.href.slice(1) + 'index.html', page({ path: item.href, title: item.title, description: item.summary,
-    category: 'bag', klass: 'article-shell', structured: articleSchemas(item, published),
+    category: 'bag', klass: 'article-shell', structured: articleSchemas(item),
     body: `${crumb(item, bagPath, '물품 가이드')}${bagReturn}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
 <section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}<a class="btn primary glance-record" href="${bagApp}?add=${item.id}">생존가방에 기록하기</a></section>${visibleBagTerm(content)}
-<section><h2>근거 자료</h2>${articleDates(item.sourceCheckedAt)}${visibleBagTerm(sources[1])}</section>${related(links)}</article>` }))
+<section><h2>근거 자료</h2>${articleDates(item.sourceCheckedAt, item.updated_at)}${visibleBagTerm(sources[1])}</section>${editorCredit(item)}${related(links)}</article>` }))
 }
 
 const bagOriginal = await read('bag/index.html')
@@ -297,7 +317,11 @@ await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
 await rm(new URL('bag-lab/index.html', dist))
 const demoRedirect = '/bag-lab/ /bag-lab/alpha.html 301'
 const contactFile = contactCard.slice(1) + 'index.html'
-await write(contactFile, (await read(contactFile)).replace('</head>', siteIcons + shareMeta('/barodaebi/share/site.png', '바로대비 · 바로 쓰는 재난 대비') + '</head>'))
+await write(contactFile, (await read(contactFile)).replace('</head>', siteIcons
+  + shareMeta('/barodaebi/share/site.png', '바로대비 · 바로 쓰는 재난 대비')
+  + `<meta name="robots" content="${robots(true)}">`
+  + webPage(contactCard, '가족 비상연락 카드 만들기', '가족의 연락 순서와 만날 곳을 한 장에 적어 이미지로 저장하거나 인쇄해요.')
+  + '</head>'))
 await writeBagShell(new URL('bag-lab/', dist), {
   extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js'],
 })
@@ -307,9 +331,13 @@ const pages = [
   ['/contact/', '문의', '글의 오류나 접근 문제는 공개 이슈에서 알려 주세요. 연락처나 생존가방 기록 등 개인 정보는 공개 글에 남기지 마세요.'],
   ['/updates/', '업데이트 기록', '바로대비 1단계에서 생활 대비, 물품 가이드와 준비 도구를 한곳에 모았습니다.'],
 ]
+const editorialPolicy = `<section><h2>운영 원칙</h2>
+<p>정부·공공기관의 공개 자료를 우선 확인해요. 글에 근거 자료와 확인일을 표시하고, 수치가 적용되는 대상과 조건을 함께 적어요.</p>
+<p>내용이 달라졌거나 오류를 발견했다면 ${titleLink('/contact/', '문의 페이지')}로 글 주소와 수정할 문장, 근거 링크를 보내 주세요. 편집팀이 원문을 대조하고 필요한 내용을 고쳐요.</p></section>`
 for (const [path, title, description] of pages) {
+  const details = path === '/about/' ? editorialPolicy : path === '/contact/' ? '<p><a href="https://github.com/cetin072/survival-interactive-series/issues">공개 이슈 보기</a></p>' : ''
   await write(path.slice(1) + 'index.html', page({ path, title, description, klass: 'article-shell',
-    body: `<article class="reader"><h1>${title}</h1><p>${description}</p>${path === '/contact/' ? '<p><a href="https://github.com/cetin072/survival-interactive-series/issues">공개 이슈 보기</a></p>' : ''}</article>` }))
+    body: `<article class="reader"><h1>${title}</h1><p>${description}</p>${details}</article>` }))
 }
 await write('404.html', page({ path: '/404.html', title: '페이지를 찾을 수 없습니다', description: '주소를 확인해 주세요.', index: false,
   body: `<h1>페이지를 찾을 수 없습니다</h1><p>주소를 확인하거나 지식 목록에서 필요한 글을 찾으세요.</p><p>${titleLink('/knowledge/', '생존 지식 보기')}</p>` }))
@@ -335,13 +363,44 @@ const searchIndex = [
   })),
 ]
 await write('barodaebi/search-index.json', JSON.stringify(searchIndex))
-const paths = ['/', '/knowledge/', bagIntro, ...general.map(entry => entry.href), bagPath,
-  ...items.map(entry => entry.href), contactCard, ...pages.map(([path]) => path)]
+const paths = ['/', '/knowledge/', bagIntro, bagPath, ...publicArticles.map(entry => entry.href), contactCard, ...pages.map(([path]) => path)]
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
-const articleLastmod = new Map(all.map(entry => [entry.href, date(entry.updated_at || entry.published_at || entry.publishedAt)]))
+const articleLastmod = new Map(publicArticles.map(entry => [entry.href, entry.updated_at]))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)
-await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`)
-await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n## 공개 지식\n\n${all.map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}\n`)
+const articleHashes = {}
+for (const entry of publicArticles) {
+  const html = await read(entry.href.slice(1) + 'index.html')
+  const seo = readSeo(html)
+  const article = seo.schemas.find(node => node['@type'] === 'Article')
+  if (!article || !article.datePublished || !article.dateModified || article.dateModified < article.datePublished
+      || article.publisher?.logo?.url !== publisher.logo.url || article.image !== seo.images[0]
+      || !html.includes('data-editorial-credit')) {
+    throw Error('Article 날짜·이미지·발행자·출처 확인일 누락 또는 오류 · ' + entry.href)
+  }
+  articleHashes[BASE_URL + entry.href] = createHash('sha256').update(html).digest('hex')
+}
+const newest = [...publicArticles].sort((a, b) => b.published_at.localeCompare(a.published_at)
+  || b.updated_at.localeCompare(a.updated_at) || a.href.localeCompare(b.href))
+const rssDate = day => new Date(day + 'T00:00:00+09:00').toUTCString()
+await write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+  <title>${esc(SITE_NAME)}</title><link>${BASE_URL}/</link><description>${esc(DESCRIPTION)}</description><language>ko</language>
+  <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml"/>
+${newest.map(entry => {
+  const url = BASE_URL + entry.href
+  return `  <item><title>${esc(entry.title)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><pubDate>${rssDate(entry.published_at)}</pubDate><description>${esc(entry.summary)}</description></item>`
+}).join('\n')}
+</channel></rss>\n`)
+if (config.INDEXNOW_KEY) {
+  if (!/^[A-Za-z0-9-]{8,128}$/.test(config.INDEXNOW_KEY)) throw Error('INDEXNOW_KEY 형식 오류')
+  await write(config.INDEXNOW_KEY + '.txt', config.INDEXNOW_KEY + '\n')
+}
+await write('barodaebi/indexnow-articles.json', JSON.stringify(articleHashes, null, 2) + '\n')
+const daumPin = config.DAUM_PIN?.replace(/^#DaumWebMasterTool:/, '')
+if (daumPin && !/^[A-Za-z\d+=/_-]+:[A-Za-z\d+=/_-]+$/.test(daumPin)) throw Error('DAUM_PIN 형식 오류')
+await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`
+  + (daumPin ? `\n#DaumWebMasterTool:${daumPin}\n` : ''))
+await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n## 공개 지식\n\n${publicArticles.map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}\n`)
 // The Cloudflare public site keeps operator features deferred. The existing
 // archive app and the legacy Netlify operator flows remain available in code.
 if (process.env.CF_PAGES === '1') {
@@ -384,4 +443,5 @@ if (queue.preview) {
   await write('_headers',(await read('_headers')) + await readFile(new URL('../web/qa-noindex.headers',import.meta.url),'utf8'))
 }
 await write('barodaebi/ads-config.js', `export const ADS_ENABLED = ${ADS_ENABLED === true};\n`)
-console.log(JSON.stringify({ publicPaths: paths.length, general: general.length, retiredArticles: excluded.size - 1, items: items.length, metadataGaps }))
+verifySeo({ directory: fileURLToPath(dist), origin: BASE_URL, paths })
+console.log(JSON.stringify({ publicPaths: paths.length, general: general.length, retiredArticles: excluded.size - 1, items: items.length }))
