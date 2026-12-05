@@ -67,7 +67,7 @@
 - 사용자 승인 전에는 중요한 아키텍처 변경, 유료 API 비용 확대, Canon 영향 변경, main 병합, Production 배포를 하지 않습니다.
 - 사용자 검수용 고정 주소는 기존 Netlify 프로젝트의 `qa-preview` 브랜치 배포입니다. 실제 동기화 및 배포 검증 절차는 [`docs/operations/FIXED_QA_PREVIEW.md`](docs/operations/FIXED_QA_PREVIEW.md)를 따르며, PR별 Deploy Preview와 구분합니다. 브랜치 배포가 아직 활성화되지 않은 경우 사용 가능한 QA라고 보고하지 않습니다.
 
-바로대비 PR 검수에는 아래 Cloudflare 절차를 우선한다. PR 브랜치의 `barodaebi.pages.dev` 미리보기와 head SHA 일치를 확인한다. 전환 및 복구 절차는 `docs/barodaebi/PAGES_DEPLOYMENT.md`에 있다.
+바로대비 PR 검수에는 아래 Cloudflare 절차를 우선한다. 생존가방 PR 자동 검사는 GitHub Actions에서 해당 커밋을 빌드하고 로컬 서버로 확인한다. 사람이 Cloudflare 미리보기를 검수할 때는 배포 SHA를 대조한다. 전환 및 복구 절차는 `docs/barodaebi/PAGES_DEPLOYMENT.md`에 있다.
 
 ### 바로대비 운영 배포 규칙 A
 

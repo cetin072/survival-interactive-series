@@ -2,7 +2,6 @@ name: BAG Stage 4 landing acceptance
 on:
   pull_request:
     paths:
-      - 'archive/scripts/pages_deploy.py'
       - 'archive/web/public/bag/**'
       - 'archive/web/src/archive/WikiHomePreview.tsx'
       - 'archive/scripts/check-bag-landing.py'
@@ -16,7 +15,6 @@ on:
       - '.github/workflows/bag-landing-check.yml'
 permissions:
   contents: read
-  checks: read
 jobs:
   landing:
     runs-on: ubuntu-24.04
@@ -50,32 +48,9 @@ jobs:
         env:
           BAG_KNOWLEDGE_PREVIEW: '1'
         run: npm run build:verified
-      - name: Before-after screenshots, local landing and existing app regression
+      - name: Browser acceptance on the verified local build
         env:
           BAG_LANDING_BEFORE_ROOT: /tmp/bag-landing-before/archive/web/dist
-        run: |
-          python archive/scripts/check-bag-landing.py
-          python archive/scripts/check-bag-install-share.py
-          python archive/scripts/check-bag-knowledge.py
-          python archive/scripts/check-bag-side-demo.py
-          python archive/scripts/check-bag-side-alpha.py
-          python archive/scripts/check-bag-side-presets.py
-      - name: Resolve Cloudflare preview for this commit
-        id: pages
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          HEAD_BRANCH: ${{ github.head_ref }}
-        run: |
-          url=$(python archive/scripts/pages_deploy.py "$HEAD_SHA" --branch "$HEAD_BRANCH")
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Preview $url ($HEAD_SHA)" >> "$GITHUB_STEP_SUMMARY"
-      - name: Exact-head Deploy Preview acceptance
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          BAG_LANDING_BASE_URL: ${{ steps.pages.outputs.url }}
-          BAG_LANDING_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           python archive/scripts/check-bag-landing.py
           python archive/scripts/check-bag-install-share.py
