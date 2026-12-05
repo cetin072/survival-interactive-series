@@ -219,7 +219,7 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
   const download = workbook ? `<div class="actions" id="재고표"><a class="btn primary" href="${esc(workbook.path)}" download data-metric="inventory-download">비상용품 재고표 받기 (.xlsx)</a><a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
   const recordLink = entry.article && !checklistInGlance
     ? `<a class="btn primary glance-record" href="${bagApp}?add=${entry.id}">생존가방에 기록하기</a>` : ''
-  const sources = (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
+  const sources = guide.sources || (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
   const sourceScope = entry.guide ? (entry.published_at ? '<p>처음 공개일 · <time datetime="'+entry.published_at+'">'+entry.published_at+'</time></p>' : '<p>승인 대기 중인 원고예요.</p>') : entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
 ${guide.summaryInGlance && glance ? '' : `<section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>`}
