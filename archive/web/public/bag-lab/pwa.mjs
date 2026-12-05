@@ -42,31 +42,44 @@ function initializeInstallShare(){
     }catch{manual();}finally{copy.disabled=false;}
   });
 
-  // Merely importing this module on /bag/ does not register a worker or retain
-  // an install prompt. Only the existing app, in its own scope, can do so.
-  const install=panel.querySelector('[data-bag-install]');
-  const installStatus=panel.querySelector('[data-bag-install-status]');
-  if(!install)return;
-  if(native){installStatus.textContent='Android 앱으로 실행 중입니다. 소개 페이지는 링크 복사로 공유하세요.';return;}
-  let pending=null;
-  const standalone=()=>window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(standalone())installStatus.textContent='홈 화면 앱 모드로 실행 중입니다.';
+}
+
+function initializeHomeInstall(){
+  const row=document.getElementById('home-install');
+  if(!row || globalThis.Capacitor?.isNativePlatform?.())return;
+  const mode=window.matchMedia('(display-mode: standalone)');
+  const key='bag-install-dismissed';
+  let dismissed=false,installed=false,pending=null;
+  try{dismissed=localStorage.getItem(key)==='1';}catch{}
+  function refresh(){row.hidden=dismissed||installed||mode.matches||navigator.standalone===true;}
+  refresh();
+  mode.addEventListener('change',refresh);
   window.addEventListener('beforeinstallprompt',event=>{
-    if(standalone())return;
-    event.preventDefault();pending=event;install.hidden=false;
-    installStatus.textContent='홈 화면에 생존가방을 추가할 수 있어요.';
+    if(row.hidden)return;
+    event.preventDefault();
+    pending=event;
   });
-  install.addEventListener('click',async()=>{
-    if(!pending)return;
-    const prompt=pending;pending=null;install.hidden=true;
-    try{
-      const result=await prompt.prompt();
-      const choice=result||await prompt.userChoice;
-      installStatus.textContent=choice?.outcome==='accepted'?'설치 안내를 진행했어요. 홈 화면에 아이콘이 생겼는지 확인해 주세요.':'설치를 취소했어요. 필요할 때 브라우저 메뉴로 설치할 수 있어요.';
-    }catch{installStatus.textContent='설치 창을 열지 못했어요. 브라우저 메뉴에서 홈 화면에 추가해 주세요.';}
+  document.getElementById('install-later').addEventListener('click',()=>{
+    dismissed=true;pending=null;refresh();
+    try{localStorage.setItem(key,'1');}catch{}
   });
-  window.addEventListener('appinstalled',()=>{
-    pending=null;install.hidden=true;installStatus.textContent='생존가방이 홈 화면에 추가됐어요.';
+  window.addEventListener('appinstalled',()=>{installed=true;pending=null;refresh();});
+  row.querySelector('[data-bag-install]').addEventListener('click',async()=>{
+    if(pending){
+      const prompt=pending;
+      pending=null;
+      try{
+        const choice=await prompt.prompt() || await prompt.userChoice;
+        if(choice?.outcome==='accepted'){installed=true;refresh();}
+        return;
+      }catch{/* Fall back to the browser menu instructions below. */}
+    }
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    let steps='브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요.';
+    if(ios)steps='Safari에서 공유 버튼을 누르고 ‘홈 화면에 추가’를 선택한 뒤 ‘추가’를 눌러 주세요.';
+    else if(/Android/.test(navigator.userAgent))steps='Chrome 오른쪽 위의 메뉴(⋮)에서 ‘홈 화면에 추가’를 누른 뒤 ‘설치’ 또는 ‘추가’를 선택하세요.';
+    document.getElementById('install-instructions').textContent=steps;
+    document.getElementById('install-help').showModal();
   });
 }
 
@@ -103,4 +116,4 @@ export async function registerBagPwa(isSaving=()=>false){
   return registration;
 }
 
-if(typeof document!=='undefined')initializeInstallShare();
+if(typeof document!=='undefined'){initializeInstallShare();initializeHomeInstall();}
