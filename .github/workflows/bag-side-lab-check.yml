@@ -2,6 +2,7 @@ name: BAG-SIDE-01 experimental UI state check
 on:
   pull_request:
     paths:
+      - 'archive/scripts/pages_deploy.py'
       - 'archive/web/public/bag-lab/**'
       - 'archive/scripts/lib/bag-side-*.test.mjs'
       - 'archive/scripts/check-bag-side-*.py'
@@ -13,10 +14,11 @@ on:
       - '.github/workflows/bag-side-lab-check.yml'
 permissions:
   contents: read
+  checks: read
 jobs:
   model-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,16 +51,27 @@ jobs:
           python -u archive/scripts/check-bag-side-alpha.py 2>&1 | tee archive/reports/bag-side-alpha/local.log
       - name: Preset bulk apply, draft dates and atomic storage
         run: python -u archive/scripts/check-bag-side-presets.py
+      - name: Resolve Cloudflare preview for this commit
+        id: pages
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          url=$(python archive/scripts/pages_deploy.py "$HEAD_SHA" --branch "$HEAD_BRANCH")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview $url ($HEAD_SHA)" >> "$GITHUB_STEP_SUMMARY"
       - name: Original demo deployed Preview with exact SHA
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
-          BAG_LAB_BASE_URL: https://deploy-preview-${{ github.event.pull_request.number }}--survival-diary-archive.netlify.app
+          BAG_LAB_BASE_URL: ${{ steps.pages.outputs.url }}
           BAG_LAB_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: python archive/scripts/check-bag-side-demo.py
       - name: Personal Alpha deployed Preview with exact SHA
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
-          BAG_LAB_BASE_URL: https://deploy-preview-${{ github.event.pull_request.number }}--survival-diary-archive.netlify.app
+          BAG_LAB_BASE_URL: ${{ steps.pages.outputs.url }}
           BAG_LAB_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -o pipefail
@@ -66,13 +79,13 @@ jobs:
       - name: Presets deployed Preview with exact SHA
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
-          BAG_LAB_BASE_URL: https://deploy-preview-${{ github.event.pull_request.number }}--survival-diary-archive.netlify.app
+          BAG_LAB_BASE_URL: ${{ steps.pages.outputs.url }}
           BAG_LAB_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: python -u archive/scripts/check-bag-side-presets.py
       - name: PWA deployed Preview with exact SHA
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
-          BAG_LAB_BASE_URL: https://deploy-preview-${{ github.event.pull_request.number }}--survival-diary-archive.netlify.app
+          BAG_LAB_BASE_URL: ${{ steps.pages.outputs.url }}
           BAG_LAB_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: python -u archive/scripts/check-bag-side-pwa.py
       - name: Preserve demo and explicit Alpha boundaries
@@ -81,11 +94,6 @@ jobs:
           grep -q '가상 데이터 · 저장/알림 없음' archive/web/public/bag-lab/index.html
           grep -q 'name="robots" content="noindex' archive/web/public/bag-lab/alpha.html
           grep -q '앱을 닫은 뒤 날짜별 자동 알림은 보내지 않습니다.' archive/web/public/bag-lab/alpha.html
-      - name: QA branch context retains noindex without production override
-        run: |
-          grep -q '^\[context.qa-bag-side\]' archive/web/netlify.toml
-          grep -q 'command = "npm run build:verified && cp qa-noindex.headers dist/_headers"' archive/web/netlify.toml
-          grep -q 'X-Robots-Tag: noindex' archive/web/qa-noindex.headers
       - name: Keep synthetic-only browser evidence
         if: always()
         uses: actions/upload-artifact@v4

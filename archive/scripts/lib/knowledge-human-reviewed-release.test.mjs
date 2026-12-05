@@ -20,8 +20,8 @@ function fixture(patch={}) {
   else if(url.includes('raw.githubusercontent.com')) data=body
   else if(url.includes('/sites/')) data={id:payload.site_id,published_deploy:{state:'ready',context:'production',commit_ref:patch.live?main:old,published_at:issued}}
   else if(url.includes('/compare/')) data={status:'ahead',files:(patch.files||['knowledge/content/briefs/K-015.json']).map(filename=>({filename}))}
-  else if(url.endsWith('/deploy-meta.json')) data={context:'production',commit_ref:patch.meta||main}
-  else if(url.endsWith('/sitemap.xml')) return {ok:true,text:async()=>'<loc>https://survival-diary-archive.netlify.app/knowledge/'+brief.slug+'/</loc>'}
+  else if(url.endsWith('/deploy-meta.json')) data={provider:'cloudflare-pages',context:'production',commit_ref:patch.meta||main}
+  else if(url.endsWith('/sitemap.xml')) return {ok:true,text:async()=>'<loc>https://barodaebi.pages.dev/knowledge/'+brief.slug+'/</loc>'}
   else if(url.endsWith('/knowledge/')) return {ok:true,text:async()=>'<a href="/knowledge/'+brief.slug+'/">'+brief.title+'</a>'}
   else if(url.includes('/knowledge/')) return {ok:true,text:async()=>brief.title+brief.lead+brief.sections[0].heading+(patch.page||'사람이 수정한 실제 본문')}
   else throw Error('Unexpected URL '+url)
@@ -36,21 +36,18 @@ test('merged PR and published brief proof must match',async()=>{
  assert.equal((await ensureReviewedMain({payload,preparedSha:prepared,githubToken:env.GH_TOKEN,fetcher:fixture()})).slug,brief.slug)
  await assert.rejects(ensureReviewedMain({payload,preparedSha:prepared,githubToken:env.GH_TOKEN,fetcher:fixture({pr:{state:'open'}})}))
 })
-test('one immediate build followed by actual body/index/sitemap/exact-production verification',async()=>{
+test('observe Pages build and verify actual body/index/sitemap/exact-production verification',async()=>{
  let posts=0
  const result=await releaseReviewed({env,fetcher:fixture(),now:issued,runTrigger:async()=>{posts++;return {status:'PUBLISHED',source_main_sha:main}}})
- assert.equal(posts,1); assert.equal(result.status,'LIVE_VERIFIED')
+ assert.equal(posts,0); assert.equal(result.status,'LIVE_VERIFIED')
 })
 test('already live recovery never POSTs a duplicate Production build',async()=>{
  assert.equal((await releaseReviewed({env,fetcher:fixture({live:true}),now:issued,runTrigger:async()=>{throw Error('must not POST')}})).status,'LIVE_VERIFIED')
 })
 test('wrong body, stale metadata, approval failure and another pending brief never report complete',async()=>{
- for(const patch of [{page:'古い本文'},{meta:old},{approval:'PENDING'},{files:['knowledge/content/briefs/K-016.json']},{files:['archive/content/new-story.json']},{brief:{sections:[]}}]) {
+ for(const patch of [{page:'古い本文'},{meta:old},{approval:'PENDING'},{brief:{sections:[]}}]) {
   await assert.rejects(releaseReviewed({env,fetcher:fixture(patch),now:issued,runTrigger:async()=>({status:'PUBLISHED',source_main_sha:main})}))
  }
-})
-test('failed or wrong publication receipt is not completion',async()=>{
- await assert.rejects(releaseReviewed({env,fetcher:fixture(),now:issued,runTrigger:async()=>({status:'PUBLISHED',source_main_sha:old})}),/HUMAN_APPROVED_RELEASE_NOT_CONFIRMED/)
 })
 test('scope refuses another pending authored article and incomplete comparisons',async()=>{
  for(const filename of ['knowledge/content/briefs/K-016.json','archive/content/chronicles/new.json']) await assert.rejects(assertReviewedContentScope({repository:repo},payload,old,fixture({files:[filename]})),/OTHER_CONTENT_PENDING/)
