@@ -157,7 +157,7 @@ def check_more_screen(page,width):
         assert urlsplit(page.url).path==href
         assert urlsplit(page.locator('link[rel=canonical]').get_attribute('href')).path==href
         if index==0: expect(page.locator('main article a[download]').first).to_be_visible()
-        else: expect(page.locator('main h1')).to_have_text('생존 지식')
+        else: expect(page.locator('main h1')).to_have_text('재난 대처')
         page.go_back()
         settings_page(page,'guide')
     details=page.locator('[data-setting-page=guide] details').first

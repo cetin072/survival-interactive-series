@@ -1,4 +1,5 @@
-import { buildItems, roster } from './lib/item-worker.mjs'
+import { execFileSync } from 'node:child_process'
+import { buildItems, kstDay, roster } from './lib/item-worker.mjs'
 import {itemArticles} from '../web/public/bag-lab/item-articles.mjs'
 import { rm, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
 import { writeBagShell } from './build-bag-pwa.mjs'
@@ -18,6 +19,8 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { readSeo, verifySeo } from './lib/verify-seo.mjs'
 
+const updatesFile = 'archive/content/barodaebi/updates.json'
+const updates = JSON.parse(await readFile(new URL('../../' + updatesFile, import.meta.url)))
 const dist = new URL('../web/dist/', import.meta.url)
 const config = JSON.parse(await readFile(new URL('../web/site-config.json', import.meta.url)))
 const aliases = JSON.parse(await readFile(new URL('../web/public/barodaebi/search-aliases.json', import.meta.url)))
@@ -100,7 +103,7 @@ const publisher = {
 }
 const appMeta = shareMeta('/bag/share.png', '내 생존가방 · 챙긴 물품, 점검일까지 기록')
 const navSections = [
-  ['/knowledge/', '생존 지식'], [bagPath, '물품 가이드'], [bagApp, '생존가방'],
+  ['/knowledge/', CATEGORIES.life.name], [bagPath, CATEGORIES.bag.name], [bagApp, '내 생존가방'],
 ]
 function mainNav(path) {
   const current = path.startsWith(bagPath) ? bagPath : navSections.find(([href]) => path.startsWith(href))?.[0]
@@ -181,21 +184,25 @@ ${searchBox}<nav class="situation-chips" aria-label="상황 바로가기">${chip
 <div><h2 id="bag-card-title">내 생존가방</h2><p id="bag-summary">생존가방을 이미 쌌다면 기록만 해두세요. 점검할 때가 되면 맨 위에 보여드려요.</p></div>
 <div class="home-bag-actions"><a class="btn primary" href="${bagApp}">내 생존가방 열기</a>
 <a class="home-bag-guide" href="${bagIntro}">어떻게 쓰는지 먼저 보기</a></div></section>
-<section class="section">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 전체 보기')}${rowList(general)}</section>
-<section class="section">${heading('items', '물품 가이드', bagPath, '물품 가이드 전체 보기')}${rowList(items.slice(0, 5))}</section>` }))
-await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 지식', description: '공식 자료를 바탕으로 정리한 생활 속 재난 대비 가이드입니다.',
-  body: `<h1>생존 지식</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '생활 대비')}${titleLink(bagPath, '물품 가이드')}</nav>
-<section class="section">${heading('life', '생활 대비')}${rowList(general)}</section>
-<section class="section" id="knowledge-bag-items">${heading('bag-items', '물품 가이드', bagPath, '물품 가이드 전체')}${rowList(items)}</section>` }))
-await write('knowledge/bag/index.html', page({ path: bagPath, title: '물품 가이드', category: 'bag',
-  description: '생존가방 물품의 선택·사용·점검 가이드입니다.',
-  body: `<h1>물품 가이드</h1>${searchBox}<p>${titleLink(inventory + '#재고표', '비상용품 재고표 다운로드 (엑셀)')}</p><div class="section">${rowList(items)}</div>` }))
+<section class="section">${heading('life', '재난 대처', '/knowledge/#life', '재난 대처 전체 보기')}${rowList(general)}</section>
+<section class="section">${heading('items', '비상 준비물', bagPath, '비상 준비물 전체 보기')}${rowList(items.slice(0, 5))}</section>` }))
+await write('knowledge/index.html', page({ path: '/knowledge/', title: '재난 대처', description: '정전, 대피, 가족 연락 등 상황별 재난 대처 방법을 공식 자료를 바탕으로 정리했어요.',
+  body: `<h1>재난 대처</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '재난 대처')}${titleLink(bagPath, '비상 준비물')}</nav>
+<section class="section">${heading('life', '재난 대처')}${rowList(general)}</section>
+<section class="section" id="knowledge-bag-items">${heading('bag-items', '비상 준비물', bagPath, '비상 준비물 전체')}${rowList(items)}</section>` }))
+await write('knowledge/bag/index.html', page({ path: bagPath, title: '비상 준비물', category: 'bag',
+  description: '생수, 손전등, 서류, 비상 현금 등 비상 준비물을 고르고 보관하고 점검하는 방법을 알아봐요.',
+  body: `<h1>비상 준비물</h1>${searchBox}<p>${titleLink(inventory + '#재고표', '비상용품 재고표 다운로드 (엑셀)')}</p><div class="section">${rowList(items)}</div>` }))
 
+const breadcrumbTrail = entry => [
+  ['/', '홈'],
+  navSections[entry.category === 'bag' ? 1 : 0],
+]
 function articleSchemas(entry) {
   const canonical = BASE_URL + entry.href
   return schema({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: '생존 지식', item: BASE_URL + '/knowledge/' },
-    { '@type': 'ListItem', position: 2, name: entry.title, item: canonical },
+    ...breadcrumbTrail(entry).map(([href, name], index) =>
+      ({ '@type': 'ListItem', position: index + 1, name, item: BASE_URL + href })),
   ] }) + schema({
     '@context': 'https://schema.org', '@type': 'Article', headline: entry.title,
     description: entry.meta_description || entry.summary, mainEntityOfPage: canonical, inLanguage: 'ko',
@@ -204,8 +211,8 @@ function articleSchemas(entry) {
     author: { '@type': 'Organization', name: SITE_NAME },
   })
 }
-const crumb = (entry, target = '/knowledge/', label = '생존 지식') =>
-  `<nav class="crumb" aria-label="이동 경로">${titleLink('/', '홈')} <span aria-hidden="true">›</span> ${titleLink(target, label)}</nav>`
+const crumb = entry => `<nav class="crumb" aria-label="이동 경로">${breadcrumbTrail(entry)
+  .map(([href, name]) => titleLink(href, name)).join(' <span aria-hidden="true">›</span> ')}</nav>`
 const articleSummary = text => `<section class="summary" aria-label="핵심 요약"><p>${esc(text)}</p></section>`
 const related = entries => entries.length ? `<section class="related"><h2>관련 글</h2>${rowList(entries.slice(0, 3))}</section>` : ''
 function sectionFrom(html, title) {
@@ -260,7 +267,7 @@ ${editorCredit(entry)}${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
     description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
     structured: articleSchemas(entry),
-    body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + (entry.article ? bagReturn : '') + content }))
+    body: crumb(entry) + (entry.article ? bagReturn : '') + content }))
 }
 await write('knowledge/bag/index.json', JSON.stringify(items.map(({ id, title, summary, href }) => ({ id, title, summary, href })), null, 2) + '\n')
 
@@ -279,7 +286,7 @@ for (const brief of general.filter(entry => !guides[entry.id])) {
     .replace(/<footer class="knowledge-guide-footer"><p>([\s\S]*?)<\/p>[\s\S]*?<\/footer>/, '<p class="article-note">$1</p>')
   await write(path, page({ path: brief.href, title: brief.title, description: brief.meta_description, category: brief.category, klass: 'article-shell',
     structured: articleSchemas(brief),
-    body: crumb(brief, '/knowledge/', CATEGORIES[brief.category].name) +
+    body: crumb(brief) +
       `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, brief.updated_at)}${editorCredit(brief)}${related(choices)}</article>` }))
 }
 
@@ -293,7 +300,7 @@ for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
   const links = relatedEntries(item)
   await write(item.href.slice(1) + 'index.html', page({ path: item.href, title: item.title, description: item.summary,
     category: 'bag', klass: 'article-shell', structured: articleSchemas(item),
-    body: `${crumb(item, bagPath, '물품 가이드')}${bagReturn}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
+    body: `${crumb(item)}${bagReturn}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
 <section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}<a class="btn primary glance-record" href="${bagApp}?add=${item.id}">생존가방에 기록하기</a></section>${visibleBagTerm(content)}
 <section><h2>근거 자료</h2>${articleDates(item.sourceCheckedAt, item.updated_at)}${visibleBagTerm(sources[1])}</section>${editorCredit(item)}${related(links)}</article>` }))
 }
@@ -329,19 +336,39 @@ const pages = [
   ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 생존가방 기록과 비상용품 재고표로 준비 상황을 확인할 수 있습니다.'],
   ['/privacy/', '개인정보처리방침', '생존가방에 입력한 물품과 수량, 점검일은 사용한 브라우저에 저장됩니다. 이 버전은 광고를 송출하거나 광고용 쿠키를 사용하지 않습니다. 방문 통계를 사용할 때는 입력한 물품과 수량을 전송하지 않습니다.'],
   ['/contact/', '문의', '글의 오류나 접근 문제는 공개 이슈에서 알려 주세요. 연락처나 생존가방 기록 등 개인 정보는 공개 글에 남기지 마세요.'],
-  ['/updates/', '업데이트 기록', '바로대비 1단계에서 생활 대비, 물품 가이드와 준비 도구를 한곳에 모았습니다.'],
+  ['/updates/', '업데이트 기록', '바로대비에서 새로 공개한 글과 생존가방에 추가한 기능을 날짜별로 확인하세요.'],
 ]
+const updatesAddedAt = execFileSync('git', [
+  'log', '--first-parent', '--diff-merges=first-parent', '--no-patch', '--diff-filter=A', '--format=%cI',
+  'HEAD', '--', updatesFile,
+], { cwd: new URL('../../', import.meta.url), encoding: 'utf8' }).trim().split('\n').at(-1)
+const publishedByDay = new Map()
+for (const entry of queue.entries.filter(entry => !entry.waiting)) {
+  const day = entry.published_at
+  if (!publishedByDay.has(day)) publishedByDay.set(day, [])
+  publishedByDay.get(day).push([entry.href, entry.title])
+}
+const updateEntries = [
+  ...updates.map(entry => ({
+    ...entry, date: entry.date === 'release' ? (updatesAddedAt ? kstDay(updatesAddedAt) : '') : entry.date,
+  })),
+  ...[...publishedByDay].map(([date, links]) => ({ date, title: `새 글 ${links.length}편`, links })),
+].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+const updateHistory = updateEntries.map(({ date, title, description, links }) =>
+  `<section class="section">${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ''}
+<h2>${esc(title)}</h2>${description ? `<p>${esc(description)}</p>` : ''}
+<ul>${links.map(([url, label]) => `<li>${titleLink(url, label)}</li>`).join('')}</ul></section>`).join('')
 const editorialPolicy = `<section><h2>운영 원칙</h2>
 <p>정부·공공기관의 공개 자료를 우선 확인해요. 글에 근거 자료와 확인일을 표시하고, 수치가 적용되는 대상과 조건을 함께 적어요.</p>
 <p>내용이 달라졌거나 오류를 발견했다면 ${titleLink('/contact/', '문의 페이지')}로 글 주소와 수정할 문장, 근거 링크를 보내 주세요. 편집팀이 원문을 대조하고 필요한 내용을 고쳐요.</p></section>`
 for (const [path, title, description] of pages) {
-  const details = path === '/about/' ? editorialPolicy : path === '/contact/' ? '<p><a href="https://github.com/cetin072/survival-interactive-series/issues">공개 이슈 보기</a></p>' : ''
+  const details = path === '/updates/' ? updateHistory : path === '/about/' ? editorialPolicy : path === '/contact/' ? '<p><a href="https://github.com/cetin072/survival-interactive-series/issues">공개 이슈 보기</a></p>' : ''
   await write(path.slice(1) + 'index.html', page({ path, title, description, klass: 'article-shell',
     body: `<article class="reader"><h1>${title}</h1><p>${description}</p>${details}</article>` }))
 }
 await write('404.html', page({ path: '/404.html', title: '페이지를 찾을 수 없습니다', description: '주소를 확인해 주세요.', index: false,
-  body: `<h1>페이지를 찾을 수 없습니다</h1><p>주소를 확인하거나 지식 목록에서 필요한 글을 찾으세요.</p><p>${titleLink('/knowledge/', '생존 지식 보기')}</p>` }))
-await write('search/index.html', page({ path: '/search/', title: '검색', description: '지식과 물품 가이드를 찾습니다.', index: false,
+  body: `<h1>페이지를 찾을 수 없습니다</h1><p>주소를 확인하거나 지식 목록에서 필요한 글을 찾으세요.</p><p>${titleLink('/knowledge/', '재난 대처 보기')}</p>` }))
+await write('search/index.html', page({ path: '/search/', title: '검색', description: '지식과 비상 준비물을 찾습니다.', index: false,
   extra: '<script type="module" src="/barodaebi/search.js"></script>',
   body: `<h1>검색</h1>${searchBox}<template id="result-row">${row({ href: '/search/', title: '' })}</template><p id="search-status" aria-live="polite"></p><ul class="articles" id="search-results"></ul>
 <noscript><p>검색에는 JavaScript가 필요합니다. ${titleLink('/knowledge/', '지식 목록')}에서도 글을 찾을 수 있습니다.</p></noscript>` }))
@@ -367,6 +394,22 @@ const paths = ['/', '/knowledge/', bagIntro, bagPath, ...publicArticles.map(entr
 for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dist))
 const articleLastmod = new Map(publicArticles.map(entry => [entry.href, entry.updated_at]))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)
+const oldLabels = /생존 지식|생활 대비|물품 가이드/
+for (const path of [...paths, '/search/', '/404.html', bagApp]) {
+  const html = await read(path.endsWith('/') ? path.slice(1) + 'index.html' : path.slice(1))
+  const oldLabel = html.match(oldLabels)
+  if (oldLabel) throw Error(`이전 메뉴 이름 · ${path} · ${oldLabel[0]}`)
+}
+for (const entry of all) {
+  const html = await read(entry.href.slice(1) + 'index.html')
+  const nav = html.match(/<nav class="crumb"[^>]*>(.*?)<\/nav>/s)?.[1] || ''
+  const links = [...nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)]
+    .map(([, href, name], index) => ({ '@type': 'ListItem', position: index + 1, name, item: BASE_URL + href }))
+  const breadcrumbs = readSeo(html).schemas.find(node => node['@type'] === 'BreadcrumbList')
+  if (links.length !== 2 || JSON.stringify(links) !== JSON.stringify(breadcrumbs?.itemListElement)) {
+    throw Error('화면 이동 경로와 BreadcrumbList 불일치 · ' + entry.href)
+  }
+}
 const articleHashes = {}
 for (const entry of publicArticles) {
   const html = await read(entry.href.slice(1) + 'index.html')
@@ -400,7 +443,7 @@ const daumPin = config.DAUM_PIN?.replace(/^#DaumWebMasterTool:/, '')
 if (daumPin && !/^[A-Za-z\d+=/_-]+:[A-Za-z\d+=/_-]+$/.test(daumPin)) throw Error('DAUM_PIN 형식 오류')
 await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`
   + (daumPin ? `\n#DaumWebMasterTool:${daumPin}\n` : ''))
-await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n## 공개 지식\n\n${publicArticles.map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}\n`)
+await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n${navSections.slice(0, 2).map(([href, name], index) => `## ${name}\n\n- [${name}](${BASE_URL + href})\n${publicArticles.filter(entry => entry.category === (index ? 'bag' : 'life')).map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}`).join('\n\n')}\n\n- [내 생존가방](${BASE_URL + bagApp})\n`)
 // The Cloudflare public site keeps operator features deferred. The existing
 // archive app and the legacy Netlify operator flows remain available in code.
 if (process.env.CF_PAGES === '1') {

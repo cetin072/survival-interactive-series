@@ -83,6 +83,8 @@
 - 무료 요금제의 월 500빌드에는 미리보기도 포함됩니다. 작은 수정은 로컬에 모아 관련 검사와 `archive/web`의 `npm run build:verified`를 먼저 마칩니다. 원격 미리보기가 필요한 시점에 관련 커밋을 묶어 한 번만 push합니다. 작업 중간 저장이나 같은 SHA의 검사 재시도를 위해 빈 커밋을 올리지 않습니다.
 - 빌드 입력을 추가하거나 옮길 때는 같은 PR에서 `docs/barodaebi/PAGES_DEPLOYMENT.md`의 감시 경로와 대조합니다. 새 경로가 빠져 있으면 대시보드에 추가할 항목을 병합 전에 알립니다.
 
+- 새 기능·글 보강·이름 변경 등 독자가 알 만한 변경은 `archive/content/barodaebi/updates.json`에 한 줄 추가합니다. 내부 수정·빌드·SEO 보완은 제외합니다.
+
 ## Learning Loop v0 파일럿
 
 - 이 파일럿의 로컬 SOP는 [`docs/automation/skills/learning-loop-v0/SKILL.md`](docs/automation/skills/learning-loop-v0/SKILL.md)입니다.
