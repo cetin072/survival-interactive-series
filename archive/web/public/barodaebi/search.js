@@ -37,6 +37,6 @@ else {
       return item
     }))
   } catch {
-    status.textContent = '검색 목록을 불러오지 못했습니다. 잠시 후 페이지를 새로고침하거나 생존 지식 목록을 이용해 주세요.'
+    status.textContent = '검색 목록을 불러오지 못했습니다. 잠시 후 페이지를 새로고침하거나 재난 대처 목록을 이용해 주세요.'
   }
 }

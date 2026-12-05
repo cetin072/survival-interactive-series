@@ -62,7 +62,7 @@ def home(page,base,label,width):
     expect(menu.get_by_role('link')).to_have_count(3)
     for href in ['/knowledge/','/knowledge/bag/']:
         assert menu.locator(f'a[href="{href}"]').count()==1
-    assert menu.get_by_role('link',name='생존가방',exact=True).get_attribute('href') in ('/bag-lab/alpha.html','/bag-lab/alpha')
+    assert menu.get_by_role('link',name='내 생존가방',exact=True).get_attribute('href') in ('/bag-lab/alpha.html','/bag-lab/alpha')
     assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
     page.screenshot(path=str(REPORT/f'{label}-home-{width}.png'),full_page=True)
@@ -72,9 +72,9 @@ def home(page,base,label,width):
             '(els)=>els.map(el=>el.getBoundingClientRect().toJSON())')
     original=header_boxes()
     assert original[1]['y']==original[-1]['y'],(width,'main menu wrapped below logo')
-    for name in ['생존 지식','물품 가이드','생존가방']:
+    for name in ['재난 대처','비상 준비물','내 생존가방']:
         link=menu.get_by_role('link',name=name,exact=True)
-        if name=='생존가방':
+        if name=='내 생존가방':
             app=open_app(page,link.click,width)
             app.get_by_role('link',name='바로대비 홈').click()
             expect(app.locator('.site-header')).to_be_visible()
@@ -124,7 +124,7 @@ def landing(browser,base,width,height,label):
         r=ctx.request.get(base+href)
         assert r.status==200,(href,r.status)
         if href.startswith('/knowledge/'):
-            text=r.text();assert '집에 둔 비상용품, 어디에 몇 개 있는지 어떻게 적을까요?' in text if 'emergency-supplies' in href else '생존 지식' in text
+            text=r.text();assert '집에 둔 비상용품, 어디에 몇 개 있는지 어떻게 적을까요?' in text if 'emergency-supplies' in href else '재난 대처' in text
     # Native details via keyboard; focus rings and JS-free navigation.
     for summary in page.locator('summary').all():
         summary.focus();page.keyboard.press('Enter')
@@ -189,7 +189,7 @@ def guide_entry_points(browser,base):
         expect(footer.nth(0)).to_have_text('생존가방 안내')
         expect(footer.nth(1)).to_have_text('소개')
         menu=page.get_by_role('navigation',name='주 메뉴')
-        menu.get_by_role('link',name='생존가방',exact=True).tap()
+        menu.get_by_role('link',name='내 생존가방',exact=True).tap()
         page.wait_for_url(re.compile(r'/bag-lab/alpha(?:\.html)?$'))
         expect(page.locator('#tab-bag')).to_be_visible()
 

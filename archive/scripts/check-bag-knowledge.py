@@ -27,12 +27,12 @@ def main():
           assert len({item['href'] for item in articles})==len(articles)
           response=page.goto(url('/knowledge/'),wait_until='networkidle');assert response.status==200
           section=page.locator('#knowledge-bag-items')
-          expect(section.locator('h2')).to_have_text('물품 가이드')
+          expect(section.locator('h2')).to_have_text('비상 준비물')
           hrefs=set(section.locator('a[href^="/knowledge/bag/"]:not([href="/knowledge/bag/"])').evaluate_all('(els)=>els.map(el=>el.getAttribute("href"))'))
           assert {item['href'] for item in articles}==hrefs
           listing=page.goto(url('/knowledge/bag/'),wait_until='networkidle')
           assert listing.status==200
-          expect(page.locator('h1')).to_have_text('물품 가이드')
+          expect(page.locator('h1')).to_have_text('비상 준비물')
           for item in articles:
             response=page.goto(url(item['href']),wait_until='networkidle')
             assert response.status==200,item
