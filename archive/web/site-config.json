@@ -1,7 +1,7 @@
 {
   "SITE_NAME": "바로대비",
   "BASE_URL": "https://barodaebi.pages.dev",
-  "DESCRIPTION": "바로 쓰는 재난 대비",
+  "DESCRIPTION": "정전·대피·비상용품 준비 방법을 공식 자료를 바탕으로 쉽게 정리했어요. 생존가방 기록 앱에서 챙긴 물품의 수량과 점검일을 기록할 수 있어요.",
   "ADS_ENABLED": false,
   "THEME": {
     "brand": "#243754",
@@ -23,5 +23,9 @@
     "bag": {
       "name": "물품 가이드"
     }
-  }
+  },
+  "GOOGLE_SITE_VERIFICATION": "",
+  "BING_SITE_VERIFICATION": "",
+  "DAUM_PIN": "",
+  "INDEXNOW_KEY": "21b3c57a8d445c8366412a131ef27525"
 }

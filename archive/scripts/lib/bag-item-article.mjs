@@ -58,7 +58,7 @@ export function articlePage(article,{published=false}={}){
     '<meta property="og:description" content="'+esc(description)+'">',
     '<meta property="og:url" content="'+esc(canonical)+'">',
     '<meta property="og:site_name" content="생존일기">',
-    '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:article.title,description,mainEntityOfPage:canonical,inLanguage:'ko',author:{'@type':'Organization',name:'생존일기'}}).replace(/</g,'\\u003c')+'</script>'
+    '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:article.title,description,mainEntityOfPage:canonical,inLanguage:'ko',author:{'@type':'Organization',name:'바로대비'}}).replace(/</g,'\\u003c')+'</script>'
   ].join('\n'):'';
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8">'
     +'<meta name="viewport" content="width=device-width,initial-scale=1">'

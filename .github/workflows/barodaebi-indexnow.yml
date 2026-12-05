@@ -1,0 +1,50 @@
+name: IndexNow production articles
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'archive/web/**'
+      - 'archive/content/**'
+      - 'archive/scripts/**'
+      - 'archive/automation/config.json'
+      - 'archive/automation/release-policy.json'
+      - 'knowledge/content/**'
+      - 'knowledge/item-briefs/**'
+      - 'knowledge/automation/config.json'
+      - 'knowledge/automation/state.json'
+      - 'knowledge/automation/runtime-state.json'
+      - 'knowledge/automation/worker-policy.json'
+      - 'docs/bunker_os/bag_knowledge/**'
+      - 'seasons_v2/S01/raw_transcript/**'
+      - 'seasons_v2/S02/raw_transcript/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: barodaebi-indexnow-production
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/barodaebi-indexnow.json
+          key: barodaebi-indexnow-v1-${{ github.sha }}
+          restore-keys: barodaebi-indexnow-v1-
+      - name: Wait for this SHA on Cloudflare Pages
+        run: python3 archive/scripts/pages_deploy.py "$GITHUB_SHA"
+      - name: Submit changed public articles
+        run: node archive/scripts/barodaebi-indexnow.mjs "$GITHUB_SHA" "$RUNNER_TEMP/barodaebi-indexnow.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/barodaebi-indexnow.json
+          key: barodaebi-indexnow-v1-${{ github.sha }}
