@@ -78,11 +78,13 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
             expect(page.locator('#export')).to_be_enabled();expect(page.locator('#import')).to_be_enabled()
             page.locator('#settings-back').click()
             page.locator('[data-setting=share]').click()
-            guide=page.locator('[data-bag-install-share] details')
-            assert not guide.evaluate('(el)=>el.open');guide.locator('summary').click()
         panel=page.locator('[data-bag-install-share]')
-        expect(panel.get_by_text('Android / Chrome',exact=True)).to_be_visible()
-        expect(panel.get_by_text('iPhone / Safari',exact=True)).to_be_visible()
+        if target=='landing':
+            expect(panel.get_by_text('Android / Chrome',exact=True)).to_be_visible()
+            expect(panel.get_by_text('iPhone / Safari',exact=True)).to_be_visible()
+        else:
+            expect(panel.get_by_role('heading',name='친구에게 생존가방 공유')).to_be_visible()
+            expect(panel.locator('[data-bag-install]')).to_have_count(0)
         assert panel.locator('[data-bag-share-preview]').count()==0
         assert '출시 후보' not in page.locator('body').inner_text()
         assert '검수 화면' not in panel.inner_text()
@@ -120,24 +122,28 @@ def checks(browser,base,width,agent,mode='success',native=False,standalone=False
                 page.get_by_role('link',name='내 생존가방 열기',exact=True).click()
                 expect(page.locator('[data-command="add"]').first).to_be_enabled()
         else:
-            button=panel.locator('[data-bag-install]');expect(button).to_be_hidden()
+            page.locator('#tab-bag').click()
+            button=page.locator('[data-bag-install]')
             if native or standalone:
-                assert not page.evaluate('__bagInstall("accepted")');expect(button).to_be_hidden()
-                expect(panel.locator('[data-bag-install-status]')).to_contain_text('Android 앱' if native else '홈 화면 앱 모드')
+                assert not page.evaluate('__bagInstall("accepted")')
+                expect(button).to_be_hidden()
             else:
+                expect(button).to_be_visible()
+                button.click()
+                expect(page.locator('#install-help')).to_contain_text('Safari' if agent==IPHONE else 'Chrome')
+                page.locator('#install-help button').click()
                 for outcome in ['dismissed','failure','accepted']:
                     assert page.evaluate('__bagInstall',outcome)
-                    expect(button).to_be_visible();assert page.evaluate('__bagCalls.prompt')==[]
-                    button.click();expect(button).to_be_hidden()
-                    expect(panel.locator('[data-bag-install-status]')).to_contain_text({'dismissed':'설치를 취소','failure':'설치 창을 열지 못','accepted':'설치 안내를 진행'}[outcome])
-                    assert '설치 완료' not in panel.inner_text()
+                    button.click()
                     assert page.evaluate('__bagCalls.prompt')==[True]
                     page.evaluate('__bagCalls.prompt=[]')
+                    if outcome=='failure':
+                        expect(page.locator('#install-help')).to_be_visible()
+                        page.locator('#install-help button').click()
+                expect(button).to_be_hidden()
                 page.evaluate('window.dispatchEvent(new Event("appinstalled"))')
-                expect(panel.locator('[data-bag-install-status]')).to_have_text('생존가방이 홈 화면에 추가됐어요.')
+                expect(button).to_be_hidden()
             viewport(page)
-            if mode=='success' and not native and not standalone:
-                panel.scroll_into_view_if_needed();page.screenshot(path=str(REPORT/f'app-{width}-{"iphone" if agent==IPHONE else "android"}.png'))
         assert stored_records(page)==before,'install/share changed current or previous inventory'
         viewport(page)
         if target=='landing' and mode=='success' and not native and not standalone:

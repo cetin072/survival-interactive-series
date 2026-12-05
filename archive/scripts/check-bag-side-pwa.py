@@ -48,6 +48,8 @@ def permission_checks(browser,base):
         pg=ctx.new_page()
         alpha.ready(pg,alpha.address(base))
         controlled(pg)
+        expect(pg.locator('#panel-bag [data-command=calendar]')).to_be_hidden()
+        alpha.register(pg,'생수',1,'equipment',[(1,None,None)])
         before=alpha.stored(pg)
         alpha.settings_page(pg,'schedule')
         expect(pg.locator('#reminder-enabled')).to_have_count(0)

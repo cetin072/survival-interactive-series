@@ -425,3 +425,13 @@ footer{font-size:var(--fs-min)}
 .check-actions {display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 #item-detail .detail-step output {font-size:var(--fs-body);font-weight:700}
 #item-detail .detail-step button {font-size:var(--fs-h2)}
+
+#home-install {display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-2)}
+#home-install[hidden],.shell:has(#panel-bag[hidden]) #home-install,.shell:has(#panel-settings:not([hidden])) footer p {display:none}
+#home-install button {display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:4px 0;font-size:var(--fs-small);color:var(--brand);font-weight:650}
+#home-install .ui-icon {width:16px;height:16px}
+#home-install #install-later {color:var(--muted);font-weight:400}
+#first-card .preset-back-link,#empty-bag-guide a {display:inline-flex;align-items:center;padding:0;margin:0;border:0;min-height:36px;background:none;color:var(--brand);font-size:var(--fs-small);font-weight:600;text-decoration:none}
+#first-card .preset-back-link {margin-top:var(--sp-2)}
+#empty-bag-guide {margin:0}
+#install-help {max-width:min(360px,90vw)}

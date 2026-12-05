@@ -205,7 +205,7 @@ def guide_entry_points(browser,base):
     open_guide(page.get_by_role('link',name=expected_name))
     page.goto(base+app)
     page.get_by_role('tab',name='더보기').tap()
-    open_guide(page.get_by_role('link',name='사용 안내·설치 방법'))
+    open_guide(page.get_by_role('link',name='생존가방 사용 안내'))
     ctx.close()
     print('PASS 360px touch: guide links, shared menu and layout',flush=True)
 
