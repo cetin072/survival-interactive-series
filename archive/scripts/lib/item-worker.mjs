@@ -32,6 +32,43 @@ function similarity(a, b) {
   const overlap = [...x].filter(k => y.has(k)).length
   return overlap / Math.max(1, x.size+y.size-overlap)
 }
+function checkCopy(line) {
+  assert(typeof line==='string' && line.trim() && !/해당|상기|구비|비치|숙지|취식|실시하여|생존일기|view=|https?:|<[^>]*>/.test(line), '표현 ' + line)
+  assert(line.split(/(?<=[.!?])\s+/).every(s => [...s].length<=65), '긴 문장 ' + line)
+}
+const digits = line => line.match(/\d+(?:[.,]\d+)*/g) || []
+function checkNumbers(line, evidence) {
+  const originalUnits = line
+    .replace(/(\d+(?:\.\d+)?)갤런\(약 (\d+(?:\.\d+)?)L\)/g, (_, gallons, liters) => {
+      assert(Number(liters) === Number((Number(gallons) * 3.785411784).toFixed(1)), '미국 갤런 환산')
+      return gallons + '갤런'
+    })
+    .replace(/(\d+)~(\d+)°F\(약 (\d+)~(\d+)°C\)/g, (_, low, high, cLow, cHigh) => {
+      const celsius = f => Math.round((Number(f) - 32) * 5 / 9)
+      assert(celsius(low) === Number(cLow) && celsius(high) === Number(cHigh), '화씨 범위 환산')
+      return low + '~' + high + '°F'
+    })
+  for (const number of digits(originalUnits)) {
+    assert(evidence.some(e => digits(e.quote).includes(number)), '수치 근거 ' + number + ' · ' + line)
+  }
+}
+function verifySummaryCards(brief) {
+  const cards = brief.summary_cards
+  assert(Array.isArray(cards) && cards.length === 3, brief.id + ' 한눈에 보기 요약 카드 3개 필요')
+  const identified = brief.evidence.filter(e => e.id !== undefined)
+  const evidenceById = new Map(identified.map(e => [e.id, e]))
+  assert(identified.every(e => typeof e.id === 'string' && e.id.trim()) && evidenceById.size === identified.length, brief.id + ' 근거 ID 오류')
+  for (const card of cards) {
+    assert(card && typeof card.title === 'string' && [...card.title].length <= 24 && !/[\r\n]/.test(card.title), brief.id + ' 요약 카드 제목')
+    assert(typeof card.text === 'string' && [...card.text].length <= 65 && !/[\r\n]/.test(card.text), brief.id + ' 요약 카드 한 줄 설명')
+    checkCopy(card.title)
+    checkCopy(card.text)
+    const refs = card.evidence_ids
+    assert(Array.isArray(refs) && refs.length && refs.every(id => evidenceById.has(id)), brief.id + ' 요약 카드 근거 · ' + card.title)
+    checkNumbers(card.title + ' ' + card.text, refs.map(id => evidenceById.get(id)))
+  }
+  assert(new Set(cards.map(card => card.title.trim())).size === 3, brief.id + ' 요약 카드 제목 중복')
+}
 export function verifyBriefs(briefs) {
   const titles = Object.values(guides).map(g => ({title:g.title, body:[...g.intro, ...g.sections.flat()].join(' ')}))
   const paths = new Set(roster.filter(r => r.href && !briefs.some(b => b.id === r.id)).map(r => r.href))
@@ -50,7 +87,7 @@ export function verifyBriefs(briefs) {
     assert(b.add === b.id && date(b.drafted_at) && date(b.source_checked_at) && b.source_checked_at <= b.drafted_at, b.id + ' dates / add')
     assert(!days.has(b.drafted_at), '하루 한 편 ' + b.drafted_at)
     days.add(b.drafted_at)
-    assert(b.title.endsWith('?') && b.checks.length === 3 && new Set(b.checks).size===3 && b.sections.length >= 3 && b.sections.length <= 4, 'article structure')
+    assert(b.title.endsWith('?') && Array.isArray(b.checks) && b.checks.length === 3 && new Set(b.checks).size===3 && b.sections.length >= 3 && b.sections.length <= 4, 'article structure')
     assert(b.sections.every(s => s.heading.endsWith('?') && s.blocks.length && s.blocks.every(k => k.type==='prose')), 'question sections')
     for (const section of b.sections) {
       const count = section.blocks.map(block => block.text).join(' ').trim().split(/(?<=[.!?])\s+/u).length
@@ -65,23 +102,12 @@ export function verifyBriefs(briefs) {
     const ids = new Set(b.sources.map(s => s.id))
     assert(ids.size===b.sources.length, 'duplicate source')
     const text = textOf(b), body=text.slice(1).join(' ')
-    for (const line of text) {
-      assert(typeof line==='string' && line.trim() && !/해당|상기|구비|비치|숙지|취식|실시하여|생존일기|view=|https?:|<[^>]*>/.test(line), '표현 ' + line)
-      assert(line.split(/(?<=[.!?])\s+/).every(s => [...s].length<=65), '긴 문장 ' + line)
-      const originalUnits = line
-        .replace(/(\d+(?:\.\d+)?)갤런\(약 (\d+(?:\.\d+)?)L\)/g, (_, gallons, liters) => {
-          assert(Number(liters) === Number((Number(gallons) * 3.785411784).toFixed(1)), '미국 갤런 환산')
-          return gallons + '갤런'
-        })
-        .replace(/(\d+)~(\d+)°F\(약 (\d+)~(\d+)°C\)/g, (_, low, high, cLow, cHigh) => {
-          const celsius = f => Math.round((Number(f) - 32) * 5 / 9)
-          assert(celsius(low) === Number(cLow) && celsius(high) === Number(cHigh), '화씨 범위 환산')
-          return low + '~' + high + '°F'
-        })
-      const tokens = originalUnits.match(/\d+(?:[.,]\d+)*/g)||[]
-      for (const n of tokens) assert(b.evidence?.some(e => ids.has(e.source_id) && e.claim===line && (e.quote.match(/\d+(?:[.,]\d+)*/g)||[]).includes(n)), '수치 근거 ' + n)
-    }
     assert(b.evidence?.length && b.evidence.every(e => ids.has(e.source_id) && e.quote?.trim() && text.includes(e.claim)), '원문 대조')
+    for (const line of text) {
+      checkCopy(line)
+      checkNumbers(line, b.evidence.filter(e => e.claim === line))
+    }
+    verifySummaryCards(b)
     assert(!titles.some(t => similarity(t.title,b.title)>.7 || similarity(t.body,body)>.72), '기존 글과 유사 ' + b.title)
     if (['guide-13','guide-14','guide-17','guide-18'].includes(b.id)) {
       assert(/의사.{0,5}약사.{0,8}상[의담]/.test(body) && !/복용량|하루.{0,6}(정|회)|\d\s*(mg|정|캡슐|ml)\b/i.test(body), '의약품 안내')
@@ -125,7 +151,10 @@ export function buildItems() {
     const entry={...b, href:hrefFor(b), published_at:day, updated_at:day, category:'bag', waiting,
       article:{sources:b.sources,internal:b.related.map(url=>({url}))}}
     entry.guide={title:b.title, intro:[b.summary], checks:b.checks, sections:b.sections.map(s=>[s.heading,...s.blocks.map(k=>k.text)]),
-      sourceCheckedAt:b.source_checked_at, summaryInGlance:false, visuals:[{type:'checklist',title:'가방에 넣기 전 확인',rows:b.checks.map((_,check)=>({check}))}]}
+      sourceCheckedAt:b.source_checked_at, summaryInGlance:false, visuals:[
+        {type:'facts',title:'먼저 볼 내용',rows:b.summary_cards.map(({title,text},i)=>({icon:['note','bag','calendar'][i],label:title,text}))},
+        {type:'checklist',title:'가방에 넣기 전 확인',rows:b.checks.map((_,check)=>({check}))},
+      ]}
     return entry
   })
   return {preview,entries}
