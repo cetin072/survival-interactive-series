@@ -53,11 +53,14 @@
 .home-bag {display:grid;grid-template-columns:auto 1fr auto;gap:1.25rem;align-items:center;padding:1.5rem;border-radius:16px;background:var(--brand);color:white}
 .home-bag h2 {color:white;font-size:var(--fs-h1);margin:0 0 .35rem}
 .home-bag p {margin:0;line-height:1.55;color:white}
+.home-bag-actions {display:grid;justify-items:center;gap:.45rem}
+.home-bag .home-bag-guide {color:white;font-size:var(--fs-small);text-decoration:underline}
 .home-bag .btn {background:white;color:var(--brand);border:0}
 .home-bag img {border-radius:14px}
 @media(max-width:640px) {
   .home-bag {padding:1.1rem;gap:.8rem;grid-template-columns:auto 1fr}
   .home-bag img {width:48px;height:48px}
-  .home-bag .btn {grid-column:1/-1}
+  .home-bag-actions {grid-column:1/-1}
+  .home-bag-actions .btn {justify-self:stretch}
 }
 #static-site .article-shell,.notice-page {padding-inline:var(--gutter)}

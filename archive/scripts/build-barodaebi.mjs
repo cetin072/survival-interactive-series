@@ -101,7 +101,7 @@ function mainNav(path) {
 ${navSections.map(link).join('')}</nav></div></header>`
 }
 const footer = `<footer class="site-footer"><div class="shell">
-${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
+${titleLink(bagIntro, '생존가방 안내')}${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
 const css = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">' + ['typography', 'theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
@@ -156,7 +156,8 @@ ${searchBox}<nav class="situation-chips" aria-label="상황 바로가기">${chip
 <p class="trust-strip">공식 자료 기준 · <time datetime="${edition}">${checkedMonth}월 갱신</time> · 생존가방 기록은 내 휴대폰·PC 브라우저에만 저장돼요.</p>
 <section class="home-bag" aria-labelledby="bag-card-title"><img src="/barodaebi/brand/mark-app.svg" width="64" height="64" alt="">
 <div><h2 id="bag-card-title">내 생존가방</h2><p id="bag-summary">생존가방을 이미 쌌다면 기록만 해두세요. 점검할 때가 되면 맨 위에 보여드려요.</p></div>
-<a class="btn primary" href="${bagApp}">내 생존가방 열기</a></section>
+<div class="home-bag-actions"><a class="btn primary" href="${bagApp}">내 생존가방 열기</a>
+<a class="home-bag-guide" href="${bagIntro}">어떻게 쓰는지 먼저 보기</a></div></section>
 <section class="section">${heading('life', '생활 대비', '/knowledge/#life', '생활 대비 전체 보기')}${rowList(general)}</section>
 <section class="section">${heading('items', '물품 가이드', bagPath, '물품 가이드 전체 보기')}${rowList(items.slice(0, 5))}</section>` }))
 await write('knowledge/index.html', page({ path: '/knowledge/', title: '생존 지식', description: '공식 자료를 바탕으로 정리한 생활 속 재난 대비 가이드입니다.',

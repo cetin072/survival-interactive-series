@@ -57,7 +57,7 @@ def home(page,base,label,width):
     expect(chips.get_by_role('link')).to_have_count(5)
     box=chips.bounding_box()
     assert box and box['y']+box['height']<=page.viewport_size['height']
-    expect(page.locator('.home-bag a')).to_have_text('내 생존가방 열기')
+    expect(page.locator('.home-bag .btn')).to_have_text('내 생존가방 열기')
     menu=page.locator('.site-header nav')
     expect(menu.get_by_role('link')).to_have_count(3)
     for href in ['/knowledge/','/knowledge/bag/']:
@@ -152,6 +152,7 @@ def landing(browser,base,width,height,label):
     page.goto(base+'/bag/');page=open_app(page,page.locator('.guide-intro .primary').click,width)
     expect(page.locator('[data-command="add"]').first).to_be_enabled()
     assert await_bag(page)==bag,'Alpha record changed across navigation'
+    expect(page.locator('#empty-bag-guide')).to_be_hidden()
     page.goto(base+'/bag/');page.screenshot(path=str(REPORT/f'{label}-landing-{width}.png'),full_page=True)
     page.screenshot(path=str(REPORT/f'{label}-hero-{width}.png'))
     # Every preset card opens the existing selection workflow without creating inventory.
@@ -168,6 +169,45 @@ def landing(browser,base,width,height,label):
         home(page,base,label,width)
     assert not errors,errors
     ctx.close();print(f'PASS {label} {width}px: links, CTA, keyboard, layout, SEO, Alpha record preservation',flush=True)
+
+def guide_entry_points(browser,base):
+    ctx=browser.new_context(viewport={'width':360,'height':800},is_mobile=True,has_touch=True)
+    page=ctx.new_page()
+    app='/bag-lab/alpha.html'
+    article='/knowledge/apartment-power-outage-scope-check/'
+
+    def open_guide(link):
+        expect(link).to_have_attribute('href','/bag/')
+        link.tap()
+        page.wait_for_url('**/bag/')
+        overflow(page)
+
+    for path in ['/',article,'/bag/']:
+        assert page.goto(base+path).ok
+        footer=page.locator('.site-footer a')
+        expect(footer.nth(0)).to_have_text('생존가방 안내')
+        expect(footer.nth(1)).to_have_text('소개')
+        menu=page.get_by_role('navigation',name='주 메뉴')
+        menu.get_by_role('link',name='생존가방',exact=True).tap()
+        page.wait_for_url(re.compile(r'/bag-lab/alpha(?:\.html)?$'))
+        expect(page.locator('#tab-bag')).to_be_visible()
+
+    page.goto(base+'/')
+    guide=page.locator('.home-bag-guide')
+    button=page.locator('.home-bag .btn').bounding_box()
+    assert guide.bounding_box()['y'] >= button['y']+button['height']
+    open_guide(guide)
+
+    page.goto(base+article)
+    open_guide(page.locator('.site-footer').get_by_role('link',name='생존가방 안내'))
+    page.goto(base+app)
+    expected_name='처음이라면 사용 안내 보기'
+    open_guide(page.get_by_role('link',name=expected_name))
+    page.goto(base+app)
+    page.get_by_role('tab',name='더보기').tap()
+    open_guide(page.get_by_role('link',name='사용 안내·설치 방법'))
+    ctx.close()
+    print('PASS 360px touch: guide links, shared menu and layout',flush=True)
 
 def await_bag(page):
     return page.evaluate("async()=> (await import('/bag-lab/storage.mjs')).readBag()")
@@ -193,6 +233,7 @@ def main():
                     r=page.goto(before+'/bag/');assert r.status==404
                     page.screenshot(path=str(REPORT/f'before-landing-{width}.png'));page.close()
             for width,height in [(320,740),(360,800),(390,844),(768,1024),(1280,900)]:landing(browser,base,width,height,label)
+            guide_entry_points(browser,base)
             browser.close()
         (REPORT/f'{label}-result.json').write_text(json.dumps({'result':'PASS','base':base,'sha':os.environ.get('BAG_LANDING_EXPECTED_SHA'),'viewports':[320,360,390,768,1280]},ensure_ascii=False,indent=2))
     finally:

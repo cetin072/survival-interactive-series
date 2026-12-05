@@ -352,6 +352,7 @@ footer{font-size:var(--fs-min)}
 .clear-bag{justify-self:end}
 .item-menu summary{cursor:pointer}
 
+#empty-bag-guide {font-size:var(--fs-small);margin:var(--sp-2) 0 0}
 .empty-bag-title{display:flex;align-items:center;gap:12px}
 #panel-bag[aria-busy="true"] > :not(#first-card){visibility:hidden}
 
