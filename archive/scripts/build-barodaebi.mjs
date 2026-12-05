@@ -231,7 +231,7 @@ ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${cont
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
-    description: entry.summary, klass: 'article-shell', extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
+    description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
     structured: articleSchemas(entry, entry.published_at || entry.publishedAt, entry.updated_at),
     body: crumb(entry, entry.article ? bagPath : '/knowledge/', entry.article ? '물품 가이드' : '생활 대비') + (entry.article ? bagReturn : '') + content }))
 }

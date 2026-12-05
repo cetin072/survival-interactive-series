@@ -9,10 +9,12 @@ export const guides = {
         { icon: 'building', when: '공동현관도 꺼졌어요', text: '관리사무소에 문의해요', status: 'contact', from: 'intro.2' },
         { icon: 'lift', when: '승강기 안에 갇혔어요', text: '인터폰으로 구조를 요청해요', status: 'contact', from: 'sections.1.2' },
       ] },
-      { type: 'actions', title: '지금 할 일', rows: [
-        { icon: 'light', text: '주변 밝히기', from: 'checks.0' },
-        { icon: 'fridge', text: '냉장고 덜 열기', from: 'sections.3.1' },
+      { type: 'facts', title: '정전 때 먼저 확인할 것', rows: [
+        { icon: 'light', label: '전기 안전', text: '물기·불꽃·타는 냄새가 나면 분전반에서 떨어지기', from: 'sections.0.1' },
+        { icon: 'building', label: '수도', text: '변기 물이 내려가도 수도꼭지와 물탱크를 따로 확인', from: 'sections.2.2' },
+        { icon: 'fridge', label: '식품 보관', text: '정전 시각을 기록하고 냉장고 문은 닫아 두기', from: 'sections.3.1' },
       ] },
+      { type: 'checklist', title: '지금 확인할 것', rows: [{ check: 0 }, { check: 1 }, { check: 2 }, { check: 3 }] },
     ],
     title: '아파트 정전, 우리 집만 불이 꺼졌는지 어떻게 알까요?',
     intro: [
@@ -61,10 +63,12 @@ export const guides = {
         { icon: 'note', text: '이름·개수·둔 곳 적기', from: 'checks.1' },
         { icon: 'calendar', text: '사용기한이나 교체일 확인', from: 'checks.2' },
       ] },
-      { type: 'actions', title: '목록을 다시 볼 때', rows: [
-        { icon: 'calendar', text: '마지막 확인일 적기', from: 'intro.1' },
-        { icon: 'note', text: '쓰거나 채우면 목록 고치기', from: 'intro.2' },
+      { type: 'facts', title: '재고를 정리할 때', rows: [
+        { icon: 'bag', label: '보관 장소', text: '집과 가방에 나눠 둔 물건은 줄을 따로 적기', from: 'sections.0.1' },
+        { icon: 'calendar', label: '점검 기록', text: '제품 기한과 마지막 확인일을 적기', from: 'intro.1' },
+        { icon: 'note', label: '수량 갱신', text: '꺼내 쓰거나 새로 채운 만큼 목록 고치기', from: 'intro.2' },
       ] },
+      { type: 'checklist', title: '재고 확인표', rows: [{ check: 0 }, { check: 1 }, { check: 2 }, { check: 3 }] },
     ],
     title: '집에 둔 비상용품, 어디에 몇 개 있는지 어떻게 적을까요?',
     intro: ['집에 있는 물건부터 이름과 개수, 둔 곳을 적어요.', '바꿀 날짜와 마지막으로 확인한 날도 적어요.', '꺼내 쓰거나 새로 채웠을 때 목록도 함께 고쳐요.'],
@@ -107,10 +111,12 @@ export const guides = {
         { icon: 'place', text: '처음 만날 곳과 다음 장소를 정해요', from: 'checks.1' },
         { icon: 'people', text: '누가 누구를 도울지 정해요', from: 'checks.2' },
       ] },
-      { type: 'actions', title: '지금 할 일', rows: [
-        { icon: 'note', text: '가족 번호 적기', from: 'checks.0' },
-        { icon: 'route', text: '장소·길 말해 보기', from: 'checks.3' },
+      { type: 'facts', title: '연락이 끊기기 전에', rows: [
+        { icon: 'people', label: '연락 담당', text: '다른 지역에 소식을 모아 줄 사람 정하기', from: 'sections.0.1' },
+        { icon: 'phone', label: '통화가 안 될 때', text: '안전한지와 어디서 만날지 문자로 남기기', from: 'sections.0.2' },
+        { icon: 'note', label: '종이 연락카드', text: '번호가 바뀌면 집과 가방에 둔 카드 모두 갱신', from: 'sections.2.2' },
       ] },
+      { type: 'checklist', title: '가족 연락계획 확인표', rows: [{ check: 0 }, { check: 1 }, { check: 2 }, { check: 3 }] },
     ],
     title: '가족과 연락이 안 되면 어디서 만날까요?',
     intro: ['가족 전화번호와 먼저 연락할 사람을 한 장에 적어요.', '첫 약속 장소에 못 갈 때 만날 곳도 정해요.', '누가 아이나 어르신을 챙길지 가족끼리 이야기해요.'],
@@ -186,10 +192,18 @@ export const guides = {
   },
   'guide-07': {
     icon: 'cloud-rain', ogImage: null,
+    visuals: [
+      { type: 'facts', title: '우비를 고르고 넣는 법', rows: [
+        { icon: 'people', label: '누구 것', text: '함께 이동하는 사람마다 몸에 맞는 우비', from: 'checks.0' },
+        { icon: 'ruler', label: '크기', text: '가방을 메고 걸을 때 밑단과 후드가 걸리지 않는 크기', from: 'sections.1.1' },
+        { icon: 'bag', label: '보관', text: '가방 윗칸에 두고 쓴 뒤에는 말려서 넣기', from: 'intro.2' },
+      ] },
+      { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
+    ],
     modified: '2026-12-05',
     title: '생존가방에 넣을 우비, 어떤 크기를 골라야 할까요?',
     intro: ['우비(우의)를 입으면 비가 와도 두 손을 쓸 수 있어요.', '팔을 뻗고 걸어 보면서 밑단과 모자가 걸리지 않는지 봐요.', '생존가방 위쪽에 넣고, 쓴 뒤에는 말려서 다시 넣어요.'],
-    checks: ['함께 이동할 사람마다 몸에 맞는 우비를 골라요.', '걸어 보며 밑단이 발에 걸리지 않는지 봐요.', '고개를 돌려 모자가 시야를 가리지 않는지 봐요.', '찢어진 곳과 여밈을 확인한 뒤 꺼내기 쉬운 칸에 넣어요.'],
+    checks: ['함께 이동할 사람마다 몸에 맞는 우비를 골라요.', '걸을 때 밑단이 발에 걸리지 않고 후드가 시야를 가리지 않는지 봐요.', '찢어진 곳과 여밈을 확인한 뒤 꺼내기 쉬운 칸에 넣어요.'],
     sourceCheckedAt: '2026-12-05',
     sources: [
       { title: "인천광역시 · 비상시 대비물품", url: "https://www.incheon.go.kr/safe/SAFE020501" },
@@ -228,10 +242,12 @@ export const guides = {
         { icon: 'route', text: '길이 막힐 때 쓸 다른 길 찾기', from: 'intro.1' },
         { icon: 'people', text: '도움이 필요한 가족·반려동물을 누가 도울지 정하기', from: 'checks.2' },
       ] },
-      { type: 'actions', title: '실제로 대피할 때', rows: [
-        { icon: 'phone', text: '지역 재난 안내 따르기', from: 'intro.2' },
-        { icon: 'route', text: '목적지 개방·길 안전 확인', from: 'sections.1.1' },
+      { type: 'facts', title: '실제로 대피할 때', rows: [
+        { icon: 'phone', label: '지역 안내', text: '재난문자·지역 방송에서 목적지와 길을 확인', from: 'sections.1.1' },
+        { icon: 'route', label: '침수된 길', text: '침수된 도로·지하차도·다리는 피하기', from: 'sections.1.2' },
+        { icon: 'people', label: '동행', text: '도움이 필요한 가족과 반려동물의 이동 방법 확인', from: 'sections.0.2' },
       ] },
+      { type: 'checklist', title: '대피 계획 확인표', rows: [{ check: 0 }, { check: 1 }, { check: 2 }, { check: 3 }] },
     ],
     title: '대피해야 할 때 가족은 어디로, 어떤 길로 갈까요?',
     modified: '2026-12-05',
