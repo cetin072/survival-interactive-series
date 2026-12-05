@@ -393,7 +393,7 @@ export const guides = {
     sourceCheckedAt: '2026-12-05',
     sources: [
       { title: "강동구청 · 생존배낭 준비물", url: "https://www.gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002" },
-      { title: "미국 연방재난관리청(FEMA) · 재난을 대비한 돈 관리 (1쪽)", url: "https://www.fema.gov/print/pdf/node/654404#page=1" },
+      { title: "미국 미시간주 · 비상시 재정 대비", url: "https://www.michigan.gov/miready/plan-ahead/financial-preparedness" },
     ],
     sections: [
       [
@@ -403,7 +403,7 @@ export const guides = {
       ],
       [
         "지폐를 나눠 넣는 이유가 있을까요?",
-        "미국 연방재난관리청은 생필품을 살 때를 대비해 소액권을 준비하도록 안내해요. 지폐를 고를 때는 한 가게에서 여러 장을 다 쓸 수 있을지도 생각해 봐요.",
+        "미국 미시간주는 재난 때 생필품을 살 수 있도록 소액권을 준비하라고 안내해요. 지폐를 고를 때는 한 가게에서 여러 장을 다 쓸 수 있을지도 생각해 봐요.",
         "가방에 큰 지폐만 있다면 거스름돈을 받을 수 없을 때 작은 물건을 사기 어려워요. 목록에 적은 지출을 작은 지폐 여러 장으로 낼 수 있는지 맞춰 봐요.",
       ],
       [
