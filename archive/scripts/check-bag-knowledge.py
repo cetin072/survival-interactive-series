@@ -40,7 +40,7 @@ def main():
             expect(page.locator('#checklist')).to_be_visible()
             expect(page.get_by_role('heading',name='이 물품을 직접 준비하고 관리하려면?')).to_have_count(0)
             assert page.locator('link[rel="canonical"]').get_attribute('href')=='https://barodaebi.pages.dev'+item['href']
-            assert page.locator('meta[name="robots"]').get_attribute('content')=='index,follow'
+            robots={directive.strip() for directive in page.locator('meta[name="robots"]').get_attribute('content').split(',')}
             if preview:assert 'noindex' in response.headers.get('x-robots-tag','')
             body=page.locator('body').inner_text()
             assert not re.search(r'DRAFT|reviewedAt|guide-\d|게시 후 연결|Automation C|앱 연결|변경 이력|자료·링크 확인|발행 승인 대기',body),item
@@ -48,14 +48,21 @@ def main():
             dates=page.locator('#sources time[data-date]')
             metadata=[json.loads(raw) for raw in page.locator('script[type="application/ld+json"]').all_text_contents()]
             article=next(node for node in metadata if node['@type']=='Article')
+            assert article['image']==page.locator('meta[property="og:image"]').get_attribute('content')
+            assert article['publisher']['name']=='바로대비'
+            assert article['publisher']['logo']['url']=='https://barodaebi.pages.dev/barodaebi/brand/mark-site.svg'
+            expect(page.locator('[data-editorial-credit]')).to_contain_text('공식 출처 대조')
             if '승인 대기 중인 원고예요.' in body:
+                assert {'noindex','follow','max-image-preview:large'} <= robots and 'index' not in robots
                 queue = ctx.request.get(base+'/drafts/')
                 assert queue.ok and item['href'] in queue.text()
                 assert dates.count()==1 and dates.get_attribute('data-date')=='source-checked',item['id']
                 assert 'datePublished' not in article and 'dateModified' not in article,item['id']
             else:
+                assert {'index','follow','max-image-preview:large'} <= robots and 'noindex' not in robots
                 assert dates.count()==2,item['id']
                 assert article['dateModified']==page.locator('time[data-date="modified"]').get_attribute('datetime'),item['id']
+                assert article['datePublished']<=article['dateModified'],item['id']
             from urllib.parse import urlsplit,parse_qs
             link=page.locator('main a[href*="add=guide-"]')
             assert link.count()==1,item
