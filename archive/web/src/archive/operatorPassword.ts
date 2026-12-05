@@ -1,4 +1,4 @@
-export const OPERATOR_PASSWORD_PRODUCTION_URL = 'https://survival-diary-archive.netlify.app/operator/'
+export const OPERATOR_PASSWORD_PRODUCTION_URL = 'https://barodaebi.pages.dev/operator/'
 
 export function operatorPasswordRedirectUrl(origin?: string) {
   const value = origin?.trim()

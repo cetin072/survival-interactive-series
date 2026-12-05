@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://survival-diary-archive.netlify.app/contracts/knowledge-semantic-result-v1.json",
+  "$id": "https://barodaebi.pages.dev/contracts/knowledge-semantic-result-v1.json",
   "title": "Knowledge Semantic Worker result v1",
   "type": "object",
   "required": ["version", "job_id", "decision"],

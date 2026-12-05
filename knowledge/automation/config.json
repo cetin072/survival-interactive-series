@@ -1,6 +1,8 @@
 {
-  "publication_mode": "AUTO_LOW_RISK",
-  "auto_publish_enabled": true,
+  "publication_mode": "PR_ONLY",
+  "auto_publish_enabled": false,
   "publication_requires_user_approval": true,
-  "site_origin": "https://survival-diary-archive.netlify.app"
+  "site_origin": "https://barodaebi.pages.dev",
+  "input_mode": "ITEM_ROSTER",
+  "worker_instructions": "knowledge/automation/ITEM_WORKER.md"
 }

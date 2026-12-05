@@ -49,8 +49,8 @@ test('all existing canonical routes retain original content, SEO, sitemap, downl
     assert.equal(schemas[1].datePublished, brief.published_at)
     assert.equal(schemas[1].dateModified, brief.updated_at)
     assert.equal(schemas[0].itemListElement[1].item, url)
-    assert.deepEqual(projection.sections, brief.sections)
-    for (const section of brief.sections) {
+    assert.deepEqual(projection.sections, brief.sections.filter(s => !/생존일기.*시작한 질문|이 질문이 나온 이야기/.test(s.heading)))
+    for (const section of projection.sections) {
       assert.ok(normalizedPage.includes(esc(section.heading)))
       for (const block of section.blocks) {
         for (const value of [block.text, ...(block.items ?? []), ...(block.headers ?? []), ...(block.rows ?? []).flat()].filter(Boolean)) assert.ok(page.replaceAll('&#x27;', '&#39;').includes(esc(value)), brief.id + ': original body')
@@ -62,9 +62,8 @@ test('all existing canonical routes retain original content, SEO, sitemap, downl
       assert.ok(page.includes(`href="${tool.path}" download`))
       assert.ok((await readFile(join(root, 'archive/web/public', tool.path))).length > 0)
     }
-    for (const source of brief.sources) assert.ok(normalizedPage.includes(esc(source.url)))
+    for (const source of projection.sources) assert.ok(normalizedPage.includes(esc(source.url)))
     for (const related of projection.related_briefs) assert.ok(page.includes(`href="${knowledgeHref(related)}"`))
-    for (const story of projection.related_stories) assert.ok(page.includes(`href="${esc(story.path)}"`))
     assert.doesNotMatch(page, /knowledge-preview/)
     // Static content and sources remain in the first HTML response. The
     // sole executable addition is one local, deferred, share-only script.
@@ -85,25 +84,9 @@ test('all existing canonical routes retain original content, SEO, sitemap, downl
   }
 })
 
-test('STEP 3-3 static guides keep fictional navigation apart from real-world evidence', async () => {
-  const data=await loadKnowledge()
-  const published=await publicBriefs(data)
-  const linked=published.map(b=>({id:b.id,links:publicBriefData(b,data).related_stories}))
-  assert.equal(linked.filter(x=>x.links.length).length,10)
-  assert.equal(linked.reduce((n,x)=>n+x.links.length,0),12)
-  assert.deepEqual(linked.find(x=>x.id==='K-013').links,[])
-  const route=await readFile(join(root,'archive/web/public/knowledge/emergency-route-redundancy/index.html'),'utf8')
-  assert.ok(route.includes('관련 이야기 · 작품 속 장면'))
-  assert.ok(route.includes('현실의 재난 대응 수칙이나 이 글의 근거 자료는 아닙니다.'))
-  assert.ok(route.includes('/visual-assets/12267791ac6cafd5bf762135a3794990c7b777269cb3daeded85131796e58149.png'))
-  assert.ok(route.includes('loading="lazy"'))
-  for (const slug of ['emergency-supplies-inventory','family-emergency-contact-plan']) {
-    const page=await readFile(join(root,'archive/web/public/knowledge',slug,'index.html'),'utf8')
-    assert.ok(page.includes('연결 상태 업데이트: 본문에 남아 있는'))
-    assert.ok(page.includes('이후 공개 Reader 원문을 확인해 아래 작품 장면을 연결했습니다.'))
-  }
-  const credential=await readFile(join(root,'archive/web/public/knowledge/emergency-external-personnel-credentialing/index.html'),'utf8')
-  assert.ok(!credential.includes('관련 이야기 · 작품 속 장면'))
+test('fictional connections stay out of static public pages', async () => {
+  const page = await readFile(join(root,'archive/web/public/knowledge/emergency-route-redundancy/index.html'),'utf8')
+  assert.doesNotMatch(page, /관련 이야기 · 작품 속 장면|knowledge-guide-fiction-story/)
 })
 
 test('media and all relation types render together without data loss or unsafe HTML', async () => {
@@ -118,7 +101,7 @@ test('media and all relation types render together without data loss or unsafe H
   brief.guide_id = 'G-test'
   brief.story_refs = ['S-test']
   const projected = publicBriefData(brief, data)
-  assert.deepEqual(projected.sections, brief.sections)
+  assert.deepEqual(projected.sections, brief.sections.filter(s => !/생존일기.*시작한 질문/.test(s.heading)))
   const html = renderKnowledgeDetail(projected)
   assert.ok(html.includes('src="https://example.com/photo.webp?a=1&amp;b=2"'))
   assert.ok(html.includes('alt="이미지 &quot;설명&quot;"'))
@@ -128,7 +111,7 @@ test('media and all relation types render together without data loss or unsafe H
   assert.ok(html.includes(`href="${brief.tools[0].path}" download`))
   assert.ok(html.includes('/knowledge/family-emergency-contact-plan/'))
   assert.ok(html.includes('/knowledge/guides/fixture-guide/'))
-  assert.ok(html.includes('href="/?view=story&amp;chronicle=C01-HAN-JUNHO"'))
+  assert.ok(!html.includes('href="/?view=story&amp;chronicle=C01-HAN-JUNHO"'))
   assert.doesNotMatch(html, /<script>/)
 })
 

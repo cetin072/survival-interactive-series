@@ -8,10 +8,11 @@ import { calendarSlot, evaluateSchedule, publishedDeploy, decide, deployInput, v
 
 const config = JSON.parse(readFileSync(new URL('../../automation/release-policy.json', import.meta.url), 'utf8'));
 
-test('backup schedule keeps original 17:20 KST slot and safe late wake-ups', () => {
-  const yaml = readFileSync(new URL('../../../.github/workflows/archive-production-release.yml', import.meta.url), 'utf8');
+test('disabled release schedule retains its recoverable slot and deduplication logic', () => {
+  const yaml = readFileSync(new URL('../../../.github/workflows/archive-production-release.yml.disabled', import.meta.url), 'utf8');
   const crons = [...yaml.matchAll(/- cron: '([^']+)'/g)].map(item => item[1]);
-  assert.deepEqual(crons, ['20 8 * * *', '47 8 * * *', '17 9 * * *', '47 9 * * *']);
+  assert.deepEqual(crons, []);
+  assert.match(yaml,/if: \$\{\{ false \}\}/);
   const anchor = Date.parse(config.schedule_anchor_utc);
   assert.equal(new Date(anchor + 72 * 3600000).toISOString(), '2026-10-22T08:20:00.000Z');
   const currentSlot = calendarSlot(config, new Date('2026-10-25T09:47:00.000Z'));

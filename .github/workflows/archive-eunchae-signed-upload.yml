@@ -3,20 +3,14 @@ name: Prepare one private Archive image upload
 # Preview branch only. This issues a short-lived token for one hard-coded object;
 # it does not upload an image, run on PRs/forks, publish a site, or write a DB row.
 on:
-  push:
-    branches:
-      - codex/illustration-automation-v1
-    paths:
-      - .github/workflows/archive-eunchae-signed-upload.yml
-      - .github/eunchae-upload-public.pem
-      - archive/scripts/eunchae_signed_handoff.py
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   issue:
-    if: github.repository == 'cetin072/survival-interactive-series' && github.ref == 'refs/heads/codex/illustration-automation-v1'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

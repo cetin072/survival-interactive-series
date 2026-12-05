@@ -22,7 +22,7 @@ public class BagReminderSettingsPlugin extends Plugin {
             call.reject("지식 경로가 올바르지 않습니다."); return;
         }
         try {
-            getContext().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://survival-diary-archive.netlify.app" + path)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            getContext().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://barodaebi.pages.dev" + path)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             call.resolve();
         } catch (Exception error) { call.reject("지식 페이지를 열지 못했습니다.", error); }
     }

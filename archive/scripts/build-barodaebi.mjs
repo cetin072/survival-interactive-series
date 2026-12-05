@@ -1,3 +1,4 @@
+import { buildItems, roster } from './lib/item-worker.mjs'
 import {itemArticles} from '../web/public/bag-lab/item-articles.mjs'
 import { rm, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
 import { writeBagShell } from './build-bag-pwa.mjs'
@@ -34,11 +35,12 @@ const general = approved.filter(isHouseholdBrief).map(brief => ({
 const excluded = new Set([...Object.keys(retired), ...approved.filter(brief => !isHouseholdBrief(brief)).map(brief => brief.slug)])
 const excludedPaths = new Set([...excluded].map(slug => `/knowledge/${slug}/`))
 for (const path of excludedPaths) await rm(new URL('.' + path, dist), { recursive: true, force: true })
-const items = (await approvedBagArticles()).map(item => ({ ...item, category: 'bag' }))
+const queue = buildItems()
+const items = [...(await approvedBagArticles()).map(item => ({ ...item, category: 'bag' })), ...queue.entries]
 const all = [...general, ...items]
 const visibleBagTerm = text => text.replace(/비상가방|(?<!생존)가방/g, '생존가방')
 for (const entry of all) {
-  const guide = guides[entry.id]
+  const guide = entry.guide || guides[entry.id]
   if (guide) {
     entry.icon = guide.icon
     entry.ogImage = guide.ogImage
@@ -46,11 +48,11 @@ for (const entry of all) {
     entry.title = guide.title
     entry.summary = guide.intro.join(' ')
     entry.meta_description = entry.summary
-    entry.updated_at = guide.modified
+    entry.updated_at = guide.modified || entry.updated_at
   }
 }
 for (const item of items) {
-  if (itemArticles[item.id]?.[1] !== item.title) throw new Error('Check bag reader title for '+item.id)
+  if (!item.guide && itemArticles[item.id]?.[1] !== item.title) throw new Error('Check bag reader title for '+item.id)
 }
 const dates = all.flatMap(page => [page.published_at, page.updated_at, page.publishedAt]).filter(Boolean).sort()
 const edition = dates.at(-1)
@@ -65,6 +67,11 @@ const titleLink = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`
 
 await write('barodaebi/theme.css', `:root{--cat-accent:var(--brand);--cat-accent-strong:var(--brand-strong);--cat-tint:var(--brand-tint);--cat-bg:var(--bg)}\n`)
 
+if (queue.entries.length) {
+  const map = {...itemArticles}
+  for (const entry of queue.entries) map[entry.id] = [entry.href, entry.title]
+  await write('bag-lab/item-articles.mjs', 'export const itemArticles = '+JSON.stringify(map,null,2)+';\n')
+}
 await writeIcons(dist)
 await writeShareImages(dist, all, CATEGORIES)
 const iconNames = new Set(['file-text', ...all.map(entry => entry.icon || 'file-text')])
@@ -199,8 +206,8 @@ function relatedEntries(entry) {
     .filter(other => other && other.id !== entry.id && other.category === entry.category)
 }
 
-for (const entry of all.filter(entry => guides[entry.id])) {
-  const guide = guides[entry.id]
+for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
+  const guide = entry.guide || guides[entry.id]
   const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guide
   const glance = guideVisuals(guide, entry.article ? `${bagApp}?add=${entry.id}` : null)
   const checklistInGlance = guide.visuals?.some(panel => panel.type === 'checklist')
@@ -213,7 +220,7 @@ for (const entry of all.filter(entry => guides[entry.id])) {
   const recordLink = entry.article && !checklistInGlance
     ? `<a class="btn primary glance-record" href="${bagApp}?add=${entry.id}">생존가방에 기록하기</a>` : ''
   const sources = (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
-  const sourceScope = entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
+  const sourceScope = entry.guide ? (entry.published_at ? '<p>처음 공개일 · <time datetime="'+entry.published_at+'">'+entry.published_at+'</time></p>' : '<p>승인 대기 중인 원고예요.</p>') : entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
 ${guide.summaryInGlance && glance ? '' : `<section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>`}
 ${remainingChecks.length ? `<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${remainingChecks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul>${recordLink}</section>` : ''}
@@ -252,7 +259,7 @@ for (const brief of general.filter(entry => !guides[entry.id])) {
       `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, dateModified)}${related(choices)}</article>` }))
 }
 
-for (const item of items.filter(entry => !guides[entry.id])) {
+for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
   const { article } = item
   const sections = ['지금 30초 점검', '이어서 읽기', '근거 자료'].map(title => sectionFrom(article.content, title))
   if (sections.some(section => !section)) throw new Error(`Missing approved bag sections for ${item.id}`)
@@ -370,5 +377,11 @@ await write('_headers', `/*
 /archive-app*
   X-Robots-Tag: noindex, nofollow, noarchive
 `)
+if (queue.preview) {
+  const pending = queue.entries.filter(e => e.waiting).sort((a,b)=>a.drafted_at.localeCompare(b.drafted_at))
+  const rows = pending.map((e,i) => `<li><strong>${i+1}. ${esc(roster.find(r=>r.id===e.id).name)}</strong> · ${titleLink(e.href,e.title)} · <time>${esc(e.drafted_at)}</time> · 원고 자동 검사 통과</li>`)
+  await write('drafts/index.html', page({path:'/drafts/', title:'대기 중인 물품 글', description:'공개 전 원고 검수 목록',index:false,body:`<h1>대기 중인 물품 글</h1><p>${rows.length}편</p><ol>${rows.join('')}</ol>`}))
+  await write('_headers',(await read('_headers')) + await readFile(new URL('../web/qa-noindex.headers',import.meta.url),'utf8'))
+}
 await write('barodaebi/ads-config.js', `export const ADS_ENABLED = ${ADS_ENABLED === true};\n`)
 console.log(JSON.stringify({ publicPaths: paths.length, general: general.length, retiredArticles: excluded.size - 1, items: items.length, metadataGaps }))

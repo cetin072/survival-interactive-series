@@ -1,42 +1,7 @@
 name: A-Wiki native semantic handoff
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/a-wiki-native-handoff.yml'
-      - 'archive/scripts/a-wiki-native-control*'
-      - 'archive/scripts/lib/wiki-fact-*'
-      - 'archive/scripts/lib/wiki-semantic-jobs*'
-      - 'archive/scripts/lib/a-wiki-publication-evidence*'
-      - 'archive/scripts/lib/publication-graph.mjs'
-      - 'supabase/migrations/*a_wiki_native_jobs*'
-      - 'docs/automation/A_WIKI_NATIVE_HANDOFF_V1.md'
-  push:
-    branches: [main]
-    paths:
-      - 'archive/content/transcripts/C03-AFTERFALL/S*/**'
-      - 'archive/content/public-facts/C03-AFTERFALL/S*/**'
-      - 'archive/content/graphs/C03-AFTERFALL/GRAPH.json'
-      - '.github/workflows/a-wiki-native-handoff.yml'
-      - 'archive/scripts/a-wiki-native-control*'
-      - 'archive/scripts/lib/wiki-fact-*'
-      - 'archive/scripts/lib/wiki-semantic-jobs*'
-      - 'archive/scripts/lib/a-wiki-publication-evidence*'
-      - 'archive/scripts/lib/publication-graph.mjs'
-      - 'supabase/migrations/*a_wiki_native_jobs*'
-      - 'docs/automation/A_WIKI_NATIVE_HANDOFF_V1.md'
   workflow_dispatch:
-    inputs:
-      action:
-        description: A-Wiki program action
-        required: false
-        type: choice
-        options: [prepare, consume]
-        default: consume
-      dispatch_origin:
-        description: Dispatch origin
-        required: false
-        default: manual
 
 permissions:
   contents: write
@@ -49,7 +14,7 @@ concurrency:
 
 jobs:
   verify-pr:
-    if: github.event_name == 'pull_request'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -71,7 +36,7 @@ jobs:
             archive/scripts/a-wiki-native-control.test.mjs
 
   prepare:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.action == 'prepare')
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -97,7 +62,7 @@ jobs:
         run: node archive/scripts/a-wiki-native-control.mjs prepare
 
   consume:
-    if: github.event_name == 'workflow_dispatch' && inputs.action == 'consume'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

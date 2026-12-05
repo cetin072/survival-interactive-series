@@ -111,7 +111,7 @@ Last verified head before this checkpoint: ac13a85 (main sync). Current checkpoi
 - Original books/RAW/Canon/C03Graph/history/facts/visuals/Knowledge/downloads/security/deploy policies unchanged against synchronized main. Generated Knowledge HTML11 differ only in common world menu.
 - Preview JS about5,533.46kB/gzip1,691.24 vs PHASE1baseline5,274.38/1,624.64 (+4.9%/+4.1%, includes new main C03). Production excludes candidates:5,300.17/1,629.77. Existing chunk warning remains; no second BOOK prose or runtime Graph compiler. Actual browser performance NOT_VERIFIED.
 - PHASE0 PASS. PHASE1–5 code/content/automated gates PASS; actual UI gate NOT_VERIFIED. PHASE6 BLOCKED: final-head CI/Preview pending push and CUA pre-launch Windows sandbox helper error. NOT HUMAN_CHECK_READY. CUA documented kernel retry also fails helper_unknown_error/setup refresh.1280/390/360 layout/keyboard/touch/click/Reader-restoration/captures NOT_VERIFIED.
-- Draft https://github.com/cetin072/survival-interactive-series/pull/478; Preview https://deploy-preview-478--survival-diary-archive.netlify.app/?view=wiki-preview&page=worlds. Verify exact deployed head after push.
+- Draft https://github.com/cetin072/survival-interactive-series/pull/478; Historical preview was attached to PR #478. Verify exact deployed head after push.
 - Next: final web tests/Preview build, commit/push normal same branch; exact-head Actions+Netlify SHA/results+HTTP checks. Once browser kernel works, full1280/390/360 click paths/captures on exact head. Do not re-extract unchanged chapters or mark Ready/merge/deploy. No Production operation/policy change.
 
 ### C01-HAN-JUNHO source ledger

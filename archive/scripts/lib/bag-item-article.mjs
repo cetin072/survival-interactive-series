@@ -47,7 +47,7 @@ export function articleFromDraft(raw,id){
 }
 export function articlePage(article,{published=false}={}){
   const path='/knowledge/bag/'+article.slug+'/';
-  const canonical='https://survival-diary-archive.netlify.app'+path;
+  const canonical='https://barodaebi.pages.dev'+path;
   const description=article.title+' 준비와 선택, 보관·관리, 30초 점검을 확인하세요.';
   const seo=published?[
     '<link rel="canonical" href="'+esc(canonical)+'">',

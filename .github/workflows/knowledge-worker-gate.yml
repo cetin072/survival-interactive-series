@@ -1,15 +1,7 @@
 name: Validate Knowledge worker gate
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - 'knowledge/content/briefs/**'
-      - 'knowledge/content/candidates/**'
-      - 'knowledge/content/evidence/**'
-      - 'knowledge/content/topics.json'
-      - 'knowledge/content/stories.json'
-      - 'knowledge/automation/state.json'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,10 +14,7 @@ concurrency:
 
 jobs:
   gate:
-    if: >-
-      startsWith(github.head_ref, 'knowledge/worker/') &&
-      !startsWith(github.head_ref, 'knowledge/worker/state-') &&
-      contains(github.event.pull_request.body, 'knowledge-worker-phase-v1:PACKAGE_READY')
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

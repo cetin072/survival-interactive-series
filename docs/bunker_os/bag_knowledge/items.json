@@ -1,0 +1,394 @@
+[
+  {
+    "id": "guide-25",
+    "category": "물·식품",
+    "name": "생수",
+    "kind": "기본",
+    "href": null,
+    "question": "생존가방에 넣은 생수는 어떻게 보관하고 바꿀까요?"
+  },
+  {
+    "id": "guide-45",
+    "category": "전원·통신",
+    "name": "보조배터리",
+    "kind": "기본",
+    "href": null,
+    "question": "보조배터리를 넣어 둔 뒤 무엇을 정기적으로 확인할까요?"
+  },
+  {
+    "id": "guide-44",
+    "category": "전원·통신",
+    "name": "휴대용 라디오",
+    "kind": "기본",
+    "href": null,
+    "question": "대피할 때 쓸 라디오는 집에서 어떻게 시험할까요?"
+  },
+  {
+    "id": "guide-13",
+    "category": "응급·건강",
+    "name": "구급함",
+    "kind": "기본",
+    "href": null,
+    "question": "가족 구급함 안에서 먼저 확인할 것은 무엇일까요?"
+  },
+  {
+    "id": "guide-26",
+    "category": "물·식품",
+    "name": "간편식",
+    "kind": "기본",
+    "href": null,
+    "question": "물과 불을 쓰기 어려울 때 어떤 간편식을 챙길까요?"
+  },
+  {
+    "id": "guide-47",
+    "category": "전원·통신",
+    "name": "예비 건전지",
+    "kind": "기본",
+    "href": null,
+    "question": "손전등에 맞는 예비 건전지 규격은 어디서 볼까요?"
+  },
+  {
+    "id": "guide-16",
+    "category": "응급·건강",
+    "name": "마스크",
+    "kind": "기본",
+    "href": null,
+    "question": "가방에 둔 마스크가 젖거나 구겨지면 어떻게 할까요?"
+  },
+  {
+    "id": "guide-19",
+    "category": "안전·도구",
+    "name": "호루라기",
+    "kind": "기본",
+    "href": null,
+    "question": "호루라기는 급할 때 꺼내기 쉽게 어디에 달까요?"
+  },
+  {
+    "id": "guide-39",
+    "category": "휴식·수면",
+    "name": "담요",
+    "kind": "기본",
+    "href": null,
+    "question": "작은 담요를 젖지 않게 어떻게 챙길까요?"
+  },
+  {
+    "id": "guide-33",
+    "category": "위생",
+    "name": "물티슈",
+    "kind": "기본",
+    "href": null,
+    "question": "가방 속 물티슈가 마르지 않았는지 어떻게 볼까요?"
+  },
+  {
+    "id": "guide-01",
+    "category": "서류·연락",
+    "name": "방수 서류 파우치",
+    "kind": "기본",
+    "href": "/knowledge/bag/waterproof-document-pouch/",
+    "question": "생존가방 속 서류를 비에 젖지 않게 어떻게 챙길까요?"
+  },
+  {
+    "id": "guide-02",
+    "category": "서류·연락",
+    "name": "신분증 사본",
+    "kind": "기본",
+    "href": "/knowledge/bag/identity-card-copy/",
+    "question": "신분증 사본은 어떻게 보관하고 언제 바꿀까요?"
+  },
+  {
+    "id": "guide-03",
+    "category": "서류·연락",
+    "name": "가족 비상연락처 메모",
+    "kind": "기본",
+    "href": "/knowledge/bag/family-emergency-contact-note/",
+    "question": "휴대폰이 꺼지면 볼 가족 연락처에 무엇을 적을까요?"
+  },
+  {
+    "id": "guide-04",
+    "category": "서류·연락",
+    "name": "소액권 현금",
+    "kind": "기본",
+    "href": "/knowledge/bag/small-denomination-cash/",
+    "question": "재난 때 쓸 현금은 어떤 단위로 나눠 둘까요?"
+  },
+  {
+    "id": "guide-07",
+    "category": "의류·보온",
+    "name": "우의",
+    "kind": "기본",
+    "href": "/knowledge/bag/raincoat/",
+    "question": "배낭 위에 입을 우의는 어떤 크기를 고를까요?"
+  },
+  {
+    "id": "guide-08",
+    "category": "의류·보온",
+    "name": "여벌 속옷",
+    "kind": "기본",
+    "href": null,
+    "question": "여벌 속옷은 젖지 않게 어떻게 나눠 담을까요?"
+  },
+  {
+    "id": "guide-09",
+    "category": "의류·보온",
+    "name": "여벌 양말",
+    "kind": "기본",
+    "href": null,
+    "question": "오래 걸을 때 갈아 신을 양말은 어떻게 고를까요?"
+  },
+  {
+    "id": "guide-10",
+    "category": "의류·보온",
+    "name": "계절용 보온 의류",
+    "kind": "기본",
+    "href": null,
+    "question": "계절이 바뀔 때 가방 속 겉옷을 어떻게 바꿀까요?"
+  },
+  {
+    "id": "guide-14",
+    "category": "응급·건강",
+    "name": "개인 상비약",
+    "kind": "기본",
+    "href": null,
+    "question": "가방 속 상비약의 기한과 보관 조건은 어디서 볼까요?"
+  },
+  {
+    "id": "guide-15",
+    "category": "응급·건강",
+    "name": "밴드·거즈",
+    "kind": "기본",
+    "href": null,
+    "question": "밴드와 거즈는 포장이 어떤 상태인지 어떻게 볼까요?"
+  },
+  {
+    "id": "guide-20",
+    "category": "안전·도구",
+    "name": "종이 지도",
+    "kind": "기본",
+    "href": null,
+    "question": "인터넷 없이 볼 종이 지도에 어디를 표시할까요?"
+  },
+  {
+    "id": "guide-21",
+    "category": "안전·도구",
+    "name": "다목적 도구",
+    "kind": "기본",
+    "href": null,
+    "question": "가방에 넣을 다목적 도구는 어떤 기능을 고를까요?"
+  },
+  {
+    "id": "guide-22",
+    "category": "안전·도구",
+    "name": "방수 비닐봉투",
+    "kind": "기본",
+    "href": null,
+    "question": "방수 비닐봉투를 크기별로 어떻게 나눠 쓸까요?"
+  },
+  {
+    "id": "guide-27",
+    "category": "물·식품",
+    "name": "고열량 간식",
+    "kind": "기본",
+    "href": null,
+    "question": "가방에 오래 둘 간식은 포장에서 무엇을 확인할까요?"
+  },
+  {
+    "id": "guide-32",
+    "category": "위생",
+    "name": "화장지",
+    "kind": "기본",
+    "href": null,
+    "question": "비상용 화장지는 어떻게 소분하면 덜 젖을까요?"
+  },
+  {
+    "id": "guide-34",
+    "category": "위생",
+    "name": "손소독제",
+    "kind": "기본",
+    "href": null,
+    "question": "휴대용 손소독제의 사용기한은 어디에 적혀 있을까요?"
+  },
+  {
+    "id": "guide-43",
+    "category": "전원·통신",
+    "name": "손전등",
+    "kind": "기본",
+    "href": "/knowledge/bag/flashlight/",
+    "question": "정전 대비 손전등은 어떤 걸 골라 어디에 둘까요?"
+  },
+  {
+    "id": "guide-46",
+    "category": "전원·통신",
+    "name": "충전 케이블",
+    "kind": "기본",
+    "href": null,
+    "question": "가족 휴대폰에 맞는 충전 케이블은 어떻게 구분할까요?"
+  },
+  {
+    "id": "guide-05",
+    "category": "서류·연락",
+    "name": "중요 서류 사본",
+    "kind": "선택",
+    "href": "/knowledge/bag/important-document-copies/",
+    "question": "대피할 때 어떤 서류를 복사해 두면 좋을까요?"
+  },
+  {
+    "id": "guide-06",
+    "category": "서류·연락",
+    "name": "여분 열쇠",
+    "kind": "선택",
+    "href": "/knowledge/bag/spare-keys/",
+    "question": "집이나 차의 여분 열쇠를 어디에 보관할까요?"
+  },
+  {
+    "id": "guide-11",
+    "category": "의류·보온",
+    "name": "모자·장갑",
+    "kind": "선택",
+    "href": null,
+    "question": "날씨에 맞춰 모자와 장갑을 어떻게 챙길까요?"
+  },
+  {
+    "id": "guide-12",
+    "category": "의류·보온",
+    "name": "편한 여벌 신발",
+    "kind": "선택",
+    "href": null,
+    "question": "집을 급히 나갈 때 신을 여벌 신발은 어디에 둘까요?"
+  },
+  {
+    "id": "guide-17",
+    "category": "응급·건강",
+    "name": "의료 보조기기 예비품",
+    "kind": "선택",
+    "href": null,
+    "question": "평소 쓰는 의료기기의 예비품은 어디서 확인할까요?"
+  },
+  {
+    "id": "guide-18",
+    "category": "응급·건강",
+    "name": "처방약 예비품",
+    "kind": "선택",
+    "href": null,
+    "question": "대피를 준비할 때 처방약은 누구와 상의할까요?"
+  },
+  {
+    "id": "guide-23",
+    "category": "안전·도구",
+    "name": "작은 수리 테이프",
+    "kind": "선택",
+    "href": null,
+    "question": "작은 수리 테이프는 어떻게 덜어 담을까요?"
+  },
+  {
+    "id": "guide-24",
+    "category": "안전·도구",
+    "name": "고무장갑",
+    "kind": "선택",
+    "href": null,
+    "question": "청소용 고무장갑은 어떻게 말려 보관할까요?"
+  },
+  {
+    "id": "guide-28",
+    "category": "물·식품",
+    "name": "통조림",
+    "kind": "선택",
+    "href": null,
+    "question": "비상식량으로 통조림을 고를 때 뭘 살펴볼까요?"
+  },
+  {
+    "id": "guide-29",
+    "category": "물·식품",
+    "name": "식수 정화 도구",
+    "kind": "선택",
+    "href": null,
+    "question": "휴대용 정수 도구의 사용 범위는 어디서 확인할까요?"
+  },
+  {
+    "id": "guide-30",
+    "category": "물·식품",
+    "name": "수동 캔따개",
+    "kind": "선택",
+    "href": null,
+    "question": "통조림에 맞는 수동 캔따개인지 어떻게 확인할까요?"
+  },
+  {
+    "id": "guide-31",
+    "category": "물·식품",
+    "name": "휴대용 식기",
+    "kind": "선택",
+    "href": null,
+    "question": "휴대용 식기는 씻고 보관하기 편한 걸 어떻게 고를까요?"
+  },
+  {
+    "id": "guide-35",
+    "category": "위생",
+    "name": "칫솔·치약",
+    "kind": "선택",
+    "href": null,
+    "question": "칫솔과 치약은 사용 후 어떻게 나눠 담을까요?"
+  },
+  {
+    "id": "guide-36",
+    "category": "위생",
+    "name": "수건",
+    "kind": "선택",
+    "href": null,
+    "question": "가방에 넣을 수건은 어떤 크기가 편할까요?"
+  },
+  {
+    "id": "guide-37",
+    "category": "위생",
+    "name": "개인 위생용품",
+    "kind": "선택",
+    "href": null,
+    "question": "평소 쓰는 개인 위생용품 중 무엇을 챙길까요?"
+  },
+  {
+    "id": "guide-38",
+    "category": "위생",
+    "name": "아기용 위생용품",
+    "kind": "선택",
+    "href": null,
+    "question": "아기와 대피할 때 위생용품 크기는 언제 확인할까요?"
+  },
+  {
+    "id": "guide-40",
+    "category": "휴식·수면",
+    "name": "단열 매트",
+    "kind": "선택",
+    "href": null,
+    "question": "바닥에 깔 단열 매트는 접었을 때 크기가 어느 정도일까요?"
+  },
+  {
+    "id": "guide-41",
+    "category": "휴식·수면",
+    "name": "침낭",
+    "kind": "선택",
+    "href": null,
+    "question": "대피용 침낭은 계절에 맞는지 어디서 볼까요?"
+  },
+  {
+    "id": "guide-42",
+    "category": "휴식·수면",
+    "name": "작은 방수포",
+    "kind": "선택",
+    "href": null,
+    "question": "작은 방수포는 어떤 크기로 접어 넣을까요?"
+  },
+  {
+    "id": "guide-48",
+    "category": "전원·통신",
+    "name": "충전 어댑터",
+    "kind": "선택",
+    "href": null,
+    "question": "휴대폰과 충전 어댑터가 맞는지 어떻게 확인할까요?"
+  },
+  {
+    "id": "guide-49",
+    "category": "전원·통신",
+    "name": "휴대용 태양광 패널",
+    "kind": "선택",
+    "href": null,
+    "question": "휴대용 태양광 패널은 내 기기를 충전할 수 있을까요?"
+  }
+]

@@ -335,6 +335,7 @@ test('release gate fails closed for risk, conflicts, missing evidence, unknown d
 
 test('release gate fails closed on high risk, publication policy, QA, missing evidence details, and out-of-scope files', async () => {
   const data = await loadKnowledge(root)
+  data.config = { ...data.config, publication_mode:'AUTO_LOW_RISK', auto_publish_enabled:true }
   const files = ['knowledge/content/briefs/K-004.json']
   const release = (input) => checkRelease(input, { changedFiles: files, briefIds: ['K-004'] })
   for (const patch of [
@@ -378,6 +379,7 @@ test('release gate fails closed on high risk, publication policy, QA, missing ev
 
 test('out-of-target Evidence, Candidate, and generated pages are rejected', async () => {
   const data = await loadKnowledge(root)
+  data.config = { ...data.config, publication_mode:'AUTO_LOW_RISK', auto_publish_enabled:true }
   const k004Candidate = data.candidates.find((candidate) => candidate.brief_id === 'K-004')
   assert.ok(k004Candidate)
   const briefs = [...data.briefs, { ...data.briefs.find((brief) => brief.id === 'K-004'), id: 'K-997', slug: 'another-fixture-brief' }]
@@ -423,6 +425,7 @@ test('source manifest bytes are pinned and unavailable or invalid sources requir
 
 test('candidate absence, bad status, missing disposition, link errors, and normalized duplicates never pass', async () => {
   const data = await loadKnowledge(root)
+  data.config = { ...data.config, publication_mode:'AUTO_LOW_RISK', auto_publish_enabled:true }
   const candidate = data.candidates.find((item) => item.brief_id === 'K-004')
   assert.ok(candidate)
   const release = (candidates) => checkRelease({ ...data, candidates }, {
@@ -446,6 +449,7 @@ test('candidate absence, bad status, missing disposition, link errors, and norma
 
 test('Reader-only claims require explicit narrative scope and limitation markers', async () => {
   const data = await loadKnowledge(root)
+  data.config = { ...data.config, publication_mode:'AUTO_LOW_RISK', auto_publish_enabled:true }
   const pack = data.evidence.get('K-004')
   const changedClaims = pack.claims.map((claim, index) => index === 0 ? { ...claim, source_ids: ['S2'] } : claim)
   const evidence = new Map(data.evidence).set('K-004', { ...pack, claims: changedClaims })
@@ -488,7 +492,7 @@ test('generated golden pages remain static, searchable, linked and downloadable'
     assert.ok(page.includes(htmlEsc(brief.meta_description)))
     assert.ok(page.includes('https://schema.org'))
     assert.ok(page.includes('rel="canonical"'))
-    for (const source of brief.sources) assert.ok(page.includes(htmlEsc(source.url)))
+    for (const source of brief.sources.filter(s => !new URL(s.url).searchParams.has('view'))) assert.ok(page.includes(htmlEsc(source.url)))
     for (const related of brief.related_brief_ids.map((id) => data.briefs.find((item) => item.id === id)).filter((item) => item?.status === 'PUBLISHED')) assert.ok(page.includes(`/knowledge/${related.slug}/`))
     for (const tool of brief.tools) assert.ok(page.includes(`href="${tool.path}" download`))
     const executable = [...page.matchAll(/<script\b[^>]*>/g)].map((m) => m[0])

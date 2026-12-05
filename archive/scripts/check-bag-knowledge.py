@@ -46,10 +46,16 @@ def main():
             assert not re.search(r'DRAFT|reviewedAt|guide-\d|게시 후 연결|Automation C|앱 연결|변경 이력|자료·링크 확인|발행 승인 대기',body),item
             assert page.locator('section').filter(has=page.get_by_text('출처와 확인일',exact=True)).count()>=1
             dates=page.locator('#sources time[data-date]')
-            assert dates.count()==2,item['id']
             metadata=[json.loads(raw) for raw in page.locator('script[type="application/ld+json"]').all_text_contents()]
             article=next(node for node in metadata if node['@type']=='Article')
-            assert article['dateModified']==page.locator('time[data-date="modified"]').get_attribute('datetime'),item['id']
+            if '승인 대기 중인 원고예요.' in body:
+                queue = ctx.request.get(base+'/drafts/')
+                assert queue.ok and item['href'] in queue.text()
+                assert dates.count()==1 and dates.get_attribute('data-date')=='source-checked',item['id']
+                assert 'datePublished' not in article and 'dateModified' not in article,item['id']
+            else:
+                assert dates.count()==2,item['id']
+                assert article['dateModified']==page.locator('time[data-date="modified"]').get_attribute('datetime'),item['id']
             from urllib.parse import urlsplit,parse_qs
             link=page.locator('main a[href*="add=guide-"]')
             assert link.count()==1,item

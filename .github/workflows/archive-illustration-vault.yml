@@ -2,11 +2,6 @@ name: Store Automation B illustration vault
 
 on:
   workflow_dispatch:
-    inputs:
-      job_id:
-        description: Automation B render job id
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -17,7 +12,7 @@ concurrency:
 
 jobs:
   vault:
-    if: github.repository == 'cetin072/survival-interactive-series'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

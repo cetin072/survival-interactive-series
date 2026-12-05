@@ -1,11 +1,7 @@
 name: Validate Knowledge worker state
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - 'knowledge/automation/state.json'
-      - 'knowledge/automation/runtime-state.json'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,7 +13,7 @@ concurrency:
 
 jobs:
   validate-and-merge:
-    if: startsWith(github.head_ref, 'knowledge/worker/state-')
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

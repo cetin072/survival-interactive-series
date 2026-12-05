@@ -3,24 +3,14 @@ name: Verify approved Archive image readback
 # One trusted foreground proof on this repository branch. Never run on PRs,
 # pull_request_target, forks, a schedule, or Production deployment.
 on:
-  push:
-    branches:
-      - codex/illustration-automation-v1
-    paths:
-      - .github/workflows/archive-approved-image-readback.yml
-      - archive/scripts/deliver-approved-jinwoo.py
-      - archive/scripts/verify-eunchae-site.py
-      - archive/scripts/verify-seojin-site.py
-      - archive/scripts/derive_site_original.py
-      - archive/content/visuals/C03-AFTERFALL/SITE_ASSETS.json
-      - archive/web/public/visual-assets/**
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   readback:
-    if: github.repository == 'cetin072/survival-interactive-series' && github.ref == 'refs/heads/codex/illustration-automation-v1'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

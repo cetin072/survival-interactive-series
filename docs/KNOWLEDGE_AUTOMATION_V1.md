@@ -1,5 +1,8 @@
 # Knowledge Automation V1 — Repository 계약
 
+물품 모드 운영 기준은 [ITEM_WORKER.md](../knowledge/automation/ITEM_WORKER.md)입니다. 아래 아카이브 작업 절차는 복구와 이력 확인용입니다.
+
+
 상태: **Repository-side automation contract ready; external Knowledge Worker not yet connected.**
 
 ## 경계와 흐름
@@ -51,11 +54,11 @@ STEP 1 구현·병합은 PASS (PR #456 / 7641c1953998e6c10ce4010a886f8ea6ddecfc3
 
 STEP 2A는 기존 생성기의 최초 HTML head에 기존 label 기반 검색 제목, 기존 meta_description, Open Graph 6개 필드를 출력하고 같은 승인 필터로 sitemap과 robots.txt를 생성합니다. 기존 title 질문·본문·출처·다운로드·JSON-LD 날짜와 정책/pin은 유지합니다. 연결된 승인 대표 이미지가 없으므로 og:image는 보류합니다. label만으로 재난·통신 문맥이 불명확한 K-007 ‘정보 상태 인계’와 K-009 ‘역할·권한 분담’은 향후 편집 후보이며 이번 단계에서 원문을 수정하지 않습니다.
 
-- Production: https://survival-diary-archive.netlify.app
-- 제출 대상: https://survival-diary-archive.netlify.app/sitemap.xml
-- 대표 글: https://survival-diary-archive.netlify.app/knowledge/emergency-supplies-inventory/
-- 대표 글: https://survival-diary-archive.netlify.app/knowledge/family-emergency-contact-plan/
-- 대표 글: https://survival-diary-archive.netlify.app/knowledge/apartment-power-outage-scope-check/
+- Production: https://barodaebi.pages.dev
+- 제출 대상: https://barodaebi.pages.dev/sitemap.xml
+- 대표 글: https://barodaebi.pages.dev/knowledge/emergency-supplies-inventory/
+- 대표 글: https://barodaebi.pages.dev/knowledge/family-emergency-contact-plan/
+- 대표 글: https://barodaebi.pages.dev/knowledge/apartment-power-outage-scope-check/
 - 기존 인증 흔적: main의 HTML/공개 파일에서 Google·네이버 소유확인 태그·파일을 발견하지 못함. 계정 등록/소유권은 미확인(미등록이라고 단정하지 않음). 실제 인증값이나 placeholder는 추가하지 않음.
 - 상태를 각각 기록: 코드 구현 / main 병합 / 공개 배포 / 소유권 인증 / sitemap 제출 / 실제 색인. 구현·검사 성공은 색인·순위·리치 결과 보장이 아님.
 

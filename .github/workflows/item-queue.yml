@@ -1,0 +1,27 @@
+name: Verify item drafts
+on:
+  pull_request:
+    paths:
+      - 'knowledge/**'
+      - 'docs/bunker_os/bag_knowledge/**'
+      - 'archive/scripts/**'
+      - 'archive/web/**'
+      - '.github/workflows/item-queue.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: archive/web/package-lock.json
+      - run: node archive/scripts/item-queue.mjs check
+      - run: npm ci --prefix archive/web
+      - run: npm run build --prefix archive/web

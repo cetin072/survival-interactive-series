@@ -1,7 +1,13 @@
+import automationConfig from '../../knowledge/automation/config.json' with { type: 'json' }
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { root } from './lib/knowledge-content.mjs'
 import { publicKnowledgeInventory, scanKnowledge, bootstrapKnowledge } from './lib/knowledge-scan.mjs'
+
+if (automationConfig.input_mode === 'ITEM_ROSTER') {
+  console.log(JSON.stringify({status:'HOLD', reason:'ARCHIVE_INPUT_DISABLED', instructions:automationConfig.worker_instructions}))
+  process.exit(0)
+}
 
 const args = new Set(process.argv.slice(2))
 const allowed = new Set(['--check', '--json', '--bootstrap', '--apply'])

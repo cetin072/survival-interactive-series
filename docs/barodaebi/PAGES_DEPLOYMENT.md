@@ -32,6 +32,7 @@ archive/scripts/*
 archive/automation/config.json
 archive/automation/release-policy.json
 knowledge/content/*
+knowledge/item-briefs/*
 knowledge/automation/config.json
 knowledge/automation/state.json
 knowledge/automation/runtime-state.json

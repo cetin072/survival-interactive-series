@@ -1,11 +1,7 @@
 name: Prepare Archive site derivative
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'archive/automation/site-derivative-requests/*.json'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,7 +13,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'cetin072/survival-interactive-series'
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -1,22 +1,7 @@
 name: Prepare Knowledge semantic job
 
 on:
-  schedule:
-    # Fallback for the primary Supabase external dispatcher (05:45/11:45/17:45/23:45 KST).
-    - cron: '50 20 * * *'
-    - cron: '50 2 * * *'
-    - cron: '50 8 * * *'
-    - cron: '50 14 * * *'
   workflow_dispatch:
-    inputs:
-      dispatch_origin:
-        description: Scheduler origin
-        required: false
-        default: manual
-      experience_seed_ref:
-        description: Explicit EX-001 Seed path for the one-off pilot; leave blank for normal C-PREP
-        required: false
-        default: ''
 
 permissions:
   contents: read
@@ -27,6 +12,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -73,7 +73,7 @@ function acceptedProofUrl(value:unknown) {
     const uri=new URL(value)
     if(uri.protocol!=='https:')return null
     if(uri.hostname==='github.com' && uri.pathname.startsWith('/cetin072/survival-interactive-series/'))return uri.href
-    if(uri.hostname==='survival-diary-archive.netlify.app'||/^(?:qa-[a-z0-9-]+|deploy-preview-[0-9]+)--survival-diary-archive\.netlify\.app$/.test(uri.hostname))return uri.href
+    if(uri.hostname==='barodaebi.pages.dev'||/^(?:qa-[a-z0-9-]+|deploy-preview-[0-9]+)--survival-diary-archive\.netlify\.app$/.test(uri.hostname))return uri.href
   }catch {/* Reject invalid proof URLs. */}
   return null
 }

@@ -1,8 +1,7 @@
 name: Prepare Knowledge publication
 
 on:
-  pull_request:
-    types: [labeled]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,10 +14,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: >-
-      github.event.label.name == 'knowledge-publish-prepare' &&
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ false }} # Paused, including calls from external schedulers.
     runs-on: ubuntu-latest
     defaults:
       run:

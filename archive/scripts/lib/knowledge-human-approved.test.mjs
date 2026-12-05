@@ -29,10 +29,11 @@ test('human-approved gate overrides risk policy only after all machine evidence 
   const input = withHumanApprovedK004(data)
   const files = ['knowledge/content/briefs/K-004.json']
 
-  const automatic = await checkRelease(input, {
+  const automaticConfig = { ...input.config, publication_mode: 'AUTO_LOW_RISK', auto_publish_enabled: true }
+  const automatic = await checkRelease({ ...input, config: automaticConfig }, {
     changedFiles: files,
     briefIds: ['K-004'],
-    mode: input.config.publication_mode,
+    mode: automaticConfig.publication_mode,
     base: root,
   })
   assert.equal(automatic.decision, 'HUMAN_REVIEW_REQUIRED')

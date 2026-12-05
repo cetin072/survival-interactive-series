@@ -7,7 +7,7 @@ import {articlePage,esc} from './lib/bag-item-article.mjs';
 
 const root=new URL('../../',import.meta.url);
 const dist=new URL('archive/web/dist/',root);
-const origin='https://survival-diary-archive.netlify.app';
+const origin='https://barodaebi.pages.dev';
 const items=await approvedBagArticles();
 const titleLink=(item)=>'<article><div class="knowledge-library-meta"><span>물품별 생존지식</span><small>선택·사용·점검 가이드</small></div>'
   +'<h3><a href="'+esc(item.href)+'">'+esc(item.title)+'</a></h3>'
