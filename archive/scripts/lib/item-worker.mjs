@@ -50,8 +50,12 @@ export function verifyBriefs(briefs) {
     assert(b.add === b.id && date(b.drafted_at) && date(b.source_checked_at) && b.source_checked_at <= b.drafted_at, b.id + ' dates / add')
     assert(!days.has(b.drafted_at), '하루 한 편 ' + b.drafted_at)
     days.add(b.drafted_at)
-    assert(b.title.endsWith('?') && b.checks.length === 3 && new Set(b.checks).size===3 && b.sections.length >= 2 && b.sections.length <= 3, 'article structure')
+    assert(b.title.endsWith('?') && b.checks.length === 3 && new Set(b.checks).size===3 && b.sections.length >= 3 && b.sections.length <= 4, 'article structure')
     assert(b.sections.every(s => s.heading.endsWith('?') && s.blocks.length && s.blocks.every(k => k.type==='prose')), 'question sections')
+    for (const section of b.sections) {
+      const count = section.blocks.map(block => block.text).join(' ').trim().split(/(?<=[.!?])\s+/u).length
+      assert(count >= 3 && count <= 5, '소제목별 3~5문장 ' + section.heading)
+    }
     assert(b.related.length && b.related.every(url => /^\/knowledge\/[a-z0-9/-]+\/$/.test(url) && url!==hrefFor(b)), 'related articles')
     assert(b.sources.length && b.sources.every(s => {
       const u = new URL(safeLink(s.url))
@@ -64,7 +68,17 @@ export function verifyBriefs(briefs) {
     for (const line of text) {
       assert(typeof line==='string' && line.trim() && !/해당|상기|구비|비치|숙지|취식|실시하여|생존일기|view=|https?:|<[^>]*>/.test(line), '표현 ' + line)
       assert(line.split(/(?<=[.!?])\s+/).every(s => [...s].length<=65), '긴 문장 ' + line)
-      const tokens = line.match(/\d+(?:[.,]\d+)*/g)||[]
+      const originalUnits = line
+        .replace(/(\d+(?:\.\d+)?)갤런\(약 (\d+(?:\.\d+)?)L\)/g, (_, gallons, liters) => {
+          assert(Number(liters) === Number((Number(gallons) * 3.785411784).toFixed(1)), '미국 갤런 환산')
+          return gallons + '갤런'
+        })
+        .replace(/(\d+)~(\d+)°F\(약 (\d+)~(\d+)°C\)/g, (_, low, high, cLow, cHigh) => {
+          const celsius = f => Math.round((Number(f) - 32) * 5 / 9)
+          assert(celsius(low) === Number(cLow) && celsius(high) === Number(cHigh), '화씨 범위 환산')
+          return low + '~' + high + '°F'
+        })
+      const tokens = originalUnits.match(/\d+(?:[.,]\d+)*/g)||[]
       for (const n of tokens) assert(b.evidence?.some(e => ids.has(e.source_id) && e.claim===line && (e.quote.match(/\d+(?:[.,]\d+)*/g)||[]).includes(n)), '수치 근거 ' + n)
     }
     assert(b.evidence?.length && b.evidence.every(e => ids.has(e.source_id) && e.quote?.trim() && text.includes(e.claim)), '원문 대조')

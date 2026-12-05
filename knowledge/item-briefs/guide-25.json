@@ -1,0 +1,163 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-25",
+  "add": "guide-25",
+  "slug": "bottled-water",
+  "title": "생존가방에 넣는 생수, 어디에 두고 언제 바꿀까요?",
+  "summary": "집에 둘 식수는 사람 수와 사용할 날수로 계산해요. 가방에는 이동하면서 들 수 있는 양을 나눠 담아요. 교체 날짜는 밀봉 생수인지 직접 받아 둔 물인지에 따라 달라요.",
+  "checks": [
+    "집에 둘 물과 들고 나갈 물을 나눴나요?",
+    "물통을 직사광선과 휘발유·살충제를 피해 두었나요?",
+    "산 생수에는 표시기한이, 직접 받은 물에는 담은 날짜가 보이나요?"
+  ],
+  "sections": [
+    {
+      "heading": "집에 물을 얼마나 준비할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "미국 CDC는 한 사람당 하루 최소 1갤런(약 3.8L)씩 3일분을 준비하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "마시는 물뿐 아니라 조리와 양치에 쓸 물까지 포함한 양이에요."
+        },
+        {
+          "type": "prose",
+          "text": "공간이 허락하면 2주분을 비축하고, 더운 날이나 아픈 가족이 있을 때는 여유를 둬요."
+        }
+      ]
+    },
+    {
+      "heading": "가방에는 얼마나 넣고 나머지는 어디에 둘까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "행정안전부는 생존배낭에 식수와 간편식 등 2~3일분을, 가정에는 식량·식수 30일분을 준비하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "이 안내에는 한 사람이 준비할 물의 양이 리터로 정해져 있지 않아요."
+        },
+        {
+          "type": "prose",
+          "text": "집에 비축한 물을 가방에 전부 넣으면 들고 걷기 어려워요."
+        },
+        {
+          "type": "prose",
+          "text": "다른 물품까지 담은 가방을 직접 메 보고, 들고 이동할 만큼만 담고 나머지는 집에 따로 보관해요."
+        }
+      ]
+    },
+    {
+      "heading": "물통을 어디에 보관할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "CDC는 직접 받아 둔 물을 50~70°F(약 10~21°C)의 서늘한 곳에 두라고 권해요."
+        },
+        {
+          "type": "prose",
+          "text": "낮에 직사광선이 드는 창가를 피하세요."
+        },
+        {
+          "type": "prose",
+          "text": "햇빛이 들지 않아도 휘발유나 살충제 같은 독성 물질을 두는 자리에는 물통을 함께 보관하지 마세요."
+        }
+      ]
+    },
+    {
+      "heading": "산 생수와 직접 받은 물은 언제 바꿀까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "시중에서 산 생수는 뚜껑이 밀봉된 병을 고르고, 병에 적힌 기한에 맞춰 바꿔요."
+        },
+        {
+          "type": "prose",
+          "text": "직접 받은 식수는 깨끗한 식품용 물통에 담아 뚜껑을 닫고, 겉에 ‘식수’와 담은 날짜를 적어요."
+        },
+        {
+          "type": "prose",
+          "text": "이렇게 받아 둔 물은 6개월마다 새 물로 바꿔요."
+        },
+        {
+          "type": "prose",
+          "text": "생존가방에 생수 수량과 표시기한을 기록하면, 교체 때가 다가올 때 첫 화면의 ‘오늘 확인할 물품’에서 볼 수 있어요."
+        }
+      ]
+    }
+  ],
+  "drafted_at": "2026-12-05",
+  "source_checked_at": "2026-12-05",
+  "sources": [
+    {
+      "id": "kr-kit",
+      "title": "행정안전부 · 비상시 국민행동요령 (가정 비축, PDF)",
+      "url": "https://www.mois.go.kr/ebook/EmergencyGuidelines/2026/catImage/3/Emergency_Guidelines_Book_2026.pdf#page=34",
+      "note": "가정에 준비할 식량·식수의 기간을 확인했어요.",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "kr-bag",
+      "title": "행정안전부 · 비상시 국민행동요령 (생존배낭, PDF)",
+      "url": "https://www.mois.go.kr/ebook/EmergencyGuidelines/2026/catImage/3/Emergency_Guidelines_Book_2026.pdf#page=9",
+      "note": "대피용 생존배낭에 넣을 물품과 기간을 확인했어요.",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "id": "cdc-water",
+      "title": "미국 질병통제예방센터(CDC) · 비상시 마실 물 준비하기",
+      "url": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html",
+      "note": "미국 갤런 기준 가정 비축량, 보관 온도와 장소, 직접 받은 물의 교체 주기를 확인했어요.",
+      "checked_at": "2026-12-05"
+    }
+  ],
+  "evidence": [
+    {
+      "source_id": "cdc-water",
+      "claim": "미국 CDC는 한 사람당 하루 최소 1갤런(약 3.8L)씩 3일분을 준비하라고 안내해요.",
+      "quote": "1 gallon of water per person, per day for 3 days"
+    },
+    {
+      "source_id": "cdc-water",
+      "claim": "공간이 허락하면 2주분을 비축하고, 더운 날이나 아픈 가족이 있을 때는 여유를 둬요.",
+      "quote": "2-week supply"
+    },
+    {
+      "source_id": "kr-bag",
+      "claim": "행정안전부는 생존배낭에 식수와 간편식 등 2~3일분을, 가정에는 식량·식수 30일분을 준비하라고 안내해요.",
+      "quote": "평상시에 2~3일 분의 식수, 식량, 생필품, 상비약, 라디오(건전지 분리보관), 손전등(건전지 분리보관), 화생방 대비용품 등을 가방, 캐리어 등에 담아 준비해둡니다."
+    },
+    {
+      "source_id": "kr-kit",
+      "claim": "행정안전부는 생존배낭에 식수와 간편식 등 2~3일분을, 가정에는 식량·식수 30일분을 준비하라고 안내해요.",
+      "quote": "식량 · 식수 : 쌀, 라면, 통조림, 식수 등 30일분"
+    },
+    {
+      "source_id": "cdc-water",
+      "claim": "CDC는 직접 받아 둔 물을 50~70°F(약 10~21°C)의 서늘한 곳에 두라고 권해요.",
+      "quote": "50°F –70°F"
+    },
+    {
+      "source_id": "cdc-water",
+      "claim": "낮에 직사광선이 드는 창가를 피하세요.",
+      "quote": "direct sunlight"
+    },
+    {
+      "source_id": "cdc-water",
+      "claim": "햇빛이 들지 않아도 휘발유나 살충제 같은 독성 물질을 두는 자리에는 물통을 함께 보관하지 마세요.",
+      "quote": "gasoline or pesticides"
+    },
+    {
+      "source_id": "cdc-water",
+      "claim": "이렇게 받아 둔 물은 6개월마다 새 물로 바꿔요.",
+      "quote": "every 6 months"
+    }
+  ],
+  "related": [
+    "/knowledge/emergency-supplies-inventory/",
+    "/knowledge/bag/waterproof-document-pouch/"
+  ]
+}
