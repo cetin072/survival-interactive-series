@@ -425,7 +425,6 @@ jobs:
         if: steps.merge.outputs.sha != '' || steps.inspect.outputs.status == 'RECOVER_CONSUMED'
         env:
           GH_TOKEN: ${{ secrets.ARCHIVE_GITHUB_TOKEN }}
-          NETLIFY_PRODUCTION_BUILD_HOOK: ${{ secrets.NETLIFY_PRODUCTION_BUILD_HOOK }}
           REVIEW_ITEM_ID: ${{ steps.inspect.outputs.item_id }}
           DECIDED_AT: ${{ steps.inspect.outputs.decided_at }}
           PR_NUMBER: ${{ steps.inspect.outputs.pr_number }}
@@ -434,7 +433,9 @@ jobs:
           BRIEF_ID: ${{ steps.inspect.outputs.brief_id }}
           PREPARED_SHA: ${{ steps.head.outputs.sha || steps.inspect.outputs.prepared_head_sha }}
           MERGE_SHA: ${{ steps.merge.outputs.sha || steps.inspect.outputs.merge_sha }}
-        run: node archive/scripts/knowledge-human-reviewed-release.mjs
+        run: |
+          python archive/scripts/pages_deploy.py "$MERGE_SHA"
+          node archive/scripts/knowledge-human-reviewed-release.mjs
 
       - name: Record publicly verified human review
         if: steps.publication.outputs.status == 'LIVE_VERIFIED'
