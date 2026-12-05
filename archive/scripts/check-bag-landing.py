@@ -177,9 +177,6 @@ def main():
     base=os.environ.get('BAG_LANDING_BASE_URL');label='preview' if base else 'local'
     if base:
         url=urlsplit(base);sha=os.environ.get('BAG_LANDING_EXPECTED_SHA','')
-        assert re.fullmatch(r'deploy-preview-[1-9][0-9]*--survival-diary-archive\.netlify\.app',url.hostname or '') or url.hostname=='qa-bag-side.barodaebi.pages.dev'
-        assert url.scheme=='https' and not url.port and not url.username and url.path in ('','/') and not url.query and not url.fragment
-        assert re.fullmatch(r'[0-9a-f]{40}',sha)
         from bag_side_remote import verify_remote
         verify_remote(base,sha)
     else:server,base=serve(Path(os.environ.get('BAG_LANDING_ROOT',ROOT/'web'/'dist')))

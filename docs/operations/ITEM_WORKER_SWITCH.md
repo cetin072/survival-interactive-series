@@ -25,4 +25,4 @@ select jobid, jobname, schedule, active from cron.job where jobname in
 
 **재개**는 검수용 PR에서 필요한 계통의 워크플로만 전환 직전 커밋에서 복원한다. 전환 직전 기준은 `ea00c1a5fde65e1a33dc0f878fc63e3f18c5e4f0`이다. 이후 보안 수정도 함께 유지한다. 미리보기 승인 후 병합하고, 위 목록에서 원래 활성 상태였던 대상만 `cron.alter_job(jobid, active := true)`로 재개한다. 이야기와 물품 작업을 동시에 공개 모드로 실행하지 않는다.
 
-Cloudflare Pages의 barodaebi 프로젝트에서 기존 미리보기 브랜치를 보존하고 knowledge-drafts를 허용한다. 고정 별칭의 /drafts/ 본문, 헤더 및 deploy-meta.json의 commit_ref가 대기 브랜치와 일치하는지 확인한다. ChatGPT 작성 예약은 전환 승인 후 06:00 KST 한 번으로 정리한다.
+Cloudflare Pages의 barodaebi에서 물품 모드를 켜기 전에 감시 경로 Include에 `knowledge/item-briefs/*`를 추가한다. 원고 JSON만 바뀌는 경우에도 빌드해야 한다. 생존가방 로컬 검사 전환 병합 후에는 knowledge-drafts만 미리보기 브랜치로 허용한다. 고정 별칭의 /drafts/ 본문, 헤더 및 deploy-meta.json의 commit_ref가 대기 브랜치와 일치하는지 확인한다. ChatGPT 작성 예약은 전환 승인 후 06:00 KST 한 번으로 정리한다.

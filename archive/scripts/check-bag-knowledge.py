@@ -12,8 +12,8 @@ def main():
     if base:verify_remote(base,os.environ.get('BAG_LANDING_EXPECTED_SHA'))
     else:server,base=landing.serve(Path(os.environ.get('BAG_LANDING_ROOT',landing.ROOT/'web'/'dist')))
     report=landing.ROOT/'reports'/'bag-knowledge';report.mkdir(parents=True,exist_ok=True)
-    preview='deploy-preview-' in base
-    def url(path):return base+path+('?ntl-drawer-state=hidden' if preview else '')
+    preview=bool(os.environ.get('BAG_LANDING_BASE_URL'))
+    def url(path):return base+path
     try:
       with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
