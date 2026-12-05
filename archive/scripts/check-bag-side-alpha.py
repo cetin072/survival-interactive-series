@@ -1,5 +1,5 @@
 """Real Chromium gate for BAG-SIDE-01 personal Alpha. SYNTHETIC test data only.
-Local execution serves only archive/web/public. Optional Preview requires exact SHA.
+Local execution serves BAG_APP_ROOT or the source fixtures. Optional Preview requires exact SHA.
 Article links are verified on the same local build or exact preview as the BAG.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import json, os, time
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-ROOT=Path(__file__).resolve().parent.parent/'web'/'public'
+ROOT=Path(os.environ.get('BAG_APP_ROOT', Path(__file__).resolve().parent.parent/'web'/'public'))
 REPORT=Path(__file__).resolve().parent.parent/'reports'/'bag-side-alpha'
 class QuietHTTP(SimpleHTTPRequestHandler):
     def log_message(self, *_args): pass

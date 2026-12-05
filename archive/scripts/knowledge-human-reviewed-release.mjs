@@ -1,11 +1,10 @@
 // Existing exact-revision C consumer; no timer, upload bypass or second hook.
 import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { trigger, publishedDeploy, assertReviewedContentScope } from './scheduled-netlify-release.mjs'
 import { postSupabaseRpc } from './lib/knowledge-semantic-jobs.mjs'
 const REPO = 'cetin072/survival-interactive-series'
 const SITE = '4b344369-f418-48ba-81b8-991be8974486'
-const ORIGIN = 'https://survival-diary-archive.netlify.app'
+const ORIGIN = 'https://barodaebi.pages.dev'
 const SHA = /^[a-f0-9]{40}$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const BRIEF = /^K-\d{3,}$/
@@ -72,27 +71,18 @@ export async function verifyPublicArticle({ payload, brief, fetcher = fetch }) {
   const meta = JSON.parse(metaText)
   const expected = [brief.title, brief.lead, ...(brief.sections || []).flatMap(section =>
     [section.heading, ...(section.blocks || []).flatMap(block => [block.text, ...(block.items || []), ...(block.headers || []), ...(block.rows || []).flat()])])].filter(text => typeof text === 'string' && text.trim())
-  if (meta.commit_ref !== payload.merge_sha || meta.context !== 'production'
+  if (meta.commit_ref !== payload.merge_sha || meta.context !== 'production' || meta.provider !== 'cloudflare-pages'
     || !expected.every(text => normalize(page).includes(normalize(esc(text))))
     || !index.includes(path) || !sitemap.includes(ORIGIN + path)) throw Error('HUMAN_APPROVED_PUBLIC_CONTENT_MISMATCH')
   return path
 }
-export async function releaseReviewed({ env = process.env, fetcher = fetch, runTrigger = trigger, now = new Date().toISOString() } = {}) {
+export async function releaseReviewed({ env = process.env, fetcher = fetch, now = new Date().toISOString() } = {}) {
   if (env.GITHUB_REPOSITORY !== REPO) throw Error('HUMAN_APPROVED_RELEASE_REPOSITORY_INVALID')
   const payload = reviewedPayload({ itemId: env.REVIEW_ITEM_ID, briefId: env.BRIEF_ID, mergeSha: env.MERGE_SHA,
     prNumber: env.PR_NUMBER, runId: env.GITHUB_RUN_ID, now })
   const approved = await ensureApproval({ env, payload, fetcher })
   const brief = await ensureReviewedMain({ payload, preparedSha: env.PREPARED_SHA, githubToken: env.GH_TOKEN, fetcher })
   if (brief.title !== approved.title || brief.lead !== approved.lead || JSON.stringify(brief.sections) !== JSON.stringify(approved.sections)) throw Error('HUMAN_APPROVED_DRAFT_CONTENT_CHANGED')
-  const siteResponse = await fetcher('https://api.netlify.com/api/v1/sites/' + SITE, { cache: 'no-store' })
-  if (!siteResponse.ok) throw Error('PUBLIC_PRODUCTION_UNAVAILABLE')
-  const published = publishedDeploy(await siteResponse.json(), SITE)
-  if (published.commit_ref !== payload.merge_sha) {
-    await assertReviewedContentScope({ repository: REPO }, payload, published.commit_ref, fetcher)
-    const result = await runTrigger({ site_id: SITE }, payload, env.NETLIFY_PRODUCTION_BUILD_HOOK, { fetcher })
-    if (result?.status !== 'PUBLISHED' || result.source_main_sha !== payload.merge_sha) throw Error('HUMAN_APPROVED_RELEASE_NOT_CONFIRMED')
-  }
-  // Already-live recovery observes the exact snapshot instead of POSTing again.
   const path = await verifyPublicArticle({ payload, brief, fetcher })
   return { status: 'LIVE_VERIFIED', brief_id: payload.brief_id, merge_sha: payload.merge_sha,
     path, public_url: ORIGIN + path, verified_at: new Date().toISOString() }

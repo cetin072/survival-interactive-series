@@ -9,7 +9,7 @@ import { calendarSlot, evaluateSchedule, publishedDeploy, decide, deployInput, v
 const config = JSON.parse(readFileSync(new URL('../../automation/release-policy.json', import.meta.url), 'utf8'));
 
 test('disabled release schedule retains its recoverable slot and deduplication logic', () => {
-  const yaml = readFileSync(new URL('../../../.github/workflows/archive-production-release.yml', import.meta.url), 'utf8');
+  const yaml = readFileSync(new URL('../../../.github/workflows/archive-production-release.yml.disabled', import.meta.url), 'utf8');
   const crons = [...yaml.matchAll(/- cron: '([^']+)'/g)].map(item => item[1]);
   assert.deepEqual(crons, []);
   assert.match(yaml,/if: \$\{\{ false \}\}/);
