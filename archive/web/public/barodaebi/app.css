@@ -1,5 +1,5 @@
 body {--ink:var(--brand-strong);--signal:var(--accent);--paper:var(--bg)}
-button:not(.bag-tab),input,select,textarea {border-radius:10px}
+button:not(.bag-tab):not(.setting-row),input,select,textarea {border-radius:10px}
 .settings-guide .settings-guide-primary {background:var(--accent);border-color:var(--accent);color:white}
 .settings-guide .settings-guide-primary small {color:white}
 .settings-guide .settings-guide-primary:hover {background:var(--brand-strong);color:white}

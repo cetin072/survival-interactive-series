@@ -4,7 +4,7 @@ export const APP_ID = 'BAG-SIDE-01';
 export const MAX_BACKUP_BYTES = 1024 * 1024;
 export const CATEGORIES = {food:'식품', water:'물', equipment:'장비', hygiene:'위생', medicine:'의약품', documents:'서류', other:'기타'};
 export const DATE_TYPES = {none:'날짜 없음', unknown:'아직 모름', consumption:'소비기한', distribution:'유통기한', use:'사용기한', other:'표시기한'};
-export const emptyBag = () => ({schemaVersion:1, sampleOnly:false, bagName:'나의 생존가방', rotationLeadDays:90, items:[]});
+export const emptyBag = () => ({schemaVersion:1, sampleOnly:false, bagName:'내 생존가방', rotationLeadDays:90, items:[]});
 const copy = value => JSON.parse(JSON.stringify(value));
 const fail = message => { throw new Error(message); };
 function object(value, keys, label) {

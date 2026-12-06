@@ -56,5 +56,5 @@
 :where(body) {font-size:var(--fs-prose);line-height:var(--lh-body)}
 :where(button, input:not([type=checkbox],[type=radio]),select) {min-height:var(--touch-small)}
 button,input,select,textarea {font-family:inherit}
-:where(a[href^="https://"]:not([href^="https://barodaebi.pages.dev/"]))::after {content:" ↗";font-size:var(--fs-min)}
+:where(a[href^="https://"]:not([href^="https://barodaebi.pages.dev/"]))::after {content:"\00a0↗";font-size:var(--fs-min);white-space:nowrap}
 .notice-page {max-width:var(--prose-measure);margin:var(--sp-7) auto;padding-inline:var(--gutter)}

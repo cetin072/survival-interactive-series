@@ -174,7 +174,7 @@ const verification = [['msvalidate.01', config.BING_SITE_VERIFICATION], ['google
 const website = { '@type': 'WebSite', '@id': BASE_URL + '/#website', name: SITE_NAME, url: BASE_URL + '/',
   inLanguage: 'ko', publisher: { '@id': publisher['@id'] } }
 const feedLink = '<link rel="alternate" type="application/rss+xml" title="바로대비 RSS" href="/rss.xml">'
-await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION,
+await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, klass: 'home-main',
   structured: schema({ '@context': 'https://schema.org', '@graph': [website, publisher] }),
   extra: naverVerification + verification + feedLink + archiveEntry + buildRef + '<script type="module" defer src="/barodaebi/home-bag.mjs"></script>',
   body: `<div class="home-heading"><h1>재난, 무엇부터 준비할까요?</h1></div>
@@ -184,8 +184,8 @@ ${searchBox}<nav class="situation-chips" aria-label="상황 바로가기">${chip
 <div><h2 id="bag-card-title">내 생존가방</h2><p id="bag-summary">생존가방을 이미 쌌다면 기록만 해두세요. 점검할 때가 되면 맨 위에 보여드려요.</p></div>
 <div class="home-bag-actions"><a class="btn primary" href="${bagApp}">내 생존가방 열기</a>
 <a class="home-bag-guide" href="${bagIntro}">어떻게 쓰는지 먼저 보기</a></div></section>
-<section class="section">${heading('life', '재난 대처', '/knowledge/#life', '재난 대처 전체 보기')}${rowList(general)}</section>
-<section class="section">${heading('items', '비상 준비물', bagPath, '비상 준비물 전체 보기')}${rowList(items.slice(0, 5))}</section>` }))
+<section class="section home-life">${heading('life', '재난 대처', '/knowledge/#life', '재난 대처 전체 보기')}${rowList(general)}</section>
+<section class="section home-items">${heading('items', '비상 준비물', bagPath, '비상 준비물 전체 보기')}${rowList(items.slice(0, 6))}</section>` }))
 await write('knowledge/index.html', page({ path: '/knowledge/', title: '재난 대처', description: '정전, 대피, 가족 연락 등 상황별 재난 대처 방법을 공식 자료를 바탕으로 정리했어요.',
   body: `<h1>재난 대처</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '재난 대처')}${titleLink(bagPath, '비상 준비물')}</nav>
 <section class="section">${heading('life', '재난 대처')}${rowList(general)}</section>
@@ -232,6 +232,8 @@ function articleDates(sourceCheckedAt, modified) {
 }
 
 const bagReturn = '<a class="btn outline" hidden data-bag-return href="/bag-lab/alpha.html">← 내 생존가방으로</a>';
+const backToTop = '<a class="back-to-top" href="#static-site" aria-label="맨 위로 이동">↑ 위로</a>';
+const linkBagApp = text => esc(text).replaceAll('생존가방 앱', `<a href="${bagApp}">생존가방 앱</a>`);
 const linksByPath = new Map(all.map(entry => [entry.href, entry]))
 function relatedEntries(entry) {
   if (entry.article) return entry.article.internal.map(link => linksByPath.get(link.url)).filter(Boolean)
@@ -258,7 +260,7 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
 ${guide.summaryInGlance && glance ? '' : `<section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>`}
 ${remainingChecks.length ? `<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${remainingChecks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul>${recordLink}</section>` : ''}
-${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}</section>`).join('')}
+${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${linkBagApp(text)}</p>`).join('')}</section>`).join('')}
 ${download}
 ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
@@ -267,7 +269,7 @@ ${editorCredit(entry)}${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
     description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
     structured: articleSchemas(entry),
-    body: crumb(entry) + (entry.article ? bagReturn : '') + content }))
+    body: crumb(entry) + (entry.article ? bagReturn : '') + content + backToTop }))
 }
 await write('knowledge/bag/index.json', JSON.stringify(items.map(({ id, title, summary, href }) => ({ id, title, summary, href })), null, 2) + '\n')
 
@@ -287,7 +289,7 @@ for (const brief of general.filter(entry => !guides[entry.id])) {
   await write(path, page({ path: brief.href, title: brief.title, description: brief.meta_description, category: brief.category, klass: 'article-shell',
     structured: articleSchemas(brief),
     body: crumb(brief) +
-      `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, brief.updated_at)}${editorCredit(brief)}${related(choices)}</article>` }))
+      `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, brief.updated_at)}${editorCredit(brief)}${related(choices)}</article>` + backToTop }))
 }
 
 for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
@@ -302,7 +304,7 @@ for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
     category: 'bag', klass: 'article-shell', structured: articleSchemas(item),
     body: `${crumb(item)}${bagReturn}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
 <section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}<a class="btn primary glance-record" href="${bagApp}?add=${item.id}">생존가방에 기록하기</a></section>${visibleBagTerm(content)}
-<section><h2>근거 자료</h2>${articleDates(item.sourceCheckedAt, item.updated_at)}${visibleBagTerm(sources[1])}</section>${editorCredit(item)}${related(links)}</article>` }))
+<section><h2>근거 자료</h2>${articleDates(item.sourceCheckedAt, item.updated_at)}${visibleBagTerm(sources[1])}</section>${editorCredit(item)}${related(links)}</article>${backToTop}` }))
 }
 
 const bagOriginal = await read('bag/index.html')
@@ -370,7 +372,7 @@ await write('404.html', page({ path: '/404.html', title: '페이지를 찾을 �
   body: `<h1>페이지를 찾을 수 없습니다</h1><p>주소를 확인하거나 지식 목록에서 필요한 글을 찾으세요.</p><p>${titleLink('/knowledge/', '재난 대처 보기')}</p>` }))
 await write('search/index.html', page({ path: '/search/', title: '검색', description: '지식과 비상 준비물을 찾습니다.', index: false,
   extra: '<script type="module" src="/barodaebi/search.js"></script>',
-  body: `<h1>검색</h1>${searchBox}<template id="result-row">${row({ href: '/search/', title: '' })}</template><p id="search-status" aria-live="polite"></p><ul class="articles" id="search-results"></ul>
+  body: `<h1>검색</h1>${searchBox}<template id="result-row">${row({ href: '/search/', title: '' })}</template><p id="search-status" aria-live="polite"></p><section id="search-empty" class="search-empty" hidden aria-label="추천 검색어와 이동"></section><ul class="articles" id="search-results"></ul>
 <noscript><p>검색에는 JavaScript가 필요합니다. ${titleLink('/knowledge/', '지식 목록')}에서도 글을 찾을 수 있습니다.</p></noscript>` }))
 
 const names = Object.fromEntries(CATALOG.map(item => [item.id, item.name]))
@@ -381,9 +383,9 @@ const searchIndex = [
   ...all.map(entry => ({
     href: entry.href, title: entry.title,
     summary: entry.summary, caption: captions[entry.id],
-    aliases: [entry.previousTitle, ...(entry.id === 'K-002' ? ['엑셀', '비상용품 엑셀', '재고표', '양식'] :
+    aliases: [...new Set([entry.previousTitle, ...(aliases[entry.id] || []), ...(entry.id === 'K-002' ? ['엑셀', '비상용품 엑셀', '재고표', '양식'] :
       entry.id === 'K-003' ? ['가족 비상연락망', '비상연락망'] :
-        names[entry.id] ? [names[entry.id], ...aliases[entry.id]] : [])].filter(Boolean),
+        names[entry.id] ? [names[entry.id]] : [])].filter(Boolean))],
   })),
   ...CATALOG.filter(entry => !items.some(item => item.id === entry.id)).map(entry => ({
     href: bagApp + '?catalog=' + entry.id, title: entry.name, summary: '생존가방 물품', aliases: aliases[entry.id],
