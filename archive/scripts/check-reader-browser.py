@@ -349,10 +349,11 @@ def audit_world_wiki(page, base: str, width: int, screenshots: str | None):
     expect(page.locator('#static-site').locator(archived)).to_have_count(0)
     page.goto(base.rstrip('/') + '/knowledge/emergency-supplies-inventory/')
     expect(page.locator('#static-site').locator(archived)).to_have_count(0)
-    expect(page.locator('a[download][href$=".xlsx"]').first).to_be_visible()
+    expect(page.locator('a[href$=".xlsx"]')).to_have_count(0)
+    expect(page.get_by_role('link', name='생존가방에 기록하기')).to_be_visible()
     page.goto(query_url(base, view='tools'))
     expect(page.get_by_role('heading', name='자료실', exact=True)).to_be_visible()
-    expect(page.locator('a[download][href$=".xlsx"]').first).to_be_visible()
+    expect(page.locator('a[href$=".xlsx"]')).to_have_count(0)
     page.goto(query_url(base, view='wiki-preview', page='worlds'))
     expect(page.locator('.world-wiki-card')).to_have_count(len(BOOKS))
 

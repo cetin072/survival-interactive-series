@@ -28,7 +28,6 @@ const { SITE_NAME, BASE_URL, DESCRIPTION, THEME, CATEGORIES, ADS_ENABLED } = con
 const date = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) ? value : undefined
 const oldOrigin = 'https://survival-diary-archive.netlify.app'
 const bagApp = '/bag-lab/alpha.html'
-const inventory = '/knowledge/emergency-supplies-inventory/'
 const bagPath = '/knowledge/bag/'
 const bagIntro = '/bag/'
 const contactCard = '/tools/family-contact-card/'
@@ -119,7 +118,6 @@ const footer = `<footer class="site-footer"><div class="shell">
 ${titleLink(bagIntro, '생존가방 안내')}${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
 const css = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">' + ['typography', 'theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
-const metricScript = '<script type="module" src="/barodaebi/metrics.js"></script>'
 const schema = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
 const asSchema = node => schema({ '@context': 'https://schema.org', ...node })
 const webPage = (path, name, description) => asSchema({ '@type': 'WebPage', url: BASE_URL + path, name, description, inLanguage: 'ko' })
@@ -152,7 +150,7 @@ ${siteIcons}${path === bagIntro ? appMeta : shareMeta(imagesByPath.get(path) || 
 }
 
 const searchBox = `<form class="site-search" action="/search/" role="search"><label for="site-query">사이트 검색</label>
-<div class="search-controls"><span class="money-shell"><input id="site-query" name="q" type="search" placeholder="예: 정전, 우비, 비상용품 재고표" required></span><button class="btn primary">검색</button></div></form>`
+<div class="search-controls"><span class="money-shell"><input id="site-query" name="q" type="search" placeholder="예: 정전, 우비, 비상용품 점검" required></span><button class="btn primary">검색</button></div></form>`
 const heading = (id, title, href, label) => `<div class="section-title"><h2 id="${id}">${title}</h2>${href ? titleLink(href, label) : ''}</div>`
 const row = entry => `<li><a class="article-row" href="${esc(entry.href)}">${icons[entry.icon || 'file-text']}<span><strong>${esc(entry.title)}</strong><small>${esc(captions[entry.id] || '')}</small></span><span aria-hidden="true">›</span></a></li>`
 const rowList = entries => `<ul class="articles">${entries.map(row).join('')}</ul>`
@@ -192,7 +190,7 @@ await write('knowledge/index.html', page({ path: '/knowledge/', title: '재난 �
 <section class="section" id="knowledge-bag-items">${heading('bag-items', '비상 준비물', bagPath, '비상 준비물 전체')}${rowList(items)}</section>` }))
 await write('knowledge/bag/index.html', page({ path: bagPath, title: '비상 준비물', category: 'bag',
   description: '생수, 손전등, 서류, 비상 현금 등 비상 준비물을 고르고 보관하고 점검하는 방법을 알아봐요.',
-  body: `<h1>비상 준비물</h1>${searchBox}<p>${titleLink(inventory + '#재고표', '비상용품 재고표 다운로드 (엑셀)')}</p><div class="section">${rowList(items)}</div>` }))
+  body: `<h1>비상 준비물</h1>${searchBox}<div class="section">${rowList(items)}</div>` }))
 
 const breadcrumbTrail = entry => [
   ['/', '홈'],
@@ -250,9 +248,6 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
   const illustratedChecks = new Set((guide.visuals || []).filter(panel => panel.type === 'checklist')
     .flatMap(panel => panel.rows.map(row => row.check)))
   const remainingChecks = checks.filter((_, index) => !illustratedChecks.has(index))
-  const workbook = entry.tools?.find(tool => tool.path.endsWith('.xlsx'))
-  if (entry.id === 'K-002' && !workbook) throw new Error('K-002 workbook is required')
-  const download = workbook ? `<div class="actions" id="재고표"><a class="btn primary" href="${esc(workbook.path)}" download data-metric="inventory-download">비상용품 재고표 받기 (.xlsx)</a><a class="btn outline" href="${bagApp}">휴대폰으로 1개 기록</a></div>` : ''
   const recordLink = entry.article && !checklistInGlance
     ? `<a class="btn primary glance-record" href="${bagApp}?add=${entry.id}">생존가방에 기록하기</a>` : ''
   const sources = guide.sources || (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
@@ -261,13 +256,13 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
 ${guide.summaryInGlance && glance ? '' : `<section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>`}
 ${remainingChecks.length ? `<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${remainingChecks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul>${recordLink}</section>` : ''}
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${linkBagApp(text)}</p>`).join('')}</section>`).join('')}
-${download}
+${entry.id === 'K-002' ? `<p class="actions"><a class="btn outline" href="${bagApp}">생존가방에 기록하기</a></p>` : ''}
 ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${editorCredit(entry)}${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
-    description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: (workbook ? metricScript : '') + (glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : ''),
+    description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : '',
     structured: articleSchemas(entry),
     body: crumb(entry) + (entry.article ? bagReturn : '') + content + backToTop }))
 }
@@ -335,7 +330,7 @@ await writeBagShell(new URL('bag-lab/', dist), {
   extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js'],
 })
 const pages = [
-  ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 생존가방 기록과 비상용품 재고표로 준비 상황을 확인할 수 있습니다.'],
+  ['/about/', '소개', '바로대비는 공식 자료를 바탕으로 생활 속 재난 대비 지식과 준비 도구를 정리합니다. 내 생존가방에서 준비한 물품과 점검일을 기록할 수 있습니다.'],
   ['/privacy/', '개인정보처리방침', '생존가방에 입력한 물품과 수량, 점검일은 사용한 브라우저에 저장됩니다. 이 버전은 광고를 송출하거나 광고용 쿠키를 사용하지 않습니다. 방문 통계를 사용할 때는 입력한 물품과 수량을 전송하지 않습니다.'],
   ['/contact/', '문의', '글의 오류나 접근 문제는 공개 이슈에서 알려 주세요. 연락처나 생존가방 기록 등 개인 정보는 공개 글에 남기지 마세요.'],
   ['/updates/', '업데이트 기록', '바로대비에서 새로 공개한 글과 생존가방에 추가한 기능을 날짜별로 확인하세요.'],
@@ -383,8 +378,7 @@ const searchIndex = [
   ...all.map(entry => ({
     href: entry.href, title: entry.title,
     summary: entry.summary, caption: captions[entry.id],
-    aliases: [...new Set([entry.previousTitle, ...(aliases[entry.id] || []), ...(entry.id === 'K-002' ? ['엑셀', '비상용품 엑셀', '재고표', '양식'] :
-      entry.id === 'K-003' ? ['가족 비상연락망', '비상연락망'] :
+    aliases: [...new Set([entry.previousTitle, ...(aliases[entry.id] || []), ...(entry.id === 'K-003' ? ['가족 비상연락망', '비상연락망'] :
         names[entry.id] ? [names[entry.id]] : [])].filter(Boolean))],
   })),
   ...CATALOG.filter(entry => !items.some(item => item.id === entry.id)).map(entry => ({

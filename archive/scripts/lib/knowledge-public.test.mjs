@@ -18,6 +18,11 @@ test('public projection preserves approved bodies, sources and tools and strips 
   brief.sections[0].operator_note = 'PRIVATE_SECTION'
   brief.sections[0].blocks[0].review = 'PRIVATE_BLOCK'
   brief.sources[0].operator_note = 'PRIVATE_SOURCE'
+  brief.tools.push({
+    type: 'PDF', title: '테스트 자료', path: '/knowledge/downloads/fixture.pdf',
+    label: 'PDF 받기', description: '공개 자료 변환 검증용', availability: 'AVAILABLE',
+    operator_note: 'PRIVATE_TOOL',
+  })
   const projected = publicBriefData(brief)
   assert.equal(projected.sections[0].blocks[0].text, brief.sections[0].blocks[0].text)
   assert.equal(projected.sources[0].url, brief.sources[0].url)

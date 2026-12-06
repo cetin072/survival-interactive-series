@@ -6,14 +6,17 @@ import { selectHomeKnowledge } from './knowledgeHome'
 import { selectKnowledgeResources } from './knowledgeResources'
 import { WikiToolsPage } from './WikiToolsPage'
 
-const guide = buildKnowledgeGuide('K-002')
-const tool = guide.tools[0]
+const tool = {
+  type: 'PDF', title: '테스트 자료', path: '/knowledge/downloads/fixture.pdf',
+  label: 'PDF 받기', description: '검증에 사용하는 자료', availability: 'AVAILABLE',
+}
+const guide = { ...buildKnowledgeGuide('K-002'), tools: [tool] }
 const render = (resources: ReturnType<typeof selectKnowledgeResources>) => renderToStaticMarkup(createElement(WikiToolsPage, { resources }))
 
 describe('shared approved Knowledge resources', () => {
   it('uses exactly the same first resource on home and the actual tools page', () => {
-    const resources = selectKnowledgeResources()
-    expect(selectHomeKnowledge().resource).toEqual(resources[0])
+    const resources = selectKnowledgeResources([guide])
+    expect(selectHomeKnowledge([guide]).resource).toEqual(resources[0])
     expect(resources[0].guide.id).toBe('K-002')
     const html = render(resources)
     for (const text of [tool.title, tool.description, tool.type, guide.label, '사용 설명 보기', '다운로드']) expect(html).toContain(text)
@@ -23,12 +26,12 @@ describe('shared approved Knowledge resources', () => {
   })
 
   it('automatically shows a new public AVAILABLE resource without per-file UI configuration', () => {
-    const added = { ...guide, id: 'K-100', slug: 'new-fixture', label: '새 지식', tools: [{ ...tool, title: '새 자료', path: '/knowledge/downloads/new-fixture.xlsx' }] }
+    const added = { ...guide, id: 'K-100', slug: 'new-fixture', label: '새 지식', tools: [{ ...tool, title: '새 자료', path: '/knowledge/downloads/new-fixture.pdf' }] }
     const resources = selectKnowledgeResources([added, guide])
     expect(resources).toHaveLength(2)
     expect(render(resources)).toContain('새 자료')
     expect(render(resources)).toContain('/knowledge/new-fixture/')
-    expect(render(resources)).toContain('/knowledge/downloads/new-fixture.xlsx')
+    expect(render(resources)).toContain('/knowledge/downloads/new-fixture.pdf')
   })
 
   it('excludes unavailable tools and every unpublished Knowledge state', () => {
