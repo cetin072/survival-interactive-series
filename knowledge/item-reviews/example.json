@@ -1,0 +1,33 @@
+{
+  "id": "guide-45",
+  "slug": "power-bank-safety-check",
+  "reviewed_at": "2026-12-06",
+  "read_sha": "863c797fdac4786c03e6120ee2b1fa3d81a8e6ba",
+  "first_reading_sha256": "82365ffd23013f8bda77886e85ce538a6c7811265f636716fb765435d90df783",
+  "first_reading": {
+    "five_second_test": "보조배터리를 살피고 가방에 따로 보관하는 글이에요.",
+    "issues": [
+      {
+        "where": "가방 안에서는 어디에 둘까요?",
+        "original": "동전·열쇠·장신구와 분리해 단자에 금속이 닿지 않게 해요.",
+        "problem": "단자가 어디인지 모르겠어요."
+      }
+    ],
+    "unknown_terms": [
+      {
+        "term": "단자",
+        "where": "가방 안에서는 어디에 둘까요?"
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "where": "가방 안에서는 어디에 둘까요?",
+      "before": "동전·열쇠·장신구와 분리해 단자에 금속이 닿지 않게 해요.",
+      "after": "동전·열쇠·장신구와 분리해 단자에 금속이 닿지 않게 해요.",
+      "applied": false,
+      "reason_if_not": "원문 근거와 연결된 문장이어서 보존했어요."
+    }
+  ],
+  "result": "manual"
+}
