@@ -60,17 +60,22 @@ describe('Knowledge home public data', () => {
   })
 
   it('reuses one available tool and renders an empty home without dead resource links', () => {
-    const home = selectHomeKnowledge()
+    const guide = buildKnowledgeGuide('K-002')
+    const tool = {
+      type: 'PDF', title: '테스트 자료', path: '/knowledge/downloads/home-fixture.pdf',
+      label: 'PDF 받기', description: '홈 표시 검증용 자료', availability: 'AVAILABLE',
+    }
+    const home = selectHomeKnowledge([{ ...guide, tools: [tool] }])
     expect(home.resource?.guide.id).toBe('K-002')
-    expect(home.resource?.tool).toEqual(buildKnowledgeGuide('K-002').tools[0])
-    const html = renderToStaticMarkup(createElement(WikiHomePreview))
+    expect(home.resource?.tool).toEqual(tool)
+    const html = renderToStaticMarkup(createElement(WikiHomePreview, { knowledge: home }))
     expect(html).toContain(home.resource!.tool.title)
     expect(html).toContain(home.resource!.tool.description)
     expect(html).toContain('href="' + home.resource!.tool.path + '" download=""')
     const empty = renderToStaticMarkup(createElement(WikiHomePreview, { knowledge: selectHomeKnowledge([]) }))
     expect(empty).toContain('먼저 읽어볼 지식')
     expect(empty).not.toContain('바로 쓰는 자료')
-    const unavailable = selectHomeKnowledge([{ ...buildKnowledgeGuide('K-002'), tools: [{ ...home.resource!.tool, availability: 'PENDING' }] }])
+    const unavailable = selectHomeKnowledge([{ ...buildKnowledgeGuide('K-002'), tools: [{ ...tool, availability: 'PENDING' }] }])
     expect(unavailable.resource).toBeUndefined()
   })
 

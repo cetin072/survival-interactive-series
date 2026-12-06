@@ -92,7 +92,12 @@ test('fictional connections stay out of static public pages', async () => {
 test('media and all relation types render together without data loss or unsafe HTML', async () => {
   const data = await loadKnowledge()
   const brief = structuredClone(data.briefs.find((item) => item.id === 'K-002'))
+  brief.tools.push({
+    type: 'PDF', title: '테스트 자료', path: '/knowledge/downloads/fixture.pdf',
+    label: 'PDF 받기', description: '다운로드 렌더링 검증용', availability: 'AVAILABLE',
+  })
   brief.sections.push({ heading: '미디어 <확인>', blocks: [
+    { type: 'download/tool', tool_path: brief.tools[0].path },
     { type: 'image', src: 'https://example.com/photo.webp?a=1&b=2', alt: '이미지 "설명"', caption: '<script>alert(1)</script>' },
     { type: 'youtube', url: 'https://youtu.be/AbCdEf12345', title: '영상 "제목"' },
   ] })

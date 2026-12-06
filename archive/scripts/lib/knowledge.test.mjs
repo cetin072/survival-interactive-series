@@ -67,10 +67,6 @@ async function validateWithReaderBook(data, mutateBook) {
       await mkdir(dirname(join(base,imageRef)),{recursive:true})
       await copyFile(join(root,imageRef),join(base,imageRef))
     }
-    const download = 'archive/web/public/knowledge/downloads/survival-diary-emergency-inventory-v1.xlsx'
-    const downloadPath = join(base, download)
-    await mkdir(dirname(downloadPath), { recursive: true })
-    await copyFile(join(root, download), downloadPath)
     const seedRef = 'knowledge/content/experience-seeds/EX-001-apartment-power-outage.json'
     const seedPath = join(base, seedRef)
     await mkdir(dirname(seedPath), { recursive: true })
@@ -473,9 +469,10 @@ test('duplicate identity, broken relations and missing downloads fail validation
   const data = await loadKnowledge(root)
   await assert.rejects(validateKnowledge({ ...data, briefs: [...data.briefs, { ...data.briefs[0] }] }), /duplicate or invalid brief id/)
   await assert.rejects(validateKnowledge({ ...data, briefs: data.briefs.map((brief,i)=>i===0?{ ...brief, related_brief_ids: ['K-999'] }:brief) }), /related ref/)
-  const broken = { ...data.briefs[0],
-    tools: [{ ...data.briefs[0].tools[0], path: '/knowledge/downloads/missing.xlsx' }],
-    sections: data.briefs[0].sections.map((section) => ({ ...section, blocks: section.blocks.map((block) => block.type === 'download/tool' ? { ...block, tool_path: '/knowledge/downloads/missing.xlsx' } : block) })) }
+  const broken = { ...data.briefs[0], tools: [{
+    type: 'PDF', title: '누락된 자료', path: '/knowledge/downloads/missing.pdf',
+    label: 'PDF 받기', description: '누락된 파일 검증용', availability: 'AVAILABLE',
+  }] }
   await assert.rejects(validateKnowledge({ ...data, briefs: data.briefs.map((brief,i)=>i===0?broken:brief) }), /broken tool/)
 })
 test('generated golden pages remain static, searchable, linked and downloadable', async () => {

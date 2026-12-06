@@ -19,7 +19,7 @@ describe('KnowledgeGuide adapter', () => {
     expect(guide.sections.some((section) => section.blocks.some((block) => block.type === 'ordered_list'))).toBe(true)
     expect(guide.sections.some((section) => section.blocks.some((block) => block.type === 'table'))).toBe(true)
     expect(guide.sections.some((section) => section.blocks.some((block) => block.type === 'note'))).toBe(true)
-    expect(guide.tools.some((tool) => tool.path.endsWith('.xlsx'))).toBe(true)
+    expect(guide.tools).toEqual([])
     expect(guide.sources.length).toBeGreaterThanOrEqual(2)
   })
 

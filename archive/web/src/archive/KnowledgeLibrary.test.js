@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const publicRoot = resolve(process.cwd(), 'public')
@@ -16,13 +16,11 @@ describe('Survival Knowledge public surface', () => {
     const html = readText('knowledge/emergency-supplies-inventory/index.html')
     expect(html).not.toContain('Evidence Pack')
     expect(html).not.toContain('자동 QA')
-    expect(html).toContain('/knowledge/downloads/survival-diary-emergency-inventory-v1.xlsx')
+    expect(html).not.toMatch(/\.xlsx\b|Excel 관리표/)
   })
 
-  it('ships a real XLSX download rather than a placeholder link', () => {
-    const bytes = readFileSync(resolve(publicRoot, 'knowledge/downloads/survival-diary-emergency-inventory-v1.xlsx'))
-    expect(bytes.length).toBeGreaterThan(10_000)
-    expect(bytes.subarray(0, 2).toString('ascii')).toBe('PK')
+  it('removes the workbook from the public assets', () => {
+    expect(existsSync(resolve(publicRoot, 'knowledge/downloads/survival-diary-emergency-inventory-v1.xlsx'))).toBe(false)
   })
 
   it('publishes the second article with current official source links', () => {

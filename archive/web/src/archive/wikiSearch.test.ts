@@ -32,11 +32,11 @@ describe('unified public Wiki search', () => {
     expect(groups.wiki.length).toBeGreaterThan(0)
   })
 
-  it('searches existing practical resources and links to the same public tools page', () => {
-    const results = searchPublicArchive('재고 관리표')
-    expect(results.some((entry) =>
-      entry.kind === 'resource' && entry.title.includes('비상용품·재고 관리표') && entry.href === '/?view=tools')).toBe(true)
-    expect(publicSearchIndex.filter((item) => item.kind === 'resource').every((item) => item.kindLabel === '실용 자료')).toBe(true)
+  it('finds the inventory article without a result for its retired download', () => {
+    const results = searchPublicArchive('비상용품')
+    expect(results.some((entry) => entry.kind === 'knowledge' && entry.id === 'knowledge:K-002')).toBe(true)
+    expect(publicSearchIndex.some((entry) =>
+      entry.kind === 'resource' && entry.title.includes('비상용품·재고 관리표'))).toBe(false)
   })
 
   it('returns no fake result for empty queries', () => {
