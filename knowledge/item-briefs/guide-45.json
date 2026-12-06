@@ -1,0 +1,236 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-45",
+  "add": "guide-45",
+  "slug": "power-bank-safety-check",
+  "title": "생존가방 보조배터리는 무엇을 점검하고 어디에 둘까요?",
+  "summary": "보조배터리는 KC 표시와 충전기 규격을 확인해 골라요. 가방을 열 때 부풀거나 깨진 곳이 있는지 살펴요. 동전·열쇠와 떨어진 건조한 칸에 보관해요.",
+  "summary_cards": [
+    {
+      "title": "KC 표시와 충전기",
+      "text": "KC 표시와 전압(V)·전류(A)를 보고 맞는 충전기를 골라요.",
+      "evidence_ids": [
+        "motir-kc",
+        "motir-rating",
+        "motir-charger"
+      ]
+    },
+    {
+      "title": "안전한 보관",
+      "text": "40°C 이하의 건조한 곳에 두고, 동전·열쇠와 햇빛을 피해요.",
+      "evidence_ids": [
+        "nfa-storage-temp",
+        "motir-metal",
+        "nfa-storage-sun"
+      ]
+    },
+    {
+      "title": "사용을 멈출 때",
+      "text": "부풀거나 색이 변했거나 깨졌다면 사용하지 마세요. 심한 열이나 이상한 냄새도 위험 신호예요.",
+      "evidence_ids": [
+        "motir-condition",
+        "motir-overheat"
+      ]
+    }
+  ],
+  "checks": [
+    "KC 표시와 충전기에 맞는 전압·전류를 확인했나요?",
+    "겉에 이상이 없는지 살핀 뒤 휴대폰 충전을 시험했나요?",
+    "동전·열쇠와 따로, 무거운 물건에 눌리지 않는 칸에 뒀나요?"
+  ],
+  "sections": [
+    {
+      "heading": "어떤 제품을 고를까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "제품에 KC 표시가 있는지 먼저 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "제품이나 설명서에서 전압(V)과 전류(A)를 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "설명서에 적힌 규격에 맞는 충전기를 써요."
+        },
+        {
+          "type": "prose",
+          "text": "가방에 넣기 전에 충전이 되는지 확인해요."
+        }
+      ]
+    },
+    {
+      "heading": "충전할 때 무엇을 볼까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "부풀거나 색이 변했거나 깨진 곳이 있으면 충전하지 마세요."
+        },
+        {
+          "type": "prose",
+          "text": "이불이나 소파처럼 불이 잘 붙는 곳에서는 충전하지 마세요."
+        },
+        {
+          "type": "prose",
+          "text": "충전이 끝나면 충전기 플러그를 뽑아요."
+        },
+        {
+          "type": "prose",
+          "text": "너무 뜨거워지거나 이상한 냄새가 나면 사용과 충전을 멈춰요."
+        }
+      ]
+    },
+    {
+      "heading": "가방 안에서는 어디에 둘까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "소방청은 배터리를 40°C 이하의 건조한 장소에 보관하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "직사광선이 드는 곳이나 뜨거운 차량 안에는 두지 마세요."
+        },
+        {
+          "type": "prose",
+          "text": "동전·열쇠·장신구와 분리해 단자에 금속이 닿지 않게 해요."
+        },
+        {
+          "type": "prose",
+          "text": "무거운 물건에 눌리거나 떨어지지 않는 칸에 둬요."
+        }
+      ]
+    },
+    {
+      "heading": "언제 다시 확인할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "가방을 열 때 보조배터리 겉에 이상이 없는지 살펴요."
+        },
+        {
+          "type": "prose",
+          "text": "겉에 이상이 없을 때만 휴대폰을 연결해 충전되는지 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "100% 충전 상태로 장기 보관하지 말고 제품 설명서에 따라 충전해요."
+        },
+        {
+          "type": "prose",
+          "text": "내 생존가방에 수량과 다음 점검일을 적으면 점검 목록에서 다시 볼 수 있어요."
+        }
+      ]
+    }
+  ],
+  "drafted_at": "2026-12-06",
+  "source_checked_at": "2026-12-06",
+  "sources": [
+    {
+      "id": "motir-powerbank",
+      "title": "산업통상자원부·국가기술표준원 · 휴대용 보조배터리 화재사고 예방 수칙",
+      "url": "https://www.motir.go.kr/attach/down/095a2dda9c864e1d90d751f7668a1117/1e44771580d918bc60a3ac5620b302cc/9a9db098b587ee18b321c826f3707a49#page=2",
+      "note": "KC 인증, 정격 전압·전류, 상태 점검, 충전과 보관 주의를 확인했어요.",
+      "checked_at": "2026-12-06"
+    },
+    {
+      "id": "nfa-battery",
+      "title": "소방청 · 가정 내 배터리 충전 화재 안전수칙",
+      "url": "https://www.isafe.go.kr/DATA/bbs/86/20250825032929346.pdf#page=5",
+      "note": "충전 장소, 이상 증상, 보관 온도와 화재 시 대피·신고 수칙을 확인했어요.",
+      "checked_at": "2026-12-06"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "motir-kc",
+      "source_id": "motir-powerbank",
+      "claim": "제품에 KC 표시가 있는지 먼저 확인해요.",
+      "quote": "KC 인증 제품인지 확인"
+    },
+    {
+      "id": "motir-rating",
+      "source_id": "motir-powerbank",
+      "claim": "제품이나 설명서에서 전압(V)과 전류(A)를 확인해요.",
+      "quote": "정격 전압과 전류 확인 후 충전"
+    },
+    {
+      "id": "motir-charger",
+      "source_id": "motir-powerbank",
+      "claim": "설명서에 적힌 규격에 맞는 충전기를 써요.",
+      "quote": "보조배터리에 맞는 충전기를 사용하세요."
+    },
+    {
+      "id": "motir-condition",
+      "source_id": "motir-powerbank",
+      "claim": "부풀거나 색이 변했거나 깨진 곳이 있으면 충전하지 마세요.",
+      "quote": "팽창, 변색, 파손 여부 등을 확인"
+    },
+    {
+      "id": "nfa-flammable-charge",
+      "source_id": "nfa-battery",
+      "claim": "이불이나 소파처럼 불이 잘 붙는 곳에서는 충전하지 마세요.",
+      "quote": "배게 아래, 침대나 소파 위에서 제품 충전 금지"
+    },
+    {
+      "id": "motir-disconnect",
+      "source_id": "motir-powerbank",
+      "claim": "충전이 끝나면 충전기 플러그를 뽑아요.",
+      "quote": "충전이 끝나면 신속하게 전원 분리"
+    },
+    {
+      "id": "motir-overheat",
+      "source_id": "motir-powerbank",
+      "claim": "너무 뜨거워지거나 이상한 냄새가 나면 사용과 충전을 멈춰요.",
+      "quote": "과열이나 특이한 냄새가 나면 사용 및 충전 중단"
+    },
+    {
+      "id": "nfa-storage-temp",
+      "source_id": "nfa-battery",
+      "claim": "소방청은 배터리를 40°C 이하의 건조한 장소에 보관하라고 안내해요.",
+      "quote": "배터리는 40℃ 이하, 건조한 장소에 보관"
+    },
+    {
+      "id": "nfa-storage-sun",
+      "source_id": "nfa-battery",
+      "claim": "직사광선이 드는 곳이나 뜨거운 차량 안에는 두지 마세요.",
+      "quote": "직사광선, 습기, 가연물 근처, 비상구 주변 보관 금지"
+    },
+    {
+      "id": "motir-hot-place",
+      "source_id": "motir-powerbank",
+      "claim": "직사광선이 드는 곳이나 뜨거운 차량 안에는 두지 마세요.",
+      "quote": "직사광선, 차량 내부, 난방기구 주변, 욕실 등에서 사용을 피하세요."
+    },
+    {
+      "id": "motir-metal",
+      "source_id": "motir-powerbank",
+      "claim": "동전·열쇠·장신구와 분리해 단자에 금속이 닿지 않게 해요.",
+      "quote": "금속류(동전, 장신구, 열쇠 등)와 분리해서 보관"
+    },
+    {
+      "id": "motir-impact",
+      "source_id": "motir-powerbank",
+      "claim": "무거운 물건에 눌리거나 떨어지지 않는 칸에 둬요.",
+      "quote": "떨어뜨리거나 무거운 물건에 눌리지 않도록 주의하세요."
+    },
+    {
+      "id": "motir-periodic",
+      "source_id": "motir-powerbank",
+      "claim": "가방을 열 때 보조배터리 겉에 이상이 없는지 살펴요.",
+      "quote": "배터리 상태 주기적으로 점검"
+    },
+    {
+      "id": "motir-long-storage",
+      "source_id": "motir-powerbank",
+      "claim": "100% 충전 상태로 장기 보관하지 말고 제품 설명서에 따라 충전해요.",
+      "quote": "100% 충전 상태로 장기 보관하지 않기"
+    }
+  ],
+  "related": [
+    "/knowledge/bag/flashlight/",
+    "/knowledge/emergency-supplies-inventory/"
+  ]
+}
