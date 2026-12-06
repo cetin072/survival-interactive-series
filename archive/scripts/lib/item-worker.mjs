@@ -1,6 +1,7 @@
 // One item BRIEF becomes the existing article renderer's input in both builds.
 import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { reviewLabel } from './item-readability.mjs'
 import { join } from 'node:path'
 import { root } from './knowledge-content.mjs'
 import { safeLink } from './bag-item-article.mjs'
@@ -148,7 +149,7 @@ export function buildItems() {
   const entries = briefs.filter(b => preview || !pending.has(b.id)).map(b => {
     const waiting=pending.has(b.id)
     const day=waiting?undefined:publishedDay(ref, folder+'/'+b.id+'.json')
-    const entry={...b, href:hrefFor(b), published_at:day, updated_at:day, category:'bag', waiting,
+    const entry={...b, readability:waiting ? reviewLabel(b) : undefined, href:hrefFor(b), published_at:day, updated_at:day, category:'bag', waiting,
       article:{sources:b.sources,internal:b.related.map(url=>({url}))}}
     entry.guide={title:b.title, intro:[b.summary], checks:b.checks, sections:b.sections.map(s=>[s.heading,...s.blocks.map(k=>k.text)]),
       sourceCheckedAt:b.source_checked_at, summaryInGlance:false, visuals:[
