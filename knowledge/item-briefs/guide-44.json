@@ -1,0 +1,238 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-44",
+  "add": "guide-44",
+  "slug": "portable-radio-check",
+  "title": "생존가방 휴대용 라디오는 집에서 어떻게 시험할까요?",
+  "summary": "휴대용 라디오는 전원선 없이 켜서 실제 방송을 들어 봐요. 기기에 맞는 여분 건전지는 따로 보관해요. 작동 상태와 다음 점검일도 기록해요.",
+  "summary_cards": [
+    {
+      "title": "전원 없이 시험",
+      "text": "건전지로 켜서 지역 방송이 또렷하게 들리는지 확인해요.",
+      "evidence_ids": [
+        "ready-radio",
+        "weather-working"
+      ]
+    },
+    {
+      "title": "여분 건전지 보관",
+      "text": "기기에 맞는 여분 건전지는 빼서 양 끝이 닿지 않게 보관해요.",
+      "evidence_ids": [
+        "mois-spare-batteries",
+        "kca-remove-long",
+        "kca-no-short"
+      ]
+    },
+    {
+      "title": "작동·점검 기록",
+      "text": "라디오를 실제로 듣고 다음 점검일도 기록해요.",
+      "evidence_ids": [
+        "weather-working"
+      ]
+    }
+  ],
+  "checks": [
+    "전원선 없이 켜고 지역 방송을 실제로 들었나요?",
+    "기기에 맞는 여분 건전지를 챙기고 새 전지와 헌 전지를 나눴나요?",
+    "건전지를 빼서 보관하고 앱에 다음 점검일을 기록했나요?"
+  ],
+  "sections": [
+    {
+      "heading": "어떤 라디오를 고를까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "정전 때 전원선 없이 켜지는 건전지식이나 손잡이 충전식 라디오를 골라요."
+        },
+        {
+          "type": "prose",
+          "text": "행정안전부는 정부 안내 방송을 듣도록 라디오와 여분 건전지를 준비하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "건전지식이라면 본체 표시에서 전지 크기와 개수를 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "가족이 들고 이동할 수 있는 크기와 무게인지 직접 들어 봐요."
+        }
+      ]
+    },
+    {
+      "heading": "집에서는 어떻게 시험할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "건전지의 +와 - 방향을 보고 바르게 넣어요."
+        },
+        {
+          "type": "prose",
+          "text": "오래된 전지와 새 전지, 서로 다른 상표는 섞지 마세요."
+        },
+        {
+          "type": "prose",
+          "text": "전원선에 기대지 않고 건전지로 켜지는지 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "방송 채널을 돌려 실제 방송 한 곳이 들리는지 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "소리가 끊기거나 조절 손잡이가 헛돌지 않는지도 살펴요."
+        }
+      ]
+    },
+    {
+      "heading": "시험한 뒤에는 어떻게 보관할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "시험이 끝나면 라디오 전원을 끄고 건전지 덮개를 열어요."
+        },
+        {
+          "type": "prose",
+          "text": "라디오를 오랫동안 쓰지 않을 때는 건전지를 빼 둬요."
+        },
+        {
+          "type": "prose",
+          "text": "빼낸 건전지는 양 끝이 서로 닿지 않게 케이스에 넣어요."
+        },
+        {
+          "type": "prose",
+          "text": "다 쓴 건전지는 수거함에 버리고 새 건전지와 섞어 두지 마세요."
+        },
+        {
+          "type": "prose",
+          "text": "건전지를 가열하거나 분해하거나 충전하지 마세요."
+        }
+      ]
+    },
+    {
+      "heading": "언제 다시 확인할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "생존가방을 점검할 때 라디오와 건전지가 작동하는지 다시 시험해요."
+        },
+        {
+          "type": "prose",
+          "text": "모든 라디오에 같은 점검 간격을 적용하지 말고 제품 설명서를 함께 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "내 생존가방에 수량과 다음 점검일을 적을 수 있어요."
+        },
+        {
+          "type": "prose",
+          "text": "다음 점검일이 다가오면 앱의 점검 목록에서 다시 볼 수 있어요."
+        }
+      ]
+    }
+  ],
+  "drafted_at": "2026-12-07",
+  "source_checked_at": "2026-12-07",
+  "sources": [
+    {
+      "id": "mois-emergency-radio",
+      "title": "행정안전부 국민안전24 · 비상대비 국민행동요령",
+      "url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=stateOfEmergency",
+      "note": "생존배낭에 라디오를 넣고 정부 안내 방송을 듣기 위한 여분 건전지를 준비하는 기준을 확인했어요.",
+      "checked_at": "2026-12-07"
+    },
+    {
+      "id": "kca-dry-cell",
+      "title": "한국소비자원 · 건전지 사용 시 주의사항",
+      "url": "https://www.kca.go.kr/kca/sub.do?menukey=5293&mode=view&no=1002671245",
+      "note": "건전지 방향, 양 끝 접촉 방지, 혼용 금지, 장기 미사용 시 분리와 폐기 방법을 확인했어요.",
+      "checked_at": "2026-12-07"
+    },
+    {
+      "id": "ready-kit-radio",
+      "title": "미국 FEMA Ready.gov · Emergency Supply List",
+      "url": "https://www.ready.gov/sites/default/files/2021-02/ready_checklist.pdf#page=2",
+      "note": "건전지식이나 손잡이 충전식 라디오와 여분 건전지를 재난가방에 넣는 안내를 확인했어요.",
+      "checked_at": "2026-12-07"
+    },
+    {
+      "id": "weather-radio-check",
+      "title": "미국 국립기상청 · Floods and Flash Floods",
+      "url": "https://www.weather.gov/pbz/floods",
+      "note": "건전지식 휴대용 라디오를 작동 가능한 상태로 두고 여분 건전지를 준비하는 안내를 확인했어요.",
+      "checked_at": "2026-12-07"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "mois-spare-batteries",
+      "source_id": "mois-emergency-radio",
+      "claim": "행정안전부는 정부 안내 방송을 듣도록 라디오와 여분 건전지를 준비하라고 안내해요.",
+      "quote": "정부의 안내 방송 청취를 위해 라디오 건전지는 여분을 충분히 준비해 둡니다."
+    },
+    {
+      "id": "weather-working",
+      "source_id": "weather-radio-check",
+      "claim": "생존가방을 점검할 때 라디오와 건전지가 작동하는지 다시 시험해요.",
+      "quote": "Keep a NOAA Weather Radio, a battery-powered portable radio, emergency cooking equipment, and flashlights in working order."
+    },
+    {
+      "id": "ready-radio",
+      "source_id": "ready-kit-radio",
+      "claim": "정전 때 전원선 없이 켜지는 건전지식이나 손잡이 충전식 라디오를 골라요.",
+      "quote": "Battery-powered or hand crank radio that can receive NOAA Weather Radio tone alerts and extra batteries"
+    },
+    {
+      "id": "weather-battery-radio",
+      "source_id": "weather-radio-check",
+      "claim": "전원선에 기대지 않고 건전지로 켜지는지 확인해요.",
+      "quote": "a battery-powered portable radio"
+    },
+    {
+      "id": "weather-listen",
+      "source_id": "weather-radio-check",
+      "claim": "방송 채널을 돌려 실제 방송 한 곳이 들리는지 확인해요.",
+      "quote": "Listen to NOAA Weather Radio, commercial radio, and television"
+    },
+    {
+      "id": "kca-direction",
+      "source_id": "kca-dry-cell",
+      "claim": "건전지의 +와 - 방향을 보고 바르게 넣어요.",
+      "quote": "사용 시 (+),(-)를 바르게 넣습니다."
+    },
+    {
+      "id": "kca-no-mix",
+      "source_id": "kca-dry-cell",
+      "claim": "오래된 전지와 새 전지, 서로 다른 상표는 섞지 마세요.",
+      "quote": "다른 전지와 혼합하여 사용하지 않습니다."
+    },
+    {
+      "id": "kca-remove-long",
+      "source_id": "kca-dry-cell",
+      "claim": "라디오를 오랫동안 쓰지 않을 때는 건전지를 빼 둬요.",
+      "quote": "오래 사용하지 않는 경우 반드시 전지를 꺼내서 보관합니다."
+    },
+    {
+      "id": "kca-no-short",
+      "source_id": "kca-dry-cell",
+      "claim": "빼낸 건전지는 양 끝이 서로 닿지 않게 케이스에 넣어요.",
+      "quote": "(+), (-)극이 서로 연결되지 않도록 주의합니다."
+    },
+    {
+      "id": "kca-dispose",
+      "source_id": "kca-dry-cell",
+      "claim": "다 쓴 건전지는 수거함에 버리고 새 건전지와 섞어 두지 마세요.",
+      "quote": "폐건전지는 건전지 수거함에 버려야 합니다."
+    },
+    {
+      "id": "kca-no-heat",
+      "source_id": "kca-dry-cell",
+      "claim": "건전지를 가열하거나 분해하거나 충전하지 마세요.",
+      "quote": "가열·분해하지 않습니다. 충전하지 않습니다."
+    }
+  ],
+  "related": [
+    "/knowledge/bag/flashlight/",
+    "/knowledge/bag/power-bank-safety-check/"
+  ]
+}
