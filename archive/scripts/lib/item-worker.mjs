@@ -149,7 +149,8 @@ export function buildItems() {
   const entries = briefs.filter(b => preview || !pending.has(b.id)).map(b => {
     const waiting=pending.has(b.id)
     const day=waiting?undefined:publishedDay(ref, folder+'/'+b.id+'.json')
-    const entry={...b, readability:waiting ? reviewLabel(b) : undefined, href:hrefFor(b), published_at:day, updated_at:day, category:'bag', waiting,
+    const manuscriptSha = waiting ? git('log','-1','--format=%H','HEAD','--',folder+'/'+b.id+'.json') : undefined
+    const entry={...b, manuscriptSha, readability:waiting ? reviewLabel(b) : undefined, href:hrefFor(b), published_at:day, updated_at:day, category:'bag', waiting,
       article:{sources:b.sources,internal:b.related.map(url=>({url}))}}
     entry.guide={title:b.title, intro:[b.summary], checks:b.checks, sections:b.sections.map(s=>[s.heading,...s.blocks.map(k=>k.text)]),
       sourceCheckedAt:b.source_checked_at, summaryInGlance:false, visuals:[
