@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[2]
 base = root / 'docs/bunker_os/bag_knowledge'
 register = base / 'items.json'
 rows = json.loads(register.read_text())
-briefs = {b['id']: b for p in (root / 'knowledge/item-briefs').glob('*.json') if (b := json.loads(p.read_text()))}
+briefs = {b['id']: b for p in (root / 'knowledge/item-briefs').glob('guide-[0-9][0-9].json') if (b := json.loads(p.read_text()))}
 check = '--check' in sys.argv
 columns = ['ID', '분류', '물품명', '구분', '글 주소', '질문형 제목 후보']
 

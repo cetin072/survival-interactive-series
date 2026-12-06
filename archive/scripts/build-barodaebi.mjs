@@ -481,7 +481,7 @@ await write('_headers', `/*
 `)
 if (queue.preview) {
   const pending = queue.entries.filter(e => e.waiting).sort((a,b)=>a.drafted_at.localeCompare(b.drafted_at))
-  const rows = pending.map((e,i) => `<li><strong>${i+1}. ${esc(roster.find(r=>r.id===e.id).name)}</strong> · ${titleLink(e.href,e.title)} · <time>${esc(e.drafted_at)}</time> · 원고 자동 검사 통과</li>`)
+  const rows = pending.map((e,i) => `<li><strong>${i+1}. ${esc(roster.find(r=>r.id===e.id).name)}</strong> · ${titleLink(e.href,e.title)} · <time>${esc(e.drafted_at)}</time> · 원고 자동 검사 통과 · ${esc(e.readability)}</li>`)
   await write('drafts/index.html', page({path:'/drafts/', title:'대기 중인 물품 글', description:'공개 전 원고 검수 목록',index:false,body:`<h1>대기 중인 물품 글</h1><p>${rows.length}편</p><ol>${rows.join('')}</ol>`}))
   await write('_headers',(await read('_headers')) + await readFile(new URL('../web/qa-noindex.headers',import.meta.url),'utf8'))
 }
