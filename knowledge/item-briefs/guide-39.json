@@ -9,7 +9,7 @@
   "summary_cards": [
     {
       "title": "가족 수와 담요 종류",
-      "text": "가족 모두가 쓸 수량을 챙기고 일반 담요와 은박담요 중 용도에 맞게 골라요.",
+      "text": "가족 모두 쓸 담요를 챙겨요. 대피소용 짐을 줄일 땐 은박담요도 살펴봐요.",
       "evidence_ids": [
         "redcross-family-blankets",
         "gangdong-foil-blanket"
@@ -71,7 +71,7 @@
         },
         {
           "type": "prose",
-          "text": "봉투 입구를 닫고 눌러 보며 찢어진 곳이 없는지 살펴요."
+          "text": "봉투 입구를 닫아요. 봉투를 눌러 찢어진 곳이 없는지 살펴요."
         },
         {
           "type": "prose",
