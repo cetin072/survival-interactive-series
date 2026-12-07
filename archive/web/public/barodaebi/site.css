@@ -89,3 +89,10 @@ html {scroll-behavior:smooth}
   .home-bag-actions .btn {justify-self:stretch}
 }
 #static-site .article-shell,.notice-page {padding-inline:var(--gutter)}
+
+@media(max-width:374px) {
+  .site-header nav a {padding-inline:0}
+}
+@media(max-width:359px) {
+  #static-site .site-footer .shell {grid-template-columns:repeat(2,minmax(0,auto))}
+}
