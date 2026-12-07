@@ -10,7 +10,13 @@ const main = 'refs/remotes/origin/main'
 const waiting = stateAt(main, briefs)
 const today = kstDay(new Date().toISOString())
 const log = join(root,'knowledge/item-queue-log',today+'.json')
-const next = roster.find(r => !r.href && !r.hold_reason && !briefs.some(b=>b.id===r.id))
+const available = roster.filter(r => !r.href && !r.hold_reason && !briefs.some(b => b.id === r.id))
+// Blanket, warm layers, hat/gloves, sleeping mat, sleeping bag, spare socks.
+const decemberOrder = ['guide-39', 'guide-10', 'guide-11', 'guide-40', 'guide-41', 'guide-09']
+const winterItem = today.startsWith('2026-12-')
+  ? decemberOrder.map(id => available.find(item => item.id === id)).find(Boolean)
+  : undefined
+const next = winterItem ?? available[0]
 const sync = () => execFileSync('python3',[join(root,'archive/scripts/item-roster.py')],{stdio:'inherit'})
 const record = value => {
   mkdirSync(join(log,'..'),{recursive:true})
