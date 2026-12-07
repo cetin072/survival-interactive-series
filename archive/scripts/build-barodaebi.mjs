@@ -14,6 +14,7 @@ import { CATALOG } from '../web/public/bag-lab/catalog.mjs'
 import { writeIcons, writeShareImages } from '../web/lib/brand-images.mjs'
 import { homeTopics } from '../content/barodaebi/home-topics.mjs'
 import { guides } from '../content/barodaebi/household-guides.mjs'
+import { pillarGuides } from '../content/barodaebi/pillar-guides.mjs'
 import { guideVisuals } from './lib/guide-visuals.mjs'
 import { captions } from '../content/barodaebi/list-captions.mjs'
 import { createHash } from 'node:crypto'
@@ -34,9 +35,12 @@ const bagIntro = '/bag/'
 const contactCard = '/tools/family-contact-card/'
 const data = await loadKnowledge()
 const approved = await publicBriefs(data)
-const general = approved.filter(isHouseholdBrief).map(brief => ({
-  ...brief, href: `/knowledge/${brief.slug}/`, title: brief.label || brief.title, category: 'life',
+const pillars = pillarGuides.map(entry => ({
+  ...entry, href: `/knowledge/${entry.slug}/`, title: entry.guide.title,
 }))
+const general = [...pillars, ...approved.filter(isHouseholdBrief).map(brief => ({
+  ...brief, href: `/knowledge/${brief.slug}/`, title: brief.label || brief.title, category: 'life',
+}))]
 // Vite copies the old pre-rendered archive. Strip those pages from the actual
 // deployment while retaining the reviewed manuscripts and historical snapshots.
 const excluded = new Set([...Object.keys(retired), ...approved.filter(brief => !isHouseholdBrief(brief)).map(brief => brief.slug)])
@@ -163,7 +167,10 @@ const seoTitles = {
   '/knowledge/bag/portable-radio-check/': '비상용 휴대용 라디오 점검법: 집에서 수신·건전지 시험하기',
   '/knowledge/bag/power-bank-safety-check/': '생존가방 보조배터리 점검법: 충전량 확인과 안전한 보관 위치',
 }
-const articleHeadTitle = entry => seoTitles[entry.href] ? `${seoTitles[entry.href]} | ${SITE_NAME}` : undefined
+const articleHeadTitle = entry => {
+  const custom = entry.seoTitle || seoTitles[entry.href]
+  return custom ? `${custom} | ${SITE_NAME}` : undefined
+}
 const robots = index => (index ? 'index,follow' : 'noindex,follow') + ',max-image-preview:large'
 function unlinkArchive(html) {
   return html.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (link, href, label) => {
@@ -316,6 +323,7 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
 <section class="summary" aria-label="핵심 요약">${(guide.detailSummary ? [guide.detailSummary] : intro).map(text => `<p>${esc(text)}</p>`).join('')}</section>
 ${remainingChecks.length ? `<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${remainingChecks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul>${recordLink}</section>` : ''}
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${linkBagApp(text)}</p>`).join('')}</section>`).join('')}
+${entry.id === 'P-001' ? `<p class="actions"><a class="btn primary" href="${bagIntro}">생존가방 추천 구성 보기</a></p>` : ''}
 ${entry.id === 'K-002' ? `<p class="actions"><a class="btn outline" href="${bagApp}">생존가방에 기록하기</a></p>` : ''}
 ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
@@ -328,7 +336,7 @@ ${editorCredit(entry)}${related(relatedEntries(entry))}</article>`
 }
 await write('knowledge/bag/index.json', JSON.stringify(items.map(({ id, title, summary, href }) => ({ id, title, summary, href })), null, 2) + '\n')
 
-for (const brief of general.filter(entry => !guides[entry.id])) {
+for (const brief of general.filter(entry => !entry.guide && !guides[entry.id])) {
   const path = brief.href.slice(1) + 'index.html'
   const current = await read(path)
   let article = current.match(/<article class="knowledge-guide">([\s\S]*?)<\/article><\/div><\/main>/)?.[1]
@@ -444,7 +452,7 @@ const searchIndex = [
   ...all.map(entry => ({
     href: entry.href, title: entry.title,
     summary: entry.summary, caption: entry.caption,
-    aliases: [...new Set([entry.previousTitle, ...(aliases[entry.id] || []), ...(entry.id === 'K-003' ? ['가족 비상연락망', '비상연락망'] :
+    aliases: [...new Set([entry.previousTitle, ...(entry.aliases || []), ...(aliases[entry.id] || []), ...(entry.id === 'K-003' ? ['가족 비상연락망', '비상연락망'] :
         names[entry.id] ? [names[entry.id]] : [])].filter(Boolean))],
   })),
   ...CATALOG.filter(entry => !items.some(item => item.id === entry.id)).map(entry => ({
