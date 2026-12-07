@@ -63,6 +63,13 @@ def main():
                 assert dates.count()==2,item['id']
                 assert article['dateModified']==page.locator('time[data-date="modified"]').get_attribute('datetime'),item['id']
                 assert article['datePublished']<=article['dateModified'],item['id']
+            if item['href'].endswith('/flashlight/'):
+                page.evaluate('window.scrollTo(0, document.body.scrollHeight)')
+                page.get_by_role('link',name='맨 위로 이동').click()
+                page.wait_for_function('window.scrollY === 0')
+                assert page.locator('.site-header nav').bounding_box()['y'] >= 0
+                if width >= 760:
+                    assert page.locator('.glance-facts').evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 2
             from urllib.parse import urlsplit,parse_qs
             link=page.locator('main a[href*="add=guide-"]')
             assert link.count()==1,item

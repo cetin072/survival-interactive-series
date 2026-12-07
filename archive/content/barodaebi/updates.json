@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-07",
+    "title": "재난 대처와 비상 준비물 15편을 다듬었어요.",
+    "description": "목록에서 글의 내용을 미리 보고, 본문에서 필요한 점검 방법과 관련 글을 찾을 수 있어요.",
+    "links": [["/knowledge/", "재난 대처"], ["/knowledge/bag/", "비상 준비물"]]
+  },
+  {
+    "date": "2026-12-07",
     "title": "비상용품 엑셀 다운로드를 종료했어요.",
     "description": "비상용품 점검 방법은 글에서 확인하고, 챙긴 물품은 내 생존가방에 기록할 수 있어요.",
     "links": [["/knowledge/emergency-supplies-inventory/", "비상용품 점검 방법"], ["/bag-lab/alpha.html", "내 생존가방"]]

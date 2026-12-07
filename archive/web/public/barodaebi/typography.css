@@ -5,7 +5,7 @@
   src: url("./fonts/ui-text-v1.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
-  font-display: block;
+  font-display: swap;
 }
 @font-face {
   font-family: "Pretendard Variable";
@@ -13,7 +13,7 @@
   src: url("./fonts/pretendard-1.3.9.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
-  font-display: block;
+  font-display: swap;
 }
 
 /* Four additional Pretendard glyphs used by the bag, including 캘 in 캘린더. */

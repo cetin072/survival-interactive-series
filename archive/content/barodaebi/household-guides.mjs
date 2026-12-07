@@ -2,7 +2,7 @@
 export const guides = {
   'K-014': {
     icon: 'lightbulb', ogImage: null,
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     visuals: [
       { type: 'flow', title: '어디에서 불이 꺼졌나요?', rows: [
         { icon: 'bulb', when: '집 안이 어두워요', text: '기기, 방, 집 순서로 봐요', from: 'sections.0.1' },
@@ -43,8 +43,8 @@ export const guides = {
       ],
       [
         "변기 물이 내려가면 급수도 정상일까요?",
-        "한 주민은 집 안 불이 꺼져도 변기 물이 한 번 내려가서 처음에는 집 안의 전기 문제로 생각했어요. 가족과 공용 공간까지 살핀 뒤에야 단지의 전기와 수도에도 문제가 생겼다는 걸 알았어요.",
-        "물탱크에 이미 담긴 물로 한 번 내렸다면 수도꼭지에서 물이 나오는지, 탱크가 다시 차는지 따로 봐요. 급수와 복구 상황은 단지 방송으로 확인해요. 이 사례에서는 복구 뒤 관리사무소가 새가 정전 원인이었다고 알렸어요.",
+        "물탱크형 변기는 탱크에 담긴 물을 내려보낸 뒤 다시 물을 채워요. 그래서 정전 직후에 물이 한 번 내려가도 지금 집에 물이 들어오는지는 따로 봐야 해요.",
+        "수도꼭지를 열어 물이 나오는지 살피고 변기 탱크에도 물이 다시 차는지 확인해요. 단지 전체의 급수 상황은 관리사무소 안내나 단지 방송에서 확인해요.",
       ],
       [
         "냉장고 문을 닫아 두면 얼마나 버틸까요?",
@@ -54,7 +54,7 @@ export const guides = {
     ],
   },
   'K-002': {
-    summaryInGlance: true,
+    detailSummary: '처음부터 집 안 물건을 전부 셀 필요는 없어요. 오늘 꺼낸 물건 한 개만 먼저 적고, 쓰거나 다시 채울 때 그 줄의 수량을 고쳐요.',
     icon: 'package', ogImage: null,
     modified: '2026-12-07',
     visuals: [
@@ -92,7 +92,7 @@ export const guides = {
       ],
       [
         "우리 집에 필요한 양은 무엇을 기준으로 볼까요?",
-        "인천광역시의 대피준비물 표는 식·의약품과 위생·생활용품을 최소 3일분으로 안내해요. 물과 간편식 옆에 아기 기저귀, 보청기 건전지, 반려동물 사료처럼 가족이 따로 쓰는 품목도 적어요.",
+        "인천광역시의 대피준비물 표는 식·의약품과 위생·생활용품을 최소 3일분으로 안내해요. 미국 적십자사는 가족에게 필요한 물품으로 아기 기저귀, 보청기용 여분 건전지, 반려동물 사료를 예로 들어요. 우리 집에서 쓰는 것만 골라 목록에 더해요.",
         "집에 둘 재고와 실제 들고 나갈 물건을 나눠 적으면 같은 물건을 두 번 세지 않아요. 약의 복용량이나 날짜는 비축 일수로 정하지 말고 본인 처방을 확인해요.",
       ],
       [
@@ -104,7 +104,7 @@ export const guides = {
   },
   'K-003': {
     icon: 'phone', ogImage: null,
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     visuals: [
       { type: 'steps', title: '가족과 미리 정할 세 가지', rows: [
         { icon: 'phone', text: '먼저 연락할 사람을 정해요', from: 'intro.0' },
@@ -146,8 +146,9 @@ export const guides = {
     ],
   },
   'guide-43': {
+    relatedIds: ['K-014', 'guide-45'],
     icon: 'flashlight', ogImage: null,
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     visuals: [
       { type: 'facts', title: '집에서 고르고 보관하는 예', rows: [
         { icon: 'ruler', label: '크기', text: '손에 쥐기 편한 크기', from: 'sections.1.2' },
@@ -164,7 +165,8 @@ export const guides = {
     sources: [
       { title: "강동구청 · 생존배낭 준비물", url: "https://www.gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002" },
       { title: "기상청 · 태풍 국민행동요령", url: "https://www.weather.go.kr/w/hazard/safety-guide/typhoon.do" },
-      { title: "에너자이저 · 건전지 보관과 사용 주의사항", url: "https://oem.energizer.com/english/dos-donts/" },
+      { title: "한국소비자원 · 건전지 사용 시 주의사항", url: "https://www.kca.go.kr/home/sub.do?menukey=4004&mode=view&no=1002671245" },
+      { title: "미국 국립산업안전보건연구원 · 손전등 건전지 혼용과 손상 주의", url: "https://stacks.cdc.gov/view/cdc/209722" },
       { title: "미국 질병통제예방센터(CDC) · 개인 비상가방 점검", url: "https://www.cdc.gov/disability-emergency-preparedness/people-with-disabilities/build-a-kit.html" },
     ],
     sections: [
@@ -185,12 +187,13 @@ export const guides = {
       ],
       [
         "예비 건전지는 어떻게 나눠 담을까요?",
-        "건전지를 낱개로 동전이나 열쇠와 같은 주머니에 넣으면 금속이 양쪽 단자에 닿을 수 있어요. 원래 포장이나 전용 케이스에 넣고 서늘하고 건조한 곳에 둬요.",
-        "갈아 끼울 때는 제품의 방향 표시를 보고 새것과 쓰던 것, 서로 다른 종류를 섞지 마세요. 액이 새거나 손상된 전지는 쓰지 말고, 충전용이라고 표시된 전지만 충전해요.",
+        "한국소비자원은 건전지의 양 끝이 서로 연결되지 않도록 안내해요. 예비 건전지는 동전이나 열쇠와 분리해 원래 포장이나 전용 케이스에 넣어요.",
+        "건전지를 갈 때는 손전등 안의 +와 − 표시에 방향을 맞춰요. 새 건전지와 쓰던 건전지, 종류가 다른 건전지는 섞지 않아요. 액이 새거나 손상된 건전지는 쓰지 말고, 일회용 건전지는 충전하지 마세요.",
       ],
     ],
   },
   'guide-07': {
+    relatedIds: ['K-008', 'guide-01'],
     icon: 'cloud-rain', ogImage: null,
     visuals: [
       { type: 'facts', title: '우비를 고르고 넣는 법', rows: [
@@ -200,7 +203,7 @@ export const guides = {
       ] },
       { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     title: '생존가방에 넣을 우비, 어떤 크기를 골라야 할까요?',
     intro: ['우비(우의)를 입으면 비가 와도 두 손을 쓸 수 있어요.', '팔을 뻗고 걸어 보면서 밑단과 모자가 걸리지 않는지 봐요.', '생존가방 위쪽에 넣고, 쓴 뒤에는 말려서 다시 넣어요.'],
     checks: ['함께 이동할 사람마다 몸에 맞는 우비를 골라요.', '걸을 때 밑단이 발에 걸리지 않고 후드가 시야를 가리지 않는지 봐요.', '찢어진 곳과 여밈을 확인한 뒤 꺼내기 쉬운 칸에 넣어요.'],
@@ -234,7 +237,7 @@ export const guides = {
     ],
   },
   'K-008': {
-    summaryInGlance: true,
+    detailSummary: '가족끼리 정한 길도 재난 때는 막힐 수 있어요. 평소에는 다른 길까지 정해 두고, 떠나는 날에는 재난문자에 나온 통제 구간부터 확인해요.',
     icon: 'route', ogImage: null,
     visuals: [
       { type: 'steps', title: '대피 전에 가족과 정해요', rows: [
@@ -250,7 +253,7 @@ export const guides = {
       { type: 'checklist', title: '대피 계획 확인표', rows: [{ check: 0 }, { check: 1 }, { check: 2 }, { check: 3 }] },
     ],
     title: '대피해야 할 때 가족은 어디로, 어떤 길로 갈까요?',
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     intro: ['집 근처에서 가족이 만날 곳과 그곳까지 갈 길을 정해요.', '평소 다니는 길이 막혔을 때 쓸 다른 길도 찾아봐요.', '실제 대피할 때는 그날 우리 지역의 재난 안내를 따라요.'],
     checks: ['재난문자와 지역 방송을 어디서 확인할지 정해요.', '만날 곳, 가는 길, 다른 길을 한 장에 적어요.', '아이와 이동이 어려운 가족, 반려동물을 누가 도울지 정해요.', '서로 떨어졌을 때 소식을 전할 사람과 방법을 적어요.'],
     sourceCheckedAt: '2026-12-05',
@@ -278,7 +281,8 @@ export const guides = {
     ],
   },
   'guide-01': {
-    summaryInGlance: true,
+    detailSummary: '파우치를 고를 때는 실제로 챙길 종이를 넣어 봐요. 종이 모서리가 걸려 입구가 벌어지면 물이 들어올 수 있어요.',
+    relatedIds: ['guide-02', 'guide-05'],
     icon: 'file-text', ogImage: null,
     visuals: [
       { type: 'facts', title: '서류 파우치에 넣기 전', rows: [
@@ -289,7 +293,7 @@ export const guides = {
       { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
     title: '생존가방 속 서류, 비에 젖지 않게 어떻게 넣을까요?',
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     intro: ['챙길 서류 사본과 종이 연락처를 먼저 골라요.', '종이를 넣고 입구가 끝까지 닫히는 파우치를 써요.', '물병이나 젖은 우의와 다른 칸에 넣어요.'],
     checks: ['빈 종이를 넣어 입구가 잘 닫히는지 봐요.', '모서리가 찢어졌는지, 잠금 부분이 벌어졌는지 살펴봐요.', '개인정보가 보이면 불투명한 봉투에 한 번 더 넣어요.'],
     sourceCheckedAt: '2026-12-05',
@@ -316,7 +320,8 @@ export const guides = {
     ],
   },
   'guide-02': {
-    summaryInGlance: true,
+    detailSummary: '먼저 사본을 어디에 쓸지 정해요. 분실한 증명서의 정보를 찾아보는 용도와 기관에 신분을 증명하는 용도는 달라요.',
+    relatedIds: ['guide-01', 'guide-05'],
     icon: 'id-card', ogImage: null,
     visuals: [
       { type: 'facts', title: '신분증 사본을 챙길 때', rows: [
@@ -327,7 +332,7 @@ export const guides = {
       { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
     title: '신분증을 잃어버리면 사본은 어디에 도움이 될까요?',
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     intro: ['신분증 사본은 잃어버린 증명서의 정보를 확인할 때 쓸 수 있어요.', '제출할 때 사본을 받아 주는지는 해당 기관에 먼저 물어요.', '생존가방에는 꼭 필요한 사본만 넣고 겉에서 보이지 않게 해요.'],
     checks: ['사본을 어디에 쓸지 정해요.', '참고용 사본은 필요 없는 번호를 가리고 글씨가 읽히는지 봐요.', '불투명한 봉투에 넣고 신분증이 바뀌면 사본도 바꿔요.'],
     sourceCheckedAt: '2026-12-05',
@@ -365,7 +370,7 @@ export const guides = {
       { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
     title: '휴대폰이 꺼졌을 때, 종이 연락처에 무엇을 적을까요?',
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     intro: ['가족과 보호자의 전화번호를 종이에 적어요.', '전화가 안 될 때 소식을 남길 사람과 만날 곳도 적어요.', '가족이 알아볼 크기로 쓰고 생존가방 안쪽에 넣어요.'],
     checks: ['메모의 전화번호가 지금도 맞는지 확인해요.', '먼저 연락할 사람과 다음 사람을 가족과 정해요.', '아이와 어르신도 이름과 번호를 읽을 수 있는지 봐요.'],
     sourceCheckedAt: '2026-12-05',
@@ -393,6 +398,7 @@ export const guides = {
     ],
   },
   'guide-04': {
+    relatedIds: ['guide-01', 'K-008'],
     icon: 'banknote', ogImage: null,
     visuals: [
       { type: 'facts', title: '예비 현금을 챙길 때', rows: [
@@ -403,8 +409,8 @@ export const guides = {
       { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
     title: '재난 때 카드가 안 되면 쓸 현금, 어떻게 챙길까요?',
-    modified: '2026-12-05',
-    intro: ['정전이나 통신 장애로 카드와 현금인출기를 못 쓸 수 있어요.', '이동하며 살 물건을 생각해 작은 단위의 지폐를 섞어요.', '우리 집 예산 안에서 정한 금액을 닫히는 봉투에 넣어요.'],
+    modified: '2026-12-07',
+    intro: ['정전이나 통신 장애로 카드와 현금 인출기를 못 쓸 수 있어요.', '이동하며 살 물건을 생각해 작은 단위의 지폐를 섞어요.', '우리 집 예산 안에서 정한 금액을 닫히는 봉투에 넣어요.'],
     checks: ['이동 중 꼭 필요한 지출을 적어요.', '쓸 곳에 맞는 지폐와 필요한 만큼의 동전을 골라요.', '돈이 젖지 않았는지 확인하고 쓴 돈은 다시 채워요.'],
     sourceCheckedAt: '2026-12-05',
     sources: [
@@ -414,7 +420,7 @@ export const guides = {
     sections: [
       [
         "카드가 멈추면 현금으로 무엇을 살까요?",
-        "정전이나 통신 장애가 생기면 현금인출기에서 돈을 뽑거나 카드로 결제하기 어려울 수 있어요. 강동구청의 생존배낭 목록에는 현금과 신용카드가 함께 들어 있어요.",
+        "정전이나 통신 장애가 생기면 현금 인출기에서 돈을 뽑거나 카드로 결제하기 어려울 수 있어요. 강동구청의 생존배낭 목록에는 현금과 신용카드가 함께 들어 있어요.",
         "우리 집에서는 이동 중 사야 할 물이나 음식, 차에 넣을 연료 중 무엇이 필요한지 먼저 적어요. 평소 그 물건의 값과 가족 예산을 보고 가방에 넣을 액수를 정해요.",
       ],
       [
@@ -424,12 +430,13 @@ export const guides = {
       ],
       [
         "돈을 꺼낸 뒤에는 무엇을 확인할까요?",
-        "현금은 밖에서 보이지 않고 물이 새지 않는 안쪽 칸에 둬요. 봉투에 얼마가 남았는지 직접 세고 이동 중 꼭 필요한 비용과 비교해요. 가족의 이동수단이 바뀌었다면 예전에 정한 액수도 다시 살펴봐요.",
+        "현금은 밖에서 보이지 않고 물이 새지 않는 안쪽 칸에 둬요. 봉투에 얼마가 남았는지 직접 세고 이동 중 꼭 필요한 비용과 비교해요. 가족의 이동 수단이 바뀌었다면 예전에 정한 액수도 다시 살펴봐요.",
         "봉투 입구가 벌어졌거나 젖었으면 마른 봉투로 바꿔요. 생존가방 앱에는 현금 봉투를 물품으로 기록해 두고 목록을 점검할 때 실물을 함께 확인해요.",
       ],
     ],
   },
   'guide-05': {
+    relatedIds: ['guide-01', 'guide-02'],
     icon: 'file-text', ogImage: null,
     visuals: [
       { type: 'facts', title: '중요 서류 사본을 고를 때', rows: [
@@ -440,7 +447,7 @@ export const guides = {
       { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
     title: '집에 돌아가기 어려울 때, 어떤 서류 사본이 필요할까요?',
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     intro: ['보험사에 연락하거나 진료받을 때 찾아볼 서류를 골라요.', '계약 날짜와 처방 내용이 지금도 맞는지 살펴봐요.', '사본을 제출해야 한다면 그 기관이 받는 서류를 먼저 확인해요.'],
     checks: ['보험·집 계약·진료 중 우리 집에 필요한 서류를 골라요.', '글씨와 날짜가 잘리지 않고 읽히는지 봐요.', '서류를 종류별로 나누고 비밀번호는 따로 관리해요.'],
     sourceCheckedAt: '2026-12-05',
@@ -468,7 +475,7 @@ export const guides = {
     ],
   },
   'guide-06': {
-    summaryInGlance: true,
+    detailSummary: '먼저 여분 열쇠로 집이나 차가 실제로 열리는지 확인해요. 보관할 때는 가방을 잃어버려도 열쇠만 보고 집을 찾을 수 없게 해요.',
     icon: 'key-round', ogImage: null,
     visuals: [
       { type: 'facts', title: '여분 열쇠를 챙길 때', rows: [
@@ -479,7 +486,7 @@ export const guides = {
       { type: 'checklist', title: '가방에 넣기 전 확인', rows: [{ check: 0 }, { check: 1 }, { check: 2 }] },
     ],
     title: '집이나 차의 여분 열쇠, 어디에 두고 어떻게 확인할까요?',
-    modified: '2026-12-05',
+    modified: '2026-12-07',
     intro: ['집과 차에 실제로 맞는 여분 열쇠만 골라요.', '주소를 적지 않고 닫히는 안쪽 주머니에 넣어요.', '생존가방까지 잃어버렸을 때 연락할 사람도 정해요.'],
     checks: ['이사하거나 자물쇠를 바꾼 뒤 열쇠가 맞는지 봐요.', '전자키는 제품 설명서에서 등록 상태와 비상 사용법을 확인해요.', '열쇠가 빠지지 않게 고정하고 보관할 곳을 가족과 정해요.'],
     sourceCheckedAt: '2026-12-05',

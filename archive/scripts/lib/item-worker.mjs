@@ -94,7 +94,17 @@ export function verifyBriefs(briefs) {
       const count = section.blocks.map(block => block.text).join(' ').trim().split(/(?<=[.!?])\s+/u).length
       assert(count >= 3 && count <= 5, '소제목별 3~5문장 ' + section.heading)
     }
-    assert(b.related.length && b.related.every(url => /^\/knowledge\/[a-z0-9/-]+\/$/.test(url) && url!==hrefFor(b)), 'related articles')
+    checkCopy(b.caption)
+    checkCopy(b.glance_title)
+    assert(!/[\r\n]/.test(b.caption + b.glance_title) && !['먼저 볼 내용','한눈에 보기','핵심 요약'].includes(b.glance_title.trim()), '목록 부제·주제형 카드 제목')
+    assert(b.icon === CATALOG.find(item => item.id === b.id).icon, '목록 전용 아이콘')
+    assert(b.checks.every(line => line.endsWith('요.') && !/세요[.!?]|[?？]/.test(line)), '확인표는 서술형 해요체')
+    const paragraphs = b.sections.flatMap(section => section.blocks.map(block => block.text))
+    for (const line of paragraphs) {
+      assert(line.split(/(?<=[.!?])\s+/).every(sentence => !/세요[.!?]$/.test(sentence) || b.evidence.some(e => e.claim === line)), '일반 설명은 해요체, 직접 경고는 근거 연결')
+    }
+    assert(paragraphs.some(line => line.includes('생존가방 앱')), '본문 생존가방 앱 링크')
+    assert(b.related.length >= 2 && b.related.length <= 3 && new Set(b.related).size === b.related.length && b.related.every(url => /^\/knowledge\/[a-z0-9/-]+\/$/.test(url) && url!==hrefFor(b)), 'related articles')
     assert(b.sources.length && b.sources.every(s => {
       const u = new URL(safeLink(s.url))
       return !u.port && !u.searchParams.has('view') && /(?:^|\.)(?:go\.kr|gov|redcross\.org)$/.test(u.hostname) && s.title && s.note && s.checked_at===b.source_checked_at
@@ -104,6 +114,8 @@ export function verifyBriefs(briefs) {
     assert(ids.size===b.sources.length, 'duplicate source')
     const text = textOf(b), body=text.slice(1).join(' ')
     assert(b.evidence?.length && b.evidence.every(e => ids.has(e.source_id) && e.quote?.trim() && text.includes(e.claim)), '원문 대조')
+    assert(b.sources.every(source => b.evidence.some(e => e.source_id === source.id && paragraphs.includes(e.claim))), '본문에서 쓰지 않은 출처')
+    assert(b.sources.every(source => /[가-힣]/.test(source.title.split('·').at(-1))), '출처 제목 한국어 표기')
     for (const line of text) {
       checkCopy(line)
       checkNumbers(line, b.evidence.filter(e => e.claim === line))
@@ -150,11 +162,12 @@ export function buildItems() {
     const waiting=pending.has(b.id)
     const day=waiting?undefined:publishedDay(ref, folder+'/'+b.id+'.json')
     const manuscriptSha = waiting ? git('log','-1','--format=%H','HEAD','--',folder+'/'+b.id+'.json') : undefined
-    const entry={...b, manuscriptSha, readability:waiting ? reviewLabel(b) : undefined, href:hrefFor(b), published_at:day, updated_at:day, category:'bag', waiting,
+    if (b.updated_at !== undefined) assert(day && date(b.updated_at) && b.updated_at >= day, '공개 후 수정일 ' + b.id)
+    const entry={...b, manuscriptSha, readability:waiting ? reviewLabel(b) : undefined, href:hrefFor(b), published_at:day, updated_at:day && (b.updated_at || day), category:'bag', waiting,
       article:{sources:b.sources,internal:b.related.map(url=>({url}))}}
-    entry.guide={title:b.title, intro:[b.summary], checks:b.checks, sections:b.sections.map(s=>[s.heading,...s.blocks.map(k=>k.text)]),
-      sourceCheckedAt:b.source_checked_at, summaryInGlance:false, visuals:[
-        {type:'facts',title:'먼저 볼 내용',rows:b.summary_cards.map(({title,text},i)=>({icon:['note','bag','calendar'][i],label:title,text}))},
+    entry.guide={icon:b.icon, title:b.title, intro:[b.summary], checks:b.checks, sections:b.sections.map(s=>[s.heading,...s.blocks.map(k=>k.text)]),
+      sourceCheckedAt:b.source_checked_at, visuals:[
+        {type:'facts',title:b.glance_title,rows:b.summary_cards.map(({title,text},i)=>({icon:['note','bag','calendar'][i],label:title,text}))},
         {type:'checklist',title:'가방에 넣기 전 확인',rows:b.checks.map((_,check)=>({check}))},
       ]}
     return entry

@@ -8,6 +8,7 @@ import { retired, gonePage } from '../web/lib/retired-knowledge.mjs'
 import { isHouseholdBrief, publicBriefs } from './lib/knowledge-public.mjs'
 import { approvedBagArticles } from './lib/bag-item-publication.mjs'
 import { esc } from './lib/bag-item-article.mjs'
+import { icon as bagIcon } from '../web/public/bag-lab/picker-icons.mjs'
 import { CATALOG } from '../web/public/bag-lab/catalog.mjs'
 
 import { writeIcons, writeShareImages } from '../web/lib/brand-images.mjs'
@@ -57,6 +58,7 @@ for (const entry of all) {
     entry.updated_at = guide.modified || entry.updated_at
     entry.source_checked_at = guide.sourceCheckedAt || entry.source_checked_at
   }
+  entry.caption ??= captions[entry.id]
   entry.published_at = date(entry.published_at || entry.publishedAt)
   entry.updated_at = date(entry.updated_at) || entry.published_at
 }
@@ -84,7 +86,7 @@ if (queue.entries.length) {
 }
 await writeIcons(dist)
 await writeShareImages(dist, all, CATEGORIES)
-const iconNames = new Set(['file-text', ...all.map(entry => entry.icon || 'file-text')])
+const iconNames = new Set(['file-text', ...all.filter(entry => !entry.guide).map(entry => entry.icon || 'file-text')])
 const icons = Object.fromEntries(await Promise.all([...iconNames].map(async name => {
   const svg = await readFile(new URL(`./lib/topic-icons/${name}.svg`, import.meta.url), 'utf8')
   return [name, svg.slice(svg.indexOf('<svg')).replace('<svg', '<svg aria-hidden="true" focusable="false"').replace('class="lucide ', 'class="glyph ')]
@@ -152,7 +154,7 @@ ${siteIcons}${path === bagIntro ? appMeta : shareMeta(imagesByPath.get(path) || 
 const searchBox = `<form class="site-search" action="/search/" role="search"><label for="site-query">사이트 검색</label>
 <div class="search-controls"><span class="money-shell"><input id="site-query" name="q" type="search" placeholder="예: 정전, 우비, 비상용품 점검" required></span><button class="btn primary">검색</button></div></form>`
 const heading = (id, title, href, label) => `<div class="section-title"><h2 id="${id}">${title}</h2>${href ? titleLink(href, label) : ''}</div>`
-const row = entry => `<li><a class="article-row" href="${esc(entry.href)}">${icons[entry.icon || 'file-text']}<span><strong>${esc(entry.title)}</strong><small>${esc(captions[entry.id] || '')}</small></span><span aria-hidden="true">›</span></a></li>`
+const row = entry => `<li><a class="article-row" href="${esc(entry.href)}">${entry.guide ? bagIcon(entry.icon).replace('<svg ', '<svg class="glyph" ') : icons[entry.icon || 'file-text']}<span><strong>${esc(entry.title)}</strong><small>${esc(entry.caption || '')}</small></span><span aria-hidden="true">›</span></a></li>`
 const rowList = entries => `<ul class="articles">${entries.map(row).join('')}</ul>`
 const chips = homeTopics.flatMap(topic => {
   const entry = all.find(article => topic.article ? article.id === topic.article : article.category === topic.category)
@@ -230,11 +232,15 @@ function articleDates(sourceCheckedAt, modified) {
 }
 
 const bagReturn = '<a class="btn outline" hidden data-bag-return href="/bag-lab/alpha.html">← 내 생존가방으로</a>';
-const backToTop = '<a class="back-to-top" href="#static-site" aria-label="맨 위로 이동">↑ 위로</a>';
+const backToTop = '<a class="back-to-top" href="#top" aria-label="맨 위로 이동">↑ 위로</a>';
 const linkBagApp = text => esc(text).replaceAll('생존가방 앱', `<a href="${bagApp}">생존가방 앱</a>`);
 const linksByPath = new Map(all.map(entry => [entry.href, entry]))
 function relatedEntries(entry) {
-  if (entry.article) return entry.article.internal.map(link => linksByPath.get(link.url)).filter(Boolean)
+  if (entry.article) {
+    const linked = entry.article.internal.map(link => linksByPath.get(link.url))
+    const extra = (guides[entry.id]?.relatedIds || []).map(id => all.find(other => other.id === id))
+    return [...new Set([...linked, ...extra])].filter(other => other && !other.waiting && other !== entry)
+  }
   const ids = [...new Set([...(entry.related_brief_ids || []), ...general.map(other => other.id)])]
   return ids.map(id => general.find(other => other.id === id))
     .filter(other => other && other.id !== entry.id && other.category === entry.category)
@@ -251,15 +257,18 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
   const recordLink = entry.article && !checklistInGlance
     ? `<a class="btn primary glance-record" href="${bagApp}?add=${entry.id}">생존가방에 기록하기</a>` : ''
   const sources = guide.sources || (entry.sources || entry.article.sources).filter(source => !sourceIds || sourceIds.includes(source.id))
-  const sourceScope = entry.guide ? (entry.published_at ? '<p>처음 공개일 · <time datetime="'+entry.published_at+'">'+entry.published_at+'</time></p>' : '<p>승인 대기 중인 원고예요.</p>') : entry.article ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
+  const publication = entry.published_at
+    ? `<p>처음 공개일 · <time datetime="${entry.published_at}">${entry.published_at}</time></p>`
+    : '<p>승인 대기 중인 원고예요.</p>'
+  const sourceScope = entry.article && !entry.guide ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
-${guide.summaryInGlance && glance ? '' : `<section class="summary" aria-label="세 줄 요약">${intro.map(text => `<p>${esc(text)}</p>`).join('')}</section>`}
+<section class="summary" aria-label="핵심 요약">${(guide.detailSummary ? [guide.detailSummary] : intro).map(text => `<p>${esc(text)}</p>`).join('')}</section>
 ${remainingChecks.length ? `<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${remainingChecks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul>${recordLink}</section>` : ''}
 ${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${linkBagApp(text)}</p>`).join('')}</section>`).join('')}
 ${entry.id === 'K-002' ? `<p class="actions"><a class="btn outline" href="${bagApp}">생존가방에 기록하기</a></p>` : ''}
 ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
-${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
+${publication}${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${editorCredit(entry)}${related(relatedEntries(entry))}</article>`
   await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
     description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : '',
@@ -377,7 +386,7 @@ const searchIndex = [
   { href: bagIntro, title: '생존가방 준비하기', aliases: ['체크리스트', '생존가방 준비물', '생존가방 체크리스트'] },
   ...all.map(entry => ({
     href: entry.href, title: entry.title,
-    summary: entry.summary, caption: captions[entry.id],
+    summary: entry.summary, caption: entry.caption,
     aliases: [...new Set([entry.previousTitle, ...(aliases[entry.id] || []), ...(entry.id === 'K-003' ? ['가족 비상연락망', '비상연락망'] :
         names[entry.id] ? [names[entry.id]] : [])].filter(Boolean))],
   })),

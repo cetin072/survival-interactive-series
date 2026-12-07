@@ -6,7 +6,7 @@ import {checkReadabilityEdit} from './item-readability.mjs'
 const draft = JSON.parse(readFileSync(new URL('../../../knowledge/item-briefs/guide-45.json', import.meta.url)))
 test('확인표 문장을 쉽게 고칠 수 있다', () => {
   const copy = structuredClone(draft)
-  copy.checks[2] = '동전과 열쇠가 없는 칸에 따로 넣었나요?'
+  copy.checks[2] = '동전이나 열쇠와 나눠서 눌리지 않는 칸에 둬요.'
   checkReadabilityEdit(draft, copy)
 })
 test('날짜·출처·근거·수치 조건과 카드 및 확인표 구조를 지킨다', () => {
@@ -28,7 +28,7 @@ test('날짜·출처·근거·수치 조건과 카드 및 확인표 구조를 �
 import { readingDigest, validateReview } from './item-readability.mjs'
 test('첫 독해 기록과 실제 수정 문장이 일치해야 한다', () => {
   const before = draft.checks[2]
-  const after = '동전과 열쇠가 없는 칸에 따로 넣었나요?'
+  const after = '동전이나 열쇠와 나눠서 눌리지 않는 칸에 둬요.'
   const copy = structuredClone(draft)
   copy.checks[2] = after
   const first = {five_second_test:'안전하게 보관할 칸을 골라요.',issues:[{where:'확인표 3',original:before,problem:'한 번에 읽기 어려워요.'}],unknown_terms:[]}
