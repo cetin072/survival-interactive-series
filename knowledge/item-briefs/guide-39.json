@@ -1,0 +1,215 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-39",
+  "add": "guide-39",
+  "slug": "winter-blanket-dry-pack",
+  "title": "겨울 생존가방 담요는 젖지 않게 어떻게 챙길까요?",
+  "summary": "겨울용 담요는 완전히 마른 상태로 밀폐 비닐봉투에 넣어요. 가족 수에 맞는 수량과 몸을 감쌀 수 있는 크기를 확인해요. 봉투가 찢어지거나 안쪽이 젖지 않았는지도 다시 살펴요.",
+  "summary_cards": [
+    {
+      "title": "가족 수와 담요 종류",
+      "text": "가족 모두가 쓸 수량을 챙기고 일반 담요와 은박담요 중 용도에 맞게 골라요.",
+      "evidence_ids": [
+        "redcross-family-blankets",
+        "gangdong-foil-blanket"
+      ]
+    },
+    {
+      "title": "마른 담요 포장",
+      "text": "완전히 마른 담요를 밀폐 비닐봉투에 넣어 물과 젖은 물건에서 분리해요.",
+      "evidence_ids": [
+        "utah-plastic-bag",
+        "kdca-dry-warmth"
+      ]
+    },
+    {
+      "title": "겨울 전 상태 점검",
+      "text": "봉투의 찢어진 곳과 안쪽 습기를 보고 다음 점검일도 정해요.",
+      "evidence_ids": [
+        "utah-twice-year"
+      ]
+    }
+  ],
+  "checks": [
+    "담요를 펴서 몸을 충분히 감쌀 수 있는지 확인해요.",
+    "완전히 마른 담요를 밀폐 비닐봉투에 넣어요.",
+    "생존가방 앱에 담요 수량과 다음 점검일을 적어요."
+  ],
+  "sections": [
+    {
+      "heading": "겨울에는 어떤 담요를 챙길까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "겨울에는 가족 모두에게 맞는 따뜻한 옷과 담요를 충분히 준비해요."
+        },
+        {
+          "type": "prose",
+          "text": "일반 담요는 몸을 감쌀 수 있는지 직접 펴서 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "가방 부피를 줄여야 한다면 강동구가 안내한 은박담요도 선택지예요."
+        },
+        {
+          "type": "prose",
+          "text": "담요 종류와 상관없이 젖은 상태로는 넣지 않아요."
+        }
+      ]
+    },
+    {
+      "heading": "담요를 젖지 않게 어떻게 넣을까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "담요를 완전히 말린 뒤 접어요."
+        },
+        {
+          "type": "prose",
+          "text": "담요가 물에 젖지 않도록 밀폐 비닐봉투에 넣어요."
+        },
+        {
+          "type": "prose",
+          "text": "봉투 입구를 닫고 눌러 보며 찢어진 곳이 없는지 살펴요."
+        },
+        {
+          "type": "prose",
+          "text": "젖은 우의나 수건은 담요와 같은 봉투에 넣지 않아요."
+        }
+      ]
+    },
+    {
+      "heading": "한파 때 담요는 어떻게 써야 할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "한랭질환이 의심되면 따뜻한 장소로 옮기고 젖은 옷을 벗긴 뒤 담요나 옷으로 보온해요."
+        },
+        {
+          "type": "prose",
+          "text": "이 조치는 의료진의 진찰을 대신하지 않아요."
+        },
+        {
+          "type": "prose",
+          "text": "심한 한기, 기억상실, 방향감각 상실, 불분명한 발음, 심한 피로가 보이면 바로 병원으로 가요."
+        },
+        {
+          "type": "prose",
+          "text": "난방을 할 때는 텐트 같은 내부 공간에서 화로를 사용하지 마세요."
+        }
+      ]
+    },
+    {
+      "heading": "겨울 전에는 무엇을 다시 볼까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "유타주 비상관리국은 비상용품 가방을 한 해 두 번 점검하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "이는 국내 의무 주기가 아니므로 가족이 기억할 점검일을 직접 정해요."
+        },
+        {
+          "type": "prose",
+          "text": "봉투가 찢어졌거나 안쪽이 젖었으면 담요를 말리고 새 봉투에 넣어요."
+        },
+        {
+          "type": "prose",
+          "text": "생존가방 앱에 담요 수량과 다음 점검일을 적으면, 날짜가 다가올 때 점검 목록에서 다시 볼 수 있어요."
+        }
+      ]
+    }
+  ],
+  "drafted_at": "2026-12-08",
+  "source_checked_at": "2026-12-08",
+  "sources": [
+    {
+      "id": "gangdong-survival-bag",
+      "title": "서울특별시 강동구 · 생존배낭 비상용품 체크리스트",
+      "url": "https://www.gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002",
+      "note": "담요와 은박담요를 생존배낭 생활용품으로 소개하고, 은박담요가 부피와 무게를 줄이는 선택지임을 확인했어요.",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "kdca-cold-health",
+      "title": "질병관리청 · 혹한기 한랭질환 예방 건강수칙",
+      "url": "https://www.kdca.go.kr/bbs/chungcheong/141/305154/download.do#page=12",
+      "note": "한랭질환이 의심될 때 따뜻한 장소로 옮기고 젖은 옷을 벗긴 뒤 담요나 옷으로 보온하는 순서를 확인했어요.",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "mois-cold-wave",
+      "title": "행정안전부 국민안전24 · 한파 국민행동요령",
+      "url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=coldWave&menuSn=4",
+      "note": "저체온증 의심 증상과 병원 방문 기준, 텐트 같은 내부 공간의 화로 사용 금지를 확인했어요.",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "utah-kit-checklist",
+      "title": "미국 유타주 비상관리국 · 재난용품 키트 점검표",
+      "url": "https://dem.utah.gov/resource/disaster-supply-kit-checklist/",
+      "note": "물에 손상되기 쉬운 물품의 비닐봉투 보관, 연 2회 점검, 비상용 반사 담요와 일반 담요 준비를 확인했어요.",
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "redcross-winter-storm",
+      "title": "미국 적십자 · 겨울폭풍 대비와 안전",
+      "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm.html?lv=true",
+      "note": "가족 모두를 위한 따뜻한 옷과 담요를 준비하고, 젖은 옷을 벗긴 뒤 몸을 천천히 덥히는 안내를 확인했어요.",
+      "checked_at": "2026-12-08"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "redcross-family-blankets",
+      "source_id": "redcross-winter-storm",
+      "claim": "겨울에는 가족 모두에게 맞는 따뜻한 옷과 담요를 충분히 준비해요.",
+      "quote": "Ensure you have enough warm clothing, such as hats, mittens, and blankets, for everyone in your household."
+    },
+    {
+      "id": "gangdong-foil-blanket",
+      "source_id": "gangdong-survival-bag",
+      "claim": "가방 부피를 줄여야 한다면 강동구가 안내한 은박담요도 선택지예요.",
+      "quote": "대피소 생활에 필요한 최소한의 물품으로 침낭대신 은박담요를 활용하면 부피와 무게를 줄일 수 있습니다."
+    },
+    {
+      "id": "utah-plastic-bag",
+      "source_id": "utah-kit-checklist",
+      "claim": "담요가 물에 젖지 않도록 밀폐 비닐봉투에 넣어요.",
+      "quote": "Items susceptible to water damage should be in plastic bags"
+    },
+    {
+      "id": "kdca-dry-warmth",
+      "source_id": "kdca-cold-health",
+      "claim": "한랭질환이 의심되면 따뜻한 장소로 옮기고 젖은 옷을 벗긴 뒤 담요나 옷으로 보온해요.",
+      "quote": "1. 따뜻한 장소 이동 2. 젖은 옷 벗기 3. 담요나 옷으로 보온 4. 가능하면 의사 진찰"
+    },
+    {
+      "id": "mois-hypothermia-symptoms",
+      "source_id": "mois-cold-wave",
+      "claim": "심한 한기, 기억상실, 방향감각 상실, 불분명한 발음, 심한 피로가 보이면 바로 병원으로 가요.",
+      "quote": "심한 한기, 기억상실, 방향감각 상실, 불분명한 발음, 심한 피로 등을 느낄 때는 저체온 증세를 의심하고 바로 병원으로 가야 합니다."
+    },
+    {
+      "id": "mois-no-brazier",
+      "source_id": "mois-cold-wave",
+      "claim": "난방을 할 때는 텐트 같은 내부 공간에서 화로를 사용하지 마세요.",
+      "quote": "겨울철 질식 사고예방을 위해 텐트 등 내부공간에서 화로 사용 금지"
+    },
+    {
+      "id": "utah-twice-year",
+      "source_id": "utah-kit-checklist",
+      "claim": "유타주 비상관리국은 비상용품 가방을 한 해 두 번 점검하라고 안내해요.",
+      "quote": "Check the kit twice a year and replace items that have expired or don’t work"
+    }
+  ],
+  "related": [
+    "/knowledge/bag/raincoat/",
+    "/knowledge/bag/waterproof-document-pouch/"
+  ],
+  "icon": "bed-single",
+  "caption": "마른 담요를 밀폐 봉투에 넣어 겨울 전 확인해요.",
+  "glance_title": "겨울 담요의 수량·건조·포장 점검"
+}
