@@ -117,12 +117,53 @@ function mainNav(path) {
 ${navSections.map(link).join('')}</nav></div></header>`
 }
 const footer = `<footer class="site-footer"><div class="shell">
-${titleLink(bagIntro, '생존가방 안내')}${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
+${titleLink(bagIntro, '생존가방 안내')}${titleLink(contactCard, '가족 비상연락 카드')}${titleLink('/about/', '소개')}${titleLink('/privacy/', '개인정보처리방침')}${titleLink('/contact/', '문의')}${titleLink('/updates/', '업데이트 기록')}</div></footer>`
 const css = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/barodaebi/fonts/ui-text-v1.woff2">' + ['typography', 'theme', 'site-template-v1', 'site'].map(name =>
   `<link rel="stylesheet" data-static-style href="/barodaebi/${name}.css">`).join('')
 const schema = value => `<script type="application/ld+json">${JSON.stringify(value).replaceAll('<', '\\u003c')}</script>`
 const asSchema = node => schema({ '@context': 'https://schema.org', ...node })
 const webPage = (path, name, description) => asSchema({ '@type': 'WebPage', url: BASE_URL + path, name, description, inLanguage: 'ko' })
+const collectionSchema = (path, name, description, entries) => asSchema({
+  '@type': 'CollectionPage', url: BASE_URL + path, name, description, inLanguage: 'ko',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: entries.map((entry, index) => ({
+      '@type': 'ListItem', position: index + 1, name: entry.title, url: BASE_URL + entry.href,
+    })),
+  },
+})
+const webAppSchema = (path, name, description) => asSchema({
+  '@type': 'WebApplication', name, url: BASE_URL + path, description, inLanguage: 'ko',
+  applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, publisher,
+})
+const stripTags = html => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+function faqSchema(html) {
+  const items = [...html.matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>\s*<\/details>/g)]
+    .map(([, q, a]) => ({
+      '@type': 'Question', name: stripTags(q),
+      acceptedAnswer: { '@type': 'Answer', text: stripTags(a) },
+    }))
+  return items.length ? asSchema({ '@type': 'FAQPage', mainEntity: items }) : ''
+}
+const seoTitles = {
+  '/knowledge/apartment-power-outage-scope-check/': '아파트 정전 대처 방법: 우리 집만 불이 꺼졌는지 확인 순서',
+  '/knowledge/evacuation-decision-planning/': '재난 대피 계획 세우기: 가족 대피 장소와 이동 경로 정하기',
+  '/knowledge/emergency-supplies-inventory/': '비상용품 목록 작성법: 집·생존가방 재고와 점검일 기록',
+  '/knowledge/family-emergency-contact-plan/': '가족 비상연락망 만들기: 연락 두절 시 만날 곳 정하기',
+  '/knowledge/bag/waterproof-document-pouch/': '생존가방 방수 서류 파우치: 비상 서류 젖지 않게 보관법',
+  '/knowledge/bag/identity-card-copy/': '비상용 신분증 사본 준비: 분실 대비 보관과 활용 방법',
+  '/knowledge/bag/family-emergency-contact-note/': '종이 비상연락처 작성법: 휴대폰 꺼졌을 때 적을 항목',
+  '/knowledge/bag/small-denomination-cash/': '생존가방 비상 현금 준비: 소액권 구성과 보관 방법',
+  '/knowledge/bag/important-document-copies/': '생존가방 필수 서류 사본 목록: 대피 시 챙길 중요 서류',
+  '/knowledge/bag/spare-keys/': '비상용 여분 열쇠 보관법: 집·차 열쇠 위치와 점검 방법',
+  '/knowledge/bag/raincoat/': '생존가방 우비 고르기: 배낭 위에도 입는 크기와 보관법',
+  '/knowledge/bag/flashlight/': '정전 대비 손전등 추천 기준: 밝기·건전지 선택과 보관 위치',
+  '/knowledge/bag/bottled-water/': '생존가방 비상 생수 준비: 보관 장소와 유통기한 교체 주기',
+  '/knowledge/bag/portable-radio-check/': '비상용 휴대용 라디오 점검법: 집에서 수신·건전지 시험하기',
+  '/knowledge/bag/power-bank-safety-check/': '생존가방 보조배터리 점검법: 충전량 확인과 안전한 보관 위치',
+}
+const articleHeadTitle = entry => seoTitles[entry.href] ? `${seoTitles[entry.href]} | ${SITE_NAME}` : undefined
 const robots = index => (index ? 'index,follow' : 'noindex,follow') + ',max-image-preview:large'
 function unlinkArchive(html) {
   return html.replace(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (link, href, label) => {
@@ -136,9 +177,9 @@ function unlinkArchive(html) {
     return label === '원문 출처 보기 ↗' ? '' : label
   })
 }
-function page({ path, title, description, body, category = 'life', structured = '', extra = '', index = true, klass = '' }) {
+function page({ path, title, headTitle, description, body, category = 'life', structured = '', extra = '', index = true, klass = '' }) {
   const canonical = BASE_URL + path
-  const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`
+  const fullTitle = headTitle || (title === SITE_NAME ? title : `${title} | ${SITE_NAME}`)
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${THEME['brand-strong']}">
 <title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}">
@@ -174,7 +215,9 @@ const verification = [['msvalidate.01', config.BING_SITE_VERIFICATION], ['google
 const website = { '@type': 'WebSite', '@id': BASE_URL + '/#website', name: SITE_NAME, url: BASE_URL + '/',
   inLanguage: 'ko', publisher: { '@id': publisher['@id'] } }
 const feedLink = '<link rel="alternate" type="application/rss+xml" title="바로대비 RSS" href="/rss.xml">'
-await write('index.html', page({ path: '/', title: SITE_NAME, description: DESCRIPTION, klass: 'home-main',
+await write('index.html', page({ path: '/', title: SITE_NAME,
+  headTitle: `${SITE_NAME} | 생존가방 준비물 체크리스트 · 정전·재난 대처 가이드`,
+  description: DESCRIPTION, klass: 'home-main',
   structured: schema({ '@context': 'https://schema.org', '@graph': [website, publisher] }),
   extra: naverVerification + verification + feedLink + archiveEntry + buildRef + '<script type="module" defer src="/barodaebi/home-bag.mjs"></script>',
   body: `<div class="home-heading"><h1>재난, 무엇부터 준비할까요?</h1></div>
@@ -186,12 +229,20 @@ ${searchBox}<nav class="situation-chips" aria-label="상황 바로가기">${chip
 <a class="home-bag-guide" href="${bagIntro}">어떻게 쓰는지 먼저 보기</a></div></section>
 <section class="section home-life">${heading('life', '재난 대처', '/knowledge/#life', '재난 대처 전체 보기')}${rowList(general)}</section>
 <section class="section home-items">${heading('items', '비상 준비물', bagPath, '비상 준비물 전체 보기')}${rowList(items.slice(0, 6))}</section>` }))
-await write('knowledge/index.html', page({ path: '/knowledge/', title: '재난 대처', description: '정전, 대피, 가족 연락 등 상황별 재난 대처 방법을 공식 자료를 바탕으로 정리했어요.',
+const knowledgeDesc = '정전, 대피, 가족 연락 등 상황별 재난 대처 방법을 공식 자료를 바탕으로 정리했어요.'
+await write('knowledge/index.html', page({ path: '/knowledge/', title: '재난 대처',
+  headTitle: `재난 대처 방법 · 정전·대피·비상용품 가이드 | ${SITE_NAME}`,
+  description: knowledgeDesc,
+  structured: collectionSchema('/knowledge/', '재난 대처', knowledgeDesc, publicArticles),
   body: `<h1>재난 대처</h1>${searchBox}<nav class="topic-links" aria-label="주제 바로가기">${titleLink('#life', '재난 대처')}${titleLink(bagPath, '비상 준비물')}</nav>
 <section class="section">${heading('life', '재난 대처')}${rowList(general)}</section>
 <section class="section" id="knowledge-bag-items">${heading('bag-items', '비상 준비물', bagPath, '비상 준비물 전체')}${rowList(items)}</section>` }))
-await write('knowledge/bag/index.html', page({ path: bagPath, title: '비상 준비물', category: 'bag',
-  description: '생수, 손전등, 서류, 비상 현금 등 비상 준비물을 고르고 보관하고 점검하는 방법을 알아봐요.',
+const bagListDesc = '생수, 손전등, 서류, 비상 현금 등 비상 준비물을 고르고 보관하고 점검하는 방법을 알아봐요.'
+await write('knowledge/bag/index.html', page({ path: bagPath, title: '비상 준비물',
+  headTitle: `생존가방 비상 준비물 체크리스트 · 보관·점검 | ${SITE_NAME}`,
+  category: 'bag',
+  description: bagListDesc,
+  structured: collectionSchema(bagPath, '비상 준비물', bagListDesc, publicArticles.filter(entry => entry.category === 'bag')),
   body: `<h1>비상 준비물</h1>${searchBox}<div class="section">${rowList(items)}</div>` }))
 
 const breadcrumbTrail = entry => [
@@ -270,7 +321,7 @@ ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${cont
 <section id="sources"><h2>출처와 확인일</h2>${articleDates(sourceCheckedAt || entry.source_checked_at || entry.sourceCheckedAt, entry.updated_at)}
 ${publication}${sourceScope}<ul>${sources.map(source => `<li>${titleLink(sourceUrls?.[source.id] || source.url, source.title)}</li>`).join('')}</ul></section>
 ${editorCredit(entry)}${related(relatedEntries(entry))}</article>`
-  await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, category: entry.category,
+  await write(entry.href.slice(1) + 'index.html', page({ path: entry.href, title: entry.title, headTitle: articleHeadTitle(entry), category: entry.category,
     description: entry.summary, klass: 'article-shell', index: !entry.waiting, extra: glance ? '<link rel="stylesheet" href="/barodaebi/guide-visuals.css">' : '',
     structured: articleSchemas(entry),
     body: crumb(entry) + (entry.article ? bagReturn : '') + content + backToTop }))
@@ -290,7 +341,7 @@ for (const brief of general.filter(entry => !guides[entry.id])) {
   article = article.replace(/<section class="knowledge-guide-related"><h2>관련 글<\/h2>[\s\S]*?<\/section>/, '')
     .replace(/<section class="knowledge-guide-related" aria-label="창작 이야기로 이어보기">[\s\S]*?<\/section>/, '')
     .replace(/<footer class="knowledge-guide-footer"><p>([\s\S]*?)<\/p>[\s\S]*?<\/footer>/, '<p class="article-note">$1</p>')
-  await write(path, page({ path: brief.href, title: brief.title, description: brief.meta_description, category: brief.category, klass: 'article-shell',
+  await write(path, page({ path: brief.href, title: brief.title, headTitle: articleHeadTitle(brief), description: brief.meta_description, category: brief.category, klass: 'article-shell',
     structured: articleSchemas(brief),
     body: crumb(brief) +
       `<article class="reader">${visibleBagTerm(article)}${articleDates(brief.source_checked_at, brief.updated_at)}${editorCredit(brief)}${related(choices)}</article>` + backToTop }))
@@ -304,7 +355,7 @@ for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
   const content = sections.reduce((html, match) => html.replace(match[0], ''), article.content)
     .replace(/^<p><strong>[^<]+<\/strong><\/p>/, '')
   const links = relatedEntries(item)
-  await write(item.href.slice(1) + 'index.html', page({ path: item.href, title: item.title, description: item.summary,
+  await write(item.href.slice(1) + 'index.html', page({ path: item.href, title: item.title, headTitle: articleHeadTitle(item), description: item.summary,
     category: 'bag', klass: 'article-shell', structured: articleSchemas(item),
     body: `${crumb(item)}${bagReturn}<article class="reader"><h1>${esc(item.title)}</h1>${articleSummary(item.summary)}
 <section class="checklist"><h2>지금 30초 점검</h2>${visibleBagTerm(check[1])}<a class="btn primary glance-record" href="${bagApp}?add=${item.id}">생존가방에 기록하기</a></section>${visibleBagTerm(content)}
@@ -314,8 +365,12 @@ for (const item of items.filter(entry => !entry.guide && !guides[entry.id])) {
 const bagOriginal = await read('bag/index.html')
 const landing = bagOriginal.match(/<main id="main">([\s\S]*?)<\/main>/)?.[1]
 if (!landing) throw new Error('Missing bag landing content')
-await write('bag/index.html', page({ path: bagIntro, title: '생존가방 안내', category: 'bag',
-  description: '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.', klass: 'bag-guide article-shell',
+const bagDesc = '필요한 물품을 골라 수량과 점검일을 내 브라우저에 기록하세요.'
+await write('bag/index.html', page({ path: bagIntro, title: '생존가방 안내',
+  headTitle: `내 생존가방 체크리스트 기록 앱 안내 | ${SITE_NAME}`,
+  category: 'bag',
+  description: bagDesc, klass: 'bag-guide article-shell',
+  structured: webAppSchema(bagIntro, '내 생존가방', bagDesc) + faqSchema(landing),
   extra: `<link rel="stylesheet" href="/bag/bag.css"><script type="module" src="/bag-lab/pwa.mjs"></script>`,
   body: landing }))
 const bagAlpha = await read('bag-lab/alpha.html')
@@ -330,10 +385,12 @@ await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
 await rm(new URL('bag-lab/index.html', dist))
 const demoRedirect = '/bag-lab/ /bag-lab/alpha.html 301'
 const contactFile = contactCard.slice(1) + 'index.html'
+const contactDesc = '가족의 연락 순서와 만날 곳을 한 장에 적어 이미지로 저장하거나 인쇄해요.'
 await write(contactFile, (await read(contactFile)).replace('</head>', siteIcons
   + shareMeta('/barodaebi/share/site.png', '바로대비 · 바로 쓰는 재난 대비')
   + `<meta name="robots" content="${robots(true)}">`
-  + webPage(contactCard, '가족 비상연락 카드 만들기', '가족의 연락 순서와 만날 곳을 한 장에 적어 이미지로 저장하거나 인쇄해요.')
+  + webPage(contactCard, '가족 비상연락 카드 만들기', contactDesc)
+  + webAppSchema(contactCard, '가족 비상연락 카드 만들기', contactDesc)
   + '</head>'))
 await writeBagShell(new URL('bag-lab/', dist), {
   extra: ['barodaebi-theme.css', 'barodaebi-app.css', 'barodaebi-metrics.js'],
@@ -448,7 +505,7 @@ const daumPin = config.DAUM_PIN?.replace(/^#DaumWebMasterTool:/, '')
 if (daumPin && !/^[A-Za-z\d+=/_-]+:[A-Za-z\d+=/_-]+$/.test(daumPin)) throw Error('DAUM_PIN 형식 오류')
 await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`
   + (daumPin ? `\n#DaumWebMasterTool:${daumPin}\n` : ''))
-await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n${navSections.slice(0, 2).map(([href, name], index) => `## ${name}\n\n- [${name}](${BASE_URL + href})\n${publicArticles.filter(entry => entry.category === (index ? 'bag' : 'life')).map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}`).join('\n\n')}\n\n- [내 생존가방](${BASE_URL + bagApp})\n`)
+await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n${navSections.slice(0, 2).map(([href, name], index) => `## ${name}\n\n- [${name}](${BASE_URL + href})\n${publicArticles.filter(entry => entry.category === (index ? 'bag' : 'life')).map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}`).join('\n\n')}\n\n## 도구\n\n- [생존가방 안내](${BASE_URL + bagIntro})\n- [가족 비상연락 카드 만들기](${BASE_URL + contactCard})\n- [내 생존가방](${BASE_URL + bagApp})\n`)
 // The Cloudflare public site keeps operator features deferred. The existing
 // archive app and the legacy Netlify operator flows remain available in code.
 if (process.env.CF_PAGES === '1') {
@@ -492,4 +549,13 @@ if (queue.preview) {
 }
 await write('barodaebi/ads-config.js', `export const ADS_ENABLED = ${ADS_ENABLED === true};\n`)
 verifySeo({ directory: fileURLToPath(dist), origin: BASE_URL, paths })
+for (const [path, expectedTypes] of [
+  ['/knowledge/', ['CollectionPage']],
+  [bagPath, ['CollectionPage']],
+  [bagIntro, ['WebApplication', 'FAQPage']],
+  [contactCard, ['WebPage', 'WebApplication']],
+]) {
+  const types = new Set(readSeo(await read(path.slice(1) + 'index.html')).schemas.map(node => node['@type']))
+  for (const type of expectedTypes) if (!types.has(type)) throw Error(`필수 JSON-LD 누락 · ${path} · ${type}`)
+}
 console.log(JSON.stringify({ publicPaths: paths.length, general: general.length, retiredArticles: excluded.size - 1, items: items.length }))
