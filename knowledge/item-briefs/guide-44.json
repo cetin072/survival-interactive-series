@@ -8,7 +8,7 @@
   "summary": "휴대용 라디오는 전원선 없이 켜서 실제 방송을 들어 봐요. 기기에 맞는 여분 건전지는 따로 보관해요. 작동 상태와 다음 점검일도 기록해요.",
   "summary_cards": [
     {
-      "title": "전원 없이 시험",
+      "title": "건전지로 방송 듣기",
       "text": "건전지로 켜서 지역 방송이 또렷하게 들리는지 확인해요.",
       "evidence_ids": [
         "ready-radio",
@@ -33,9 +33,9 @@
     }
   ],
   "checks": [
-    "전원선 없이 켜고 지역 방송을 실제로 들었나요?",
-    "라디오에 맞는 새 건전지를 헌 건전지와 따로 챙겼나요?",
-    "건전지를 빼서 보관하고 앱에 다음 점검일을 기록했나요?"
+    "전원선을 빼고 라디오를 켜서 지역 방송을 들어요.",
+    "라디오에 맞는 새 건전지를 헌 건전지와 따로 챙겨요.",
+    "오래 보관할 때는 라디오에서 건전지를 빼요."
   ],
   "sections": [
     {
@@ -122,7 +122,7 @@
         },
         {
           "type": "prose",
-          "text": "내 생존가방에 수량과 다음 점검일을 적을 수 있어요."
+          "text": "생존가방 앱에 수량과 다음 점검일을 적을 수 있어요."
         },
         {
           "type": "prose",
@@ -150,14 +150,14 @@
     },
     {
       "id": "ready-kit-radio",
-      "title": "미국 FEMA Ready.gov · Emergency Supply List",
+      "title": "미국 연방재난관리청(FEMA) · 비상용품 목록",
       "url": "https://www.ready.gov/sites/default/files/2021-02/ready_checklist.pdf#page=2",
       "note": "건전지식이나 손잡이 충전식 라디오와 여분 건전지를 재난가방에 넣는 안내를 확인했어요.",
       "checked_at": "2026-12-07"
     },
     {
       "id": "weather-radio-check",
-      "title": "미국 국립기상청 · Floods and Flash Floods",
+      "title": "미국 국립기상청 · 홍수와 돌발홍수 대비",
       "url": "https://www.weather.gov/pbz/floods",
       "note": "건전지식 휴대용 라디오를 작동 가능한 상태로 두고 여분 건전지를 준비하는 안내를 확인했어요.",
       "checked_at": "2026-12-07"
@@ -234,5 +234,9 @@
   "related": [
     "/knowledge/bag/flashlight/",
     "/knowledge/bag/power-bank-safety-check/"
-  ]
+  ],
+  "icon": "radio",
+  "caption": "전원선 없이 방송이 들리는지 시험해요.",
+  "glance_title": "라디오를 켜 보고 건전지를 챙기는 법",
+  "updated_at": "2026-12-07"
 }
