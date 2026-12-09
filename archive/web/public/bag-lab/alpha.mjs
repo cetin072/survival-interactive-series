@@ -131,6 +131,7 @@ function quickSeed(entry,people=1){
 function quickFields(seed){
   const draft=seed??{name:'',unit:'개',target:1,category:'other'};
   const flashlight=draft.catalogId===FLASHLIGHT_CATALOG_ID;
+  const expectDate=expectsMarkedDate(draft);
   const units=['병','개','팩','장'];
   const direct=!units.includes(draft.unit);
   const nameField=field('물품 이름','name','text',draft.name,'required maxlength="80"');
@@ -142,8 +143,8 @@ function quickFields(seed){
   ${flashlight?flashlightFields():''}
   <div class="quantity-step"><button type="button" data-step="-1" aria-label="수량 줄이기">−</button>${quantity}<span id="step-unit">${esc(draft.unit)}</span><button type="button" data-step="1" aria-label="수량 늘리기">＋</button></div>
   ${seed?'':unitFields}
-  ${expiryFields(expectsMarkedDate(draft))}
-  <details id="quick-details"><summary>자세히 입력</summary><div class="form-grid">${seed?nameField+unitFields:''}<label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>
+  ${expectDate?expiryFields(true):''}
+  <details id="quick-details"><summary>자세히 입력</summary><div class="form-grid">${seed?nameField+unitFields:''}${expectDate?'':expiryFields(false)}<label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>
   ${field('목표 수량','target','number',draft.target,'required min="1" max="9999"')}
   ${field('넣은 날','packedAt','date',localToday(),dateRange)}${field('별도 점검일 (선택)','nextInspection','date','',dateRange)}
   <label class="field">표시기한 종류<select name="dateType">${options(datedTypes,'other')}</select></label></div></details></div>`;
@@ -199,7 +200,8 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     body=`<div class="form-grid">${field('물품 이름','name','text',draft.name,'required maxlength="80" autofocus')}<label class="field">분류<select name="category">${options(CATEGORIES,draft.category)}</select></label>${field('내 목표 수량','target','number',draft.target,'required min="1" max="9999" step="1"')}${field('단위','unit','text',draft.unit,'required maxlength="12"')}</div><p class="form-help">실제 생존가방 안을 확인하고 입력하세요. 아직 없는 물품은 생존가방 속 수량을 0으로 기록합니다. 같은 제품도 기한이 다르면 묶음을 나눕니다.${seed?' 추천 기본 수량은 예시일 뿐입니다. 충분한 생존 물자량이 아니므로 목표 수량을 직접 조정하세요.':''}</p><div id="batch-fields">${draft.batches.map((b,i)=>batchFields(b,i)).join('')}</div>`;
   }else if(mode==='refill'){
     title=item.name+' 채우기';submit='가방에 담기';
-    body=field('담은 수량 ('+unitLabel(item)+')','quantity','number',Math.max(1,shortage(item)),'required min="1" max="9999" step="1"')+expiryFields(expectsMarkedDate(item));
+    const expectDate=expectsMarkedDate(item);
+    body=field('담은 수량 ('+unitLabel(item)+')','quantity','number',Math.max(1,shortage(item)),'required min="1" max="9999" step="1"')+(expectDate?expiryFields(true):`<details id="refill-details"><summary>표시기한 입력 (선택)</summary><div class="form-grid">${expiryFields(false)}</div></details>`);
   }else if(mode==='take'){
     title=`${item.name} · 꺼냈어요`;submit='꺼낸 수량 반영';
     const choices=item.batches.map((b,i)=>[b,i]).filter(([b])=>b.quantity>0);
