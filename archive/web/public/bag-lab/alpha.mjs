@@ -4,14 +4,15 @@ import {registerBagPwa} from './pwa.mjs';
 import {shortage,localToday,dayDifference} from './logic.mjs';
 import {batchStatus, inspectionOverview, nextCheckSummary, checkBatch, replaceBatch} from './inspection.mjs';
 import {itemCard, unitLabel, taskRow, itemIcon, itemDetails, escapeHtml as esc} from './inventory-ui.mjs';
-import {CATEGORIES,DATE_TYPES,MAX_BACKUP_BYTES,newId,newBatch,upsertItem,removeItem,removeBatch,stockChange,backupText,parseBackup,validateBag} from './personal.mjs';
+import {CATEGORIES,DATE_TYPES,MAX_BACKUP_BYTES,MAX_LOCATION_LENGTH,newId,newBatch,upsertItem,removeItem,removeBatch,stockChange,backupText,parseBackup,validateBag} from './personal.mjs';
 import {saveBag,readBag,readPreviousBag,readRawRecord} from './storage.mjs';
-import {GROUPS,CATALOG,expectsMarkedDate,seedFor,entryStatus,catalogProgress} from './catalog.mjs';
+import {GROUPS,CATALOG,FLASHLIGHT_CATALOG_ID,expectsMarkedDate,seedFor,entryStatus,catalogProgress} from './catalog.mjs';
 import {PRESETS,previewPreset,applyPreset} from './presets.mjs';
 import {categoryTiles,itemTiles} from './category-picker.mjs';
 import {itemArticles} from './item-articles.mjs';
 import {articleLink} from './inventory-ui.mjs';
 const $=id=>document.getElementById(id);
+const flashlightEntry=CATALOG.find(entry=>entry.id===FLASHLIGHT_CATALOG_ID);
 let record=null, screen='bag', filter='all', busy=false, editBase=null, mode=null, itemId=null, activeBatchId=null, replacement=null;
 let catalogGroup='food',familyCount=1; // ephemeral guidance only; NEVER modifies recorded inventory
 let presetId=null,presetToday=null;
@@ -103,7 +104,7 @@ function draw(){
   $('needs-count').parentElement.hidden=!short.length;
   $('soon-count').parentElement.hidden=!soon.length;
   $('upcoming-list').innerHTML=tasks.slice(0,3).map(taskRow).join('');
-  $('next-check').textContent=rows.length+'종 보관 중 · '+nextCheckSummary(next,today);
+  $('next-check').textContent=rows.length+'종 기록 · '+nextCheckSummary(next,today);
   $('next-check').hidden=!!tasks.length;
   $('first-card').querySelector('[data-command="presets"]').textContent=rows.length?'추천 구성 보기 ›':'아직 생존가방을 안 쌌어요 → 추천 구성 보기';
   if($('item-detail').open)renderDetail();
@@ -117,20 +118,28 @@ function draw(){
 }
 function options(values,current){return Object.entries(values).map(([key,value])=>`<option value="${esc(key)}" ${key===current?'selected':''}>${esc(value)}</option>`).join('');}
 function field(label,name,type,value,extra=''){return `<label class="field">${esc(label)}<input name="${name}" type="${type}" value="${esc(value??'')}" ${extra}></label>`;}
+function flashlightFields(location,required=false){
+  return '<p class="form-help">손전등을 꺼내 직접 켜 보고, 다시 둘 자리를 적어 주세요.</p>'+
+    '<label class="confirm-check"><input name="lightsUp" type="checkbox"> 이번에 직접 켜서 불빛을 확인했어요</label>'+
+    field('손전등 보관 위치','storageLocation','text',location,
+      `${required?'required ':''}maxlength="${MAX_LOCATION_LENGTH}" placeholder="현관 신발장 위에서 두 번째 칸"`);
+}
 function quickSeed(entry,people=1){
   const seed=seedFor(entry,people);
   return entry.name==='생수'?{...seed,name:'생수 500mL',unit:'병',target:2*seed.target}:seed;
 }
 function quickFields(seed){
   const draft=seed??{name:'',unit:'개',target:1,category:'other'};
+  const flashlight=draft.catalogId===FLASHLIGHT_CATALOG_ID;
   const units=['병','개','팩','장'];
   const direct=!units.includes(draft.unit);
   const nameField=field('물품 이름','name','text',draft.name,'required maxlength="80"');
   const unitFields=`<fieldset class="unit-chips"><legend>단위</legend>${[...units,'직접'].map(unit=>`<label><input type="radio" name="unitChoice" value="${unit}" ${(unit===draft.unit||(unit==='직접'&&direct))?'checked':''}>${unit}</label>`).join('')}</fieldset>
     <label class="field" id="custom-unit" ${direct?'':'hidden'}>단위 직접 입력<input name="unit" maxlength="12" value="${esc(draft.unit)}" required></label>`;
-  const quantity=field('수량','quantity','number',draft.target,'required min="0" max="9999" step="1"');
+  const quantity=field(flashlight?'가방 속 수량':'수량','quantity','number',draft.target,'required min="0" max="9999" step="1"');
   return `<div class="quick-fields" data-batch="${newId()}">
   ${seed?`<strong class="selected-item">${itemIcon(draft.category)} <span id="selected-name">${esc(draft.name)}</span></strong>`:nameField}
+  ${flashlight?flashlightFields():''}
   <div class="quantity-step"><button type="button" data-step="-1" aria-label="수량 줄이기">−</button>${quantity}<span id="step-unit">${esc(draft.unit)}</span><button type="button" data-step="1" aria-label="수량 늘리기">＋</button></div>
   ${seed?'':unitFields}
   ${expiryFields(expectsMarkedDate(draft))}
@@ -170,6 +179,9 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
     const preset=PRESETS.find(p=>p.id===id),rows=previewPreset(base.bag,id,presetToday);
     title=preset.name+' · 구성 미리보기';submit='이 구성으로 시작';
     body=`<p class="preset-dialog-lead">${preset.items.length}종 · 참고 ${preset.budget}kg</p><p id="preset-summary" role="status" aria-live="polite"></p><div class="preset-rows">${rows.map(r=>`<fieldset data-preset-row="${r.entry.id}" data-existing="${!!r.existing}" class="preset-item"><legend><label><input type="checkbox" name="include" checked> ${esc(r.entry.name)}</label> ${r.existing?'<span class="preset-existing-mark">기존 유지</span>':''}</legend><div class="preset-item-line">${field('목표 수량 ('+r.entry.unit+')','target','number',r.existing?.target??r.target,'required min="1" max="9999" step="1"')}<details class="preset-item-detail"><summary>${r.existing?'기존 기록 유지':`점검 ${esc(r.inspection)} · 수정`}</summary>${field('첫 점검 예정일 · 자동 제안, 수정 가능','inspection','date',r.existing?'':r.inspection,'required min="2000-01-01" max="2099-12-31"')}<p>${esc(r.entry.note)}</p><small>${r.existing?'기존 목표·재고·기한 유지':'제품 표시기한은 실제 제품에서 확인'}</small></details></div></fieldset>`).join('')}</div><label class="confirm-check packed-confirm"><input type="checkbox" name="packed"> 이 물품들을 실제로 모두 담았어요</label><details class="subtle-help"><summary>적용 전에 알아둘 점</summary><p>성인 1인 시작 예시입니다. 참고 무게는 실측 무게나 안전 기준이 아닙니다. 기본 적용은 목표 목록만 생성하며 실제 보유 수량은 0입니다. 위 확인을 선택하면 새 물품에만 실재고를 반영합니다.</p><p>첫 점검 예정일은 앱 관리 제안으로 제품 소비기한이 아닙니다. 실제 제품의 표시기한·보관조건은 따로 확인해야 합니다. 기존 물품의 모든 기록은 유지하며, 적용 직전 상태는 이전 저장 복원으로 되돌릴 수 있습니다.</p></details>`;
+  }else if(mode==='flashlight-check'){
+    title='우리 집 손전등, 어디에 두었나요?';submit='점검 기록 저장';
+    body=flashlightFields(item?.flashlightCheck?.location,true);
   }else if(mode==='add'){
     title='내 물품 등록';submit='생존가방에 등록';itemId=seed?.catalogId?'catalog-'+seed.catalogId:newId();
     body=(seed?.note?'<p class="picker-note">'+esc(seed.note)+'</p>':'')+quickFields(seed);
@@ -223,8 +235,19 @@ function openEditor(nextMode,id=null,bag=null,base=record,seed=null,batchId=null
 }
 function candidate(){
   const form=$('editor-form'), value=name=>form.elements.namedItem(name).value;
+  const existing=editBase.bag.items.find(item=>item.id===itemId);
+  const location=form.elements.storageLocation?.value.trim();
+  const lightsUp=form.elements.lightsUp?.checked;
+  const flashlightCheck={location,checkedAt:lightsUp?localToday():null};
   if(mode==='preset')return applyPreset(editBase.bag,presetId,[...$('editor-body').querySelectorAll('[data-preset-row]')].filter(row=>row.querySelector('[name="include"]').checked).map(row=>({catalogId:row.dataset.presetRow,target:Number(row.querySelector('[name="target"]').value),inspection:row.querySelector('[name="inspection"]').value||null})),{today:presetToday,packed:form.elements.namedItem('packed').checked});
-  if(mode==='add'||mode==='edit')return upsertItem(editBase.bag,{id:itemId,name:value('name').trim(),category:value('category'),target:Number(value('target')),unit:value('unit').trim(),orderedQuantity:editBase.bag.items.find(i=>i.id===itemId)?.orderedQuantity??0,batches:readBatches()});
+  if(mode==='flashlight-check'){
+    const item=existing??{id:'catalog-'+FLASHLIGHT_CATALOG_ID,...seedFor(flashlightEntry),orderedQuantity:0,batches:[]};
+    return upsertItem(editBase.bag,{...item,flashlightCheck});
+  }
+  if(mode==='add'||mode==='edit'){
+    return upsertItem(editBase.bag,{...existing,id:itemId,name:value('name').trim(),category:value('category'),target:Number(value('target')),unit:value('unit').trim(),
+      orderedQuantity:existing?.orderedQuantity??0,batches:readBatches(),...(location||lightsUp?{flashlightCheck}:{})});
+  }
   if(mode==='refill'){
     const markedUntil=value('markedUntil')||null;
     const batch={...newBatch(Number(value('quantity'))),packedAt:localToday(),markedUntil,dateType:markedUntil?'other':(form.elements.noExpiry.checked?'none':'unknown')};
@@ -258,6 +281,14 @@ $('editor-form').addEventListener('submit',async event=>{
   try{
     const next=candidate();record=await saveBag(next,editBase.revision);
     if(editBase.revision===0&&record.revision>0)document.dispatchEvent(new Event('bag-first-save'));
+    if(mode==='flashlight-check'){
+      editor.close();
+      const savedId=itemId??'catalog-'+FLASHLIGHT_CATALOG_ID;
+      focusNotificationItem(savedId);
+      openItemDetail(savedId);
+      message('손전등 점검 기록을 저장했어요.');
+      return;
+    }
     const copy=mode==='preset'?'목록을 만들었어요. 실제로 담은 물품은 ＋ 넣기를 누르세요.':mode==='add'?'물품을 담았어요.':mode==='clear'?'가방을 비웠어요.':'변경 내용을 기록했어요.';
     if(mode==='add' && sheet.open){
       const entry=CATALOG.find(e=>e.id===history.state?.bagPicker?.entry);
@@ -321,6 +352,10 @@ function renderDetail(){
   $('item-detail').innerHTML=itemDetails(item,status,record.bag);
   readiness();
 }
+function openItemDetail(id){
+  detailId=id;renderDetail();
+  if(!$('item-detail').open)$('item-detail').showModal();
+}
 function openSetting(key){
   $('settings-list').hidden=!!key;$('settings-back').hidden=!key;
   document.querySelectorAll('[data-setting-page]').forEach(e=>e.hidden=e.dataset.settingPage!==key);
@@ -329,8 +364,7 @@ function openSetting(key){
 document.addEventListener('click',async event=>{
   const link=event.target.closest('[data-detail],[data-edit-date]');
   if(link && !busy){
-    event.preventDefault();detailId=link.dataset.detail||link.dataset.item;renderDetail();
-    if(!$('item-detail').open)$('item-detail').showModal();
+    event.preventDefault();openItemDetail(link.dataset.detail||link.dataset.item);
     if(link.dataset.editDate)openEditor('edit-batch',detailId,null,record,null,link.dataset.editDate);
     return;
   }
@@ -450,6 +484,10 @@ if(record&&PRESETS.some(p=>p.id===requestedPreset)){
   const entry=CATALOG.find(e=>e.id===requestedCatalog),status=entryStatus(entry,record.bag);
   if(status.registered)focusNotificationItem(status.item.id);
   else openCatalogEditor(entry);
+}else if(record&&launch.get('check')==='flashlight'){
+  const {item}=entryStatus(flashlightEntry,record.bag);
+  if(item){focusNotificationItem(item.id);openItemDetail(item.id);}
+  if(!item?.flashlightCheck)openEditor('flashlight-check',item?.id);
 }
 if(record && history.state?.bagPicker)syncPicker();
 registerBagPwa(()=>busy).catch(()=>{$('pwa-status').textContent='오프라인 준비 실패 · 온라인 기록은 사용할 수 있습니다.';});

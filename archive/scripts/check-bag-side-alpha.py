@@ -156,7 +156,9 @@ def check_more_screen(page,width):
         link.click()
         assert urlsplit(page.url).path==href
         assert urlsplit(page.locator('link[rel=canonical]').get_attribute('href')).path==href
-        if index==0: expect(page.locator('main article a[download]').first).to_be_visible()
+        if index==0:
+            expect(page.locator('main article a[download]')).to_have_count(0)
+            expect(page.get_by_role('link',name='생존가방에 기록하기')).to_have_attribute('href','/bag-lab/alpha.html')
         else: expect(page.locator('main h1')).to_have_text('재난 대처')
         page.go_back()
         settings_page(page,'guide')
@@ -467,6 +469,60 @@ def check_refill_flow(browser,base):
             page.locator(f'[data-nav="{nav}"]').click()
             expect(page.locator('.site-home')).to_be_visible()
 
+def check_flashlight_flow(browser,base):
+    location='현관 신발장 위쪽 칸 <왼쪽>'
+    with browser.new_context(viewport={'width':390,'height':844}) as ctx:
+        app=ctx.new_page()
+        app.goto(base+'/knowledge/apartment-power-outage-scope-check/')
+        app.get_by_role('link',name='평소 손전등 점검 기록하기').click()
+        expect(app.locator('#editor')).to_be_visible()
+        assert stored(app)['bag']['items']==[]
+        no_overflow(app)
+        app.screenshot(path=str(REPORT/'flashlight-editor-390.png'))
+        app.get_by_label('손전등 보관 위치').fill(location)
+        app.get_by_role('button',name='점검 기록 저장').click()
+        detail=app.locator('#item-detail')
+        expect(detail).to_contain_text(location)
+        expect(detail).to_contain_text('점등 미확인')
+        expect(detail.get_by_label('현재 수량')).to_have_text('0개')
+        app.close()
+
+        app=ctx.new_page()
+        app.goto(base+'/knowledge/bag/flashlight/')
+        app.get_by_role('link',name='손전등 점검 기록하기').click()
+        detail=app.locator('#item-detail')
+        expect(detail).to_contain_text(location)
+        detail.get_by_role('button',name='점검 기록 수정').click()
+        expect(app.get_by_label('손전등 보관 위치')).to_have_value(location)
+        app.get_by_label('이번에 직접 켜서 불빛을 확인했어요').check()
+        app.get_by_role('button',name='점검 기록 저장').click()
+        expect(detail).to_contain_text('직접 켜 봄')
+        expect(detail.get_by_label('현재 수량')).to_have_text('0개')
+        app.reload()
+        expect(detail).to_contain_text('직접 켜 봄')
+        expect(detail).to_contain_text(location)
+        app.screenshot(path=str(REPORT/'flashlight-saved-390.png'))
+
+    with browser.new_context(viewport={'width':320,'height':740}) as ctx:
+        page=ctx.new_page()
+        ready(page,address(base))
+        register(page,'손전등',1,'equipment',[(1,None,'2027-01-01')])
+        original=stored(page)['bag']['items'][0]
+        page.goto(address(base)+'?check=flashlight')
+        expect(page.locator('#editor')).to_be_visible()
+        page.get_by_label('손전등 보관 위치').fill(location)
+        page.get_by_label('이번에 직접 켜서 불빛을 확인했어요').check()
+        confirm_save(page)
+        more_action(card(page,'손전등'),'edit')
+        page.get_by_label('내 목표 수량').fill('2')
+        confirm_save(page)
+        items=stored(page)['bag']['items']
+        assert len(items)==1 and items[0]['id']==original['id']
+        assert items[0]['batches']==original['batches']
+        assert items[0]['flashlightCheck']['location']==location
+        assert items[0]['flashlightCheck']['checkedAt']
+    print('PASS flashlight from both guides: position and lighting survive reopen; existing stock and dates preserved')
+
 def main():
     base=os.environ.get('BAG_LAB_BASE_URL','http://127.0.0.1:8924')
     expected=os.environ.get('BAG_LAB_EXPECTED_SHA');http=None
@@ -484,6 +540,7 @@ def main():
             browser=p.chromium.launch(**kwargs)
             try:
                 check_refill_flow(browser,base)
+                check_flashlight_flow(browser,base)
                 for width in (320,390,1280):
                     check_preset_visibility(browser,width,base)
                     run(browser,width,base)

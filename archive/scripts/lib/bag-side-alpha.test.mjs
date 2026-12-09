@@ -57,6 +57,17 @@ test('JSON backup roundtrip retains dates, types, target, order and shortages',(
   assert.deepEqual(parseBackup(backupText(start)),start);
   assert.equal(shortage(parseBackup(backupText(start)).items[0]),2);
 });
+test('flashlight check roundtrips with backed-up stock and rejects invalid locations or dates',()=>{
+  const lamp={...item(),id:'catalog-guide-43',name:'손전등',category:'equipment'};
+  const flashlightCheck={location:'현관 서랍',checkedAt:null};
+  const checked=upsertItem(emptyBag(),{...lamp,flashlightCheck});
+  assert.deepEqual(parseBackup(backupText(checked)),checked);
+  assert.deepEqual(checked.items[0].batches,lamp.batches);
+  for(const location of ['',' ','길'.repeat(121),'두 줄\n입력']){
+    assert.throws(()=>upsertItem(checked,{...lamp,flashlightCheck:{...flashlightCheck,location}}),/보관 위치/);
+  }
+  assert.throws(()=>upsertItem(checked,{...lamp,flashlightCheck:{...flashlightCheck,checkedAt:'2026-02-30'}}),/날짜/);
+});
 test('malformed/truncated JSON, wrong app, unknown versions do not validate',()=>{
   for(const raw of ['{','null','[]','{}',envelope(bag()).slice(0,-1),envelope(bag()).replace('BAG-SIDE-01','other'),envelope(bag()).replace('"formatVersion":1','"formatVersion":2')])assert.throws(()=>parseBackup(raw));
   assert.throws(()=>validateBag({...bag(),schemaVersion:2}));
