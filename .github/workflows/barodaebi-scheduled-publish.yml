@@ -1,8 +1,8 @@
 name: Barodaebi scheduled guide publish
 on:
   schedule:
-    # Daily at 09:07 KST (00:07 UTC); actual publish day is controlled by PR or queue date
-    - cron: '7 0 * * *'
+    # Daily at 09:17 KST (00:17 UTC) — staggered 10 min after barogyesan; actual publish day is controlled by PR or queue date
+    - cron: '17 0 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
