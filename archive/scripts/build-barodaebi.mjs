@@ -307,7 +307,10 @@ function relatedEntries(entry) {
 for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
   const guide = entry.guide || guides[entry.id]
   const { intro, checks, sections, sourceUrls, sourceIds, sourceCheckedAt } = guide
-  const glance = guideVisuals(guide, entry.article ? `${bagApp}?add=${entry.id}` : null)
+  const flashlightGuide = entry.id === 'K-014' || entry.id === 'guide-43'
+  const glance = flashlightGuide
+    ? guideVisuals(guide, `${bagApp}?check=flashlight`, entry.id === 'K-014' ? '평소 손전등 점검 기록하기' : '손전등 점검 기록하기')
+    : guideVisuals(guide, entry.article ? `${bagApp}?add=${entry.id}` : null)
   const checklistInGlance = guide.visuals?.some(panel => panel.type === 'checklist')
   const illustratedChecks = new Set((guide.visuals || []).filter(panel => panel.type === 'checklist')
     .flatMap(panel => panel.rows.map(row => row.check)))
