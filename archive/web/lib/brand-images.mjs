@@ -17,7 +17,7 @@ async function icon(name, size, square = false, inset = 0) {
   const canvas = createCanvas(size, size)
   const ctx = canvas.getContext('2d')
   if (inset) {
-    ctx.fillStyle = name === 'site' ? THEME.brand : THEME.accent
+    ctx.fillStyle = THEME.accent
     ctx.fillRect(0, 0, size, size)
   }
   const side = size - inset * 2
@@ -48,9 +48,7 @@ export async function writeIcons(root) {
   for (const [path, bytes] of [
     ['favicon.svg', marks.site], ['favicon.ico', await favicon()],
     ['apple-touch-icon.png', await icon('site', 180, true)],
-    ['barodaebi/home-192.png', await icon('site', 192)],
-    ['barodaebi/home-512.png', await icon('site', 512)],
-    ['barodaebi/home-maskable-512.png', await icon('site', 512, true, 52)],
+    ['barodaebi/shortcut-192.png', await icon('site', 192)],
     ['bag-lab/icons/apple-touch-icon.png', await icon('app', 180, true)],
     ['bag-lab/icons/bag-192.png', await icon('app', 192)],
     ['bag-lab/icons/bag-512.png', await icon('app', 512)],
