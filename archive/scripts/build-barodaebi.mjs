@@ -89,13 +89,29 @@ if (queue.entries.length) {
   await write('bag-lab/item-articles.mjs', 'export const itemArticles = '+JSON.stringify(map,null,2)+';\n')
 }
 await writeIcons(dist)
+await write('manifest.webmanifest', JSON.stringify({
+  id: '/',
+  name: '바로대비',
+  short_name: '바로대비',
+  lang: 'ko-KR',
+  start_url: '/',
+  scope: '/',
+  display: 'standalone',
+  theme_color: THEME.brand,
+  background_color: THEME.bg,
+  icons: [
+    {src: '/barodaebi/home-192.png', sizes: '192x192', type: 'image/png', purpose: 'any'},
+    {src: '/barodaebi/home-512.png', sizes: '512x512', type: 'image/png', purpose: 'any'},
+    {src: '/barodaebi/home-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+  ],
+}, null, 2) + '\n')
 await writeShareImages(dist, all, CATEGORIES)
 const iconNames = new Set(['file-text', ...all.filter(entry => !entry.guide).map(entry => entry.icon || 'file-text')])
 const icons = Object.fromEntries(await Promise.all([...iconNames].map(async name => {
   const svg = await readFile(new URL(`./lib/topic-icons/${name}.svg`, import.meta.url), 'utf8')
   return [name, svg.slice(svg.indexOf('<svg')).replace('<svg', '<svg aria-hidden="true" focusable="false"').replace('class="lucide ', 'class="glyph ')]
 })))
-const siteIcons = '<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
+const siteIcons = '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
 function shareMeta(path, alt) {
   const url = new URL(path, BASE_URL)
   if (url.origin !== BASE_URL) throw new Error('Share image must use the site origin')

@@ -1,6 +1,12 @@
 [
   {
     "date": "release",
+    "title": "바로대비를 홈 화면에 추가할 수 있어요.",
+    "description": "바로대비는 남색 가방 아이콘, 내 생존가방은 기존 주황색 가방 아이콘으로 구분돼요.",
+    "links": [["/", "바로대비 홈"]]
+  },
+  {
+    "date": "release",
     "title": "우리 집 손전등 점검을 기록할 수 있어요.",
     "description": "정전 글과 손전등 글에서 바로 열어, 직접 켜 봤는지와 보관 위치를 남길 수 있어요.",
     "links": [["/knowledge/apartment-power-outage-scope-check/", "정전 글"], ["/knowledge/bag/flashlight/", "손전등 글"]]
