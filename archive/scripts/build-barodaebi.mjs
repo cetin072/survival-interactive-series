@@ -95,7 +95,7 @@ const icons = Object.fromEntries(await Promise.all([...iconNames].map(async name
   const svg = await readFile(new URL(`./lib/topic-icons/${name}.svg`, import.meta.url), 'utf8')
   return [name, svg.slice(svg.indexOf('<svg')).replace('<svg', '<svg aria-hidden="true" focusable="false"').replace('class="lucide ', 'class="glyph ')]
 })))
-const siteIcons = '<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
+const siteIcons = '<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/barodaebi/shortcut-192.png">'
 function shareMeta(path, alt) {
   const url = new URL(path, BASE_URL)
   if (url.origin !== BASE_URL) throw new Error('Share image must use the site origin')
