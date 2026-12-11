@@ -1,9 +1,9 @@
 [
   {
     "date": "2026-12-11",
-    "title": "겨울 한파·수도 동파 대처 글을 추가했어요.",
-    "description": "수도계량기 보온, 수돗물 흘리기 기준, 동파 해빙 방법과 겨울 정전 대비를 공식 자료 기준으로 정리했어요.",
-    "links": [["/knowledge/winter-cold-wave-preparation/", "한파·수도 동파 대처"]]
+    "title": "수도계량기 동파 예방·대처 글을 추가했어요.",
+    "description": "계량기함 보온, 동파예보 단계별 물 흘리기, 얼었을 때와 깨졌을 때 대처, 교체 비용과 한파 난방 안전을 공식 자료 기준으로 정리했어요.",
+    "links": [["/knowledge/winter-cold-wave-preparation/", "수도계량기 동파 예방·대처"]]
   },
   {
     "date": "release",
