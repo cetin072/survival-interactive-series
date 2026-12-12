@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로대비 낭독 연습</title>
+<style>
+body{margin:0 auto;padding:5vh 6vw;max-width:940px;background:#101d25;color:#f3f5ef;font:18px/1.65 system-ui,sans-serif;word-break:keep-all}
+header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;color:#7de6cb;font-weight:bold}
+button{font:inherit;background:#223641;border:1px solid #49616e;color:inherit;padding:6px 14px;border-radius:10px;cursor:pointer}
+[aria-current=true],#timer{background:#7de6cb;color:#102827}
+h1{font-size:1.2rem;color:#a1b7c2}
+p{font-size:clamp(23px,3vw,34px);line-height:1.65;white-space:pre-line}
+details{border-top:1px solid #49616e;padding:18px 0;color:#c3d4db}
+summary{cursor:pointer}
+output{font-variant-numeric:tabular-nums}
+</style>
+<header>바로대비 / 낭독 연습 <output>0.0초</output><button id="timer">시작</button><button id="reset">초기화</button></header>
+<nav aria-label="장면"></nav>
+<main><h1></h1><p></p><details><summary>화면 지시 · 읽지 않음</summary><div></div></details></main>
+<small>← → 장면 이동 · 시간은 누적됩니다. 음성은 녹음하지 않습니다.</small>
+<script>
+const scenes = /*SCENES*/;
+const find = selector => document.querySelector(selector);
+let current = 0, elapsed = 0, start = null;
+function show(i) {
+  if (!scenes[i]) return;
+  current = i;
+  find('h1').textContent = scenes[i].title;
+  find('p').textContent = scenes[i].voice;
+  find('details div').textContent = scenes[i].screen;
+  document.querySelectorAll('nav button').forEach((b,j) => b.setAttribute('aria-current', String(j === i)));
+}
+scenes.forEach((scene,i) => {
+  const b = document.createElement('button');
+  b.textContent = i+1;
+  b.title = scene.title;
+  b.onclick = () => show(i);
+  find('nav').append(b);
+});
+document.onkeydown = e => {
+  if (e.key === 'ArrowRight') show(current+1);
+  if (e.key === 'ArrowLeft') show(current-1);
+};
+find('#timer').onclick = () => {
+  if (start === null) start = performance.now();
+  else { elapsed += performance.now()-start; start = null; }
+  find('#timer').textContent = start === null ? '계속' : '정지';
+};
+find('#reset').onclick = () => { start = null; elapsed = 0; find('#timer').textContent = '시작'; };
+setInterval(() => {
+  find('output').textContent = ((elapsed + (start === null ? 0 : performance.now()-start))/1000).toFixed(1)+'초';
+},100);
+show(Number(location.hash.slice(1))-1 || 0);
+if (!find('h1').textContent) show(0);
+</script>
+</html>
