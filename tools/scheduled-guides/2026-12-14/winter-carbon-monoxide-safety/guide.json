@@ -33,6 +33,15 @@
         ]
       },
       {
+        "type": "steps",
+        "title": "중독이 의심되면 이 순서로",
+        "rows": [
+          { "icon": "place", "text": "바로 밖으로 나가요", "from": "intro.0" },
+          { "icon": "phone", "text": "밖에서 119에 신고해요", "from": "intro.1" },
+          { "icon": "building", "text": "다시 들어가지 않아요", "from": "sections.1.2" }
+        ]
+      },
+      {
         "type": "checklist",
         "title": "겨울 전에 확인할 것",
         "rows": [{ "check": 0 }, { "check": 1 }, { "check": 2 }, { "check": 3 }]

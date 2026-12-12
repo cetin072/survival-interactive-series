@@ -33,6 +33,15 @@
         ]
       },
       {
+        "type": "flow",
+        "title": "불이 어디서 났나요?",
+        "rows": [
+          { "icon": "building", "when": "우리 집 불·계단 안전", "text": "계단으로 지상 대피", "from": "sections.1.1" },
+          { "icon": "place", "when": "다른 곳 불·연기 없음", "text": "문 닫고 기다리며 119", "status": "contact", "from": "sections.2.1" },
+          { "icon": "route", "when": "나갈 길이 막혔어요", "text": "피난시설·119 구조 요청", "status": "contact", "from": "sections.2.3" }
+        ]
+      },
+      {
         "type": "checklist",
         "title": "오늘 집에서 확인할 것",
         "rows": [{ "check": 0 }, { "check": 1 }, { "check": 2 }, { "check": 3 }]

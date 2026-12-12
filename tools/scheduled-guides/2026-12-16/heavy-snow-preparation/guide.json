@@ -60,6 +60,16 @@
         ]
       },
       {
+        "type": "flow",
+        "title": "폭설 때 이렇게 움직여요",
+        "rows": [
+          { "icon": "route", "when": "대설특보가 나왔어요", "text": "외출 미루고 대중교통", "from": "intro.0" },
+          { "icon": "phone", "when": "차가 눈에 갇혔어요", "text": "119 신고·차 안에서 대기", "status": "contact", "from": "sections.3.2" },
+          { "icon": "note", "when": "배기구가 막혔어요", "text": "시동을 켜지 않아요", "from": "sections.3.3" },
+          { "icon": "building", "when": "낡은 건물에 눈이 쌓였어요", "text": "가까이 가지 않아요", "from": "sections.1.1" }
+        ]
+      },
+      {
         "type": "checklist",
         "title": "폭설 전 확인할 것",
         "rows": [
