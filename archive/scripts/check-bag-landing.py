@@ -189,7 +189,9 @@ def guide_entry_points(browser,base):
         assert page.goto(base+path).ok
         footer=page.locator('.site-footer a')
         expect(footer.nth(0)).to_have_text('생존가방 안내')
-        expect(footer.nth(1)).to_have_text('소개')
+        expect(footer.nth(1)).to_have_text('가족 비상연락 카드')
+        expect(footer.nth(2)).to_have_text('소개')
+        expect(footer.nth(2)).to_have_attribute('href','/about/')
         menu=page.get_by_role('navigation',name='주 메뉴')
         menu.get_by_role('link',name='내 생존가방',exact=True).tap()
         page.wait_for_url(re.compile(r'/bag-lab/alpha(?:\.html)?$'))
