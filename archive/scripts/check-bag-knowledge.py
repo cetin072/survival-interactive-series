@@ -71,11 +71,12 @@ def main():
                 if width >= 760:
                     assert page.locator('.glance-facts').evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 2
             from urllib.parse import urlsplit,parse_qs
-            link=page.locator('main a[href*="add=guide-"]')
+            link=page.locator('main a.glance-record')
             assert link.count()==1,item
             destination=urlsplit(link.get_attribute('href') or '')
             assert destination.path in ('/bag-lab/alpha.html','/bag-lab/alpha'),destination
-            assert parse_qs(destination.query).get('add')==[item['id']],destination
+            expected={'check':['flashlight']} if item['id']=='guide-43' else {'add':[item['id']]}
+            assert parse_qs(destination.query)==expected,destination
             assert page.locator('a[href^="/knowledge/"]').count()>=2
             landing.overflow(page)
             if width==390:page.screenshot(path=str(report/(item['id']+'.png')),full_page=True)
@@ -122,14 +123,17 @@ def main():
             box.focus();page.keyboard.press('Space')
             expect(box).to_be_checked()
             page.locator('.glance-record').click()
-            expect(page.locator('#item-custom-light')).to_be_focused()
+            expect(page.locator('#editor-title')).to_have_text('우리 집 손전등, 어디에 두었나요?')
+            expect(page.get_by_label('손전등 보관 위치')).to_be_visible()
+            page.locator('#cancel').click()
+            expect(page.locator('#item-detail')).to_contain_text('손전등')
             assert landing.await_bag(page)==before
             with browser.new_context(locale='ko-KR',viewport={'width':width,'height':844}) as fresh:
               article=fresh.new_page()
               article.goto(torch,wait_until='networkidle')
               article.locator('.glance-record').click()
-              expect(article.locator('#editor-title')).to_have_text('내 물품 등록')
-              expect(article.locator('#editor [name="name"]')).to_have_value('손전등')
+              expect(article.locator('#editor-title')).to_have_text('우리 집 손전등, 어디에 두었나요?')
+              article.get_by_label('손전등 보관 위치').fill('현관 신발장')
               assert (landing.await_bag(article))['revision']==0
               article.locator('#submit').click()
               expect(article.locator('#editor')).not_to_be_visible()
@@ -137,7 +141,9 @@ def main():
               assert len(saved['bag']['items'])==1
               article.goto(torch,wait_until='networkidle')
               article.locator('.glance-record').click()
-              expect(article.locator('#item-catalog-guide-43')).to_be_focused()
+              expect(article.locator('#item-detail')).to_contain_text('현관 신발장')
+              assert saved['bag']['items'][0]['id']=='catalog-guide-43'
+              assert saved['bag']['items'][0]['batches']==[]
               assert landing.await_bag(article)==saved
           assert not errors,errors
           print('PASS Knowledge '+str(width)+'px: '+str(len(articles))+' standalone public articles, search/catalog/owned links, no inventory writes',flush=True)
