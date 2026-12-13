@@ -1,0 +1,88 @@
+name: Barodaebi scheduled guide publish
+on:
+  schedule:
+    # Daily at 09:17 KST (00:17 UTC) — staggered 10 min after barogyesan; actual publish day is controlled by PR or queue date
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check candidate without publishing'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'tools/scheduled-publish.mjs'
+      - 'tools/scheduled-publish.test.mjs'
+      - 'tools/scheduled-guides/**'
+      - '.github/workflows/barodaebi-scheduled-publish.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: barodaebi-scheduled-publish-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run scheduled-publish unit tests
+        run: node --test tools/scheduled-publish.test.mjs
+      - name: Validate queued guides (if any)
+        run: |
+          node --input-type=module -e "
+          import { existsSync, readdirSync, readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import { validateQueuedGuide } from './tools/scheduled-publish.mjs';
+          const root = 'tools/scheduled-guides';
+          const existing = readFileSync('archive/content/barodaebi/pillar-guides.mjs', 'utf8');
+          let count = 0;
+          if (existsSync(root)) {
+            for (const d of readdirSync(root, { withFileTypes: true })) {
+              if (!d.isDirectory() || !/^\d{4}-\d{2}-\d{2}$/.test(d.name)) continue;
+              for (const s of readdirSync(join(root, d.name), { withFileTypes: true })) {
+                const p = join(root, d.name, s.name, 'guide.json');
+                if (!s.isDirectory() || !existsSync(p)) continue;
+                const errs = validateQueuedGuide(JSON.parse(readFileSync(p, 'utf8')), existing);
+                if (errs.length) throw new Error(p + ': ' + errs.join('; '));
+                count++;
+              }
+            }
+          }
+          console.log('PASS queued guides validation · ' + count + ' pending');
+          "
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: archive/web/package-lock.json
+      - name: Install archive/web dependencies
+        if: ${{ inputs.dry_run != true }}
+        run: npm ci --prefix archive/web --no-audit --no-fund
+      - name: Publish oldest due approved PR or queued guide
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: node tools/scheduled-publish.mjs

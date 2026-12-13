@@ -2,6 +2,7 @@
 // No storage, network, recommendation quantities or automatic expiry assumptions.
 export const APP_ID = 'BAG-SIDE-01';
 export const MAX_BACKUP_BYTES = 1024 * 1024;
+export const MAX_LOCATION_LENGTH = 120;
 export const CATEGORIES = {food:'식품', water:'물', equipment:'장비', hygiene:'위생', medicine:'의약품', documents:'서류', other:'기타'};
 export const DATE_TYPES = {none:'날짜 없음', unknown:'아직 모름', consumption:'소비기한', distribution:'유통기한', use:'사용기한', other:'표시기한'};
 export const emptyBag = () => ({schemaVersion:1, sampleOnly:false, bagName:'내 생존가방', rotationLeadDays:90, items:[]});
@@ -35,8 +36,13 @@ export function validateBag(value) {
   const ids = new Set(), names = new Set();
   const uniqueId = value => { id(value); if (ids.has(value)) fail('중복된 물품·묶음 ID가 있습니다.'); ids.add(value); };
   for (const item of value.items) {
-    object(item, ['id','name','category','target','unit','orderedQuantity','batches'], '물품');
+    object(item, ['id','name','category','target','unit','orderedQuantity','batches','flashlightCheck'], '물품');
     uniqueId(item.id); text(item.name,80,'물품 이름'); text(item.unit,12,'단위');
+    if (item.flashlightCheck !== undefined) {
+      object(item.flashlightCheck, ['location','checkedAt'], '손전등 점검');
+      text(item.flashlightCheck.location,MAX_LOCATION_LENGTH,'보관 위치');
+      date(item.flashlightCheck.checkedAt);
+    }
     if (typeof item.category !== 'string' || !Object.hasOwn(CATEGORIES,item.category)) fail('물품 분류가 올바르지 않습니다.');
     const name = item.name.normalize('NFC').toLowerCase();
     if (names.has(name)) fail('같은 이름의 물품이 있습니다. 기존 물품에 묶음을 추가하세요.'); names.add(name);

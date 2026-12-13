@@ -15,15 +15,15 @@ const layouts = {
     `<div><dt>${icon(row.icon)}${esc(row.label)}</dt><dd>${esc(row.text)}</dd></div>`).join('')}</dl>`,
   steps: rows => list('steps', rows, ({ icon: name, text }) =>
     `${icon(name)}<strong>${esc(text)}</strong>`, 'ol'),
-  checklist: (rows, guide, bagUrl) => list('checks', rows, row =>
+  checklist: (rows, guide, bagUrl, bagLabel) => list('checks', rows, row =>
     `<label><input type="checkbox"><span>${esc(guide.checks[row.check])}</span></label>`) +
-    (bagUrl ? `<a class="btn primary glance-record" href="${esc(bagUrl)}">${icon('bag')}생존가방에 기록하기</a>` : ''),
+    (bagUrl ? `<a class="btn primary glance-record" href="${esc(bagUrl)}">${icon('bag')}${esc(bagLabel)}</a>` : ''),
 }
 
-export function guideVisuals(guide, bagUrl) {
+export function guideVisuals(guide, bagUrl, bagLabel = '생존가방에 기록하기') {
   if (!guide.visuals?.length) return ''
   const panels = guide.visuals.map(({ type, title, rows }) =>
-    `<section class="glance-panel" id="${type === 'checklist' ? 'checklist' : 'glance-' + type}"><h3>${esc(title)}</h3>${layouts[type](rows, guide, bagUrl)}</section>`)
+    `<section class="glance-panel" id="${type === 'checklist' ? 'checklist' : 'glance-' + type}"><h3>${esc(title)}</h3>${layouts[type](rows, guide, bagUrl, bagLabel)}</section>`)
   return `<section class="guide-glance" id="at-a-glance" aria-labelledby="glance-title">
     <div class="glance-heading"><h2 id="glance-title">한눈에 보기</h2><a href="#details">자세한 설명 ↓</a></div>
     ${panels.join('')}</section>`

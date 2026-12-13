@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-13",
+    "title": "겨울 생존가방 담요 보관법을 추가했어요.",
+    "description": "가족에게 필요한 담요를 고르고 마른 상태로 포장한 뒤 봉투가 찢어지거나 젖지 않았는지 확인해요.",
+    "links": [["/knowledge/bag/winter-blanket-dry-pack/", "겨울 생존가방 담요 챙기기"]]
+  },
+  {
+    "date": "2026-12-12",
+    "title": "재난문자 조회와 수신 설정 안내를 추가했어요.",
+    "description": "국민안전24에서 놓친 재난문자를 찾고, 아이폰과 갤럭시에서 수신 설정을 확인하는 방법을 정리했어요.",
+    "links": [["/knowledge/disaster-alerts-phone-settings/", "재난문자 다시 보는 법과 수신 설정"]]
+  },
+  {
+    "date": "2026-12-11",
+    "title": "우박 행동요령과 피해 처리 글을 추가했어요.",
+    "description": "우박이 쏟아질 때 피하는 법, 차량 보험 확인, 집·농작물 피해 신고 기한과 예보 때 준비를 공식 자료 기준으로 정리했어요.",
+    "links": [["/knowledge/hail-safety-and-damage/", "우박 행동요령과 피해 처리"]]
+  },
+  {
+    "date": "2026-12-11",
+    "title": "수도계량기 동파 예방·대처 글을 추가했어요.",
+    "description": "계량기함 보온, 동파예보 단계별 물 흘리기, 얼었을 때와 깨졌을 때 대처, 교체 비용과 한파 난방 안전을 공식 자료 기준으로 정리했어요.",
+    "links": [["/knowledge/winter-cold-wave-preparation/", "수도계량기 동파 예방·대처"]]
+  },
+  {
+    "date": "release",
+    "title": "우리 집 손전등 점검을 기록할 수 있어요.",
+    "description": "정전 글과 손전등 글에서 바로 열어, 직접 켜 봤는지와 보관 위치를 남길 수 있어요.",
+    "links": [["/knowledge/apartment-power-outage-scope-check/", "정전 글"], ["/knowledge/bag/flashlight/", "손전등 글"]]
+  },
+  {
     "date": "2026-12-08",
     "title": "생존가방 필수 준비물 체크리스트 글을 추가했어요.",
     "description": "3일분 기본 구성과 보관 위치, 6개월 점검 기준을 공식 자료 기준으로 정리했어요.",

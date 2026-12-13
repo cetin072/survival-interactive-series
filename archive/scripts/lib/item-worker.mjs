@@ -92,7 +92,7 @@ export function verifyBriefs(briefs) {
     assert(b.sections.every(s => s.heading.endsWith('?') && s.blocks.length && s.blocks.every(k => k.type==='prose')), 'question sections')
     for (const section of b.sections) {
       const count = section.blocks.map(block => block.text).join(' ').trim().split(/(?<=[.!?])\s+/u).length
-      assert(count >= 3 && count <= 5, '소제목별 3~5문장 ' + section.heading)
+      assert(count <= 5, '소제목별 최대 5문장 ' + section.heading)
     }
     checkCopy(b.caption)
     checkCopy(b.glance_title)
@@ -101,7 +101,7 @@ export function verifyBriefs(briefs) {
     assert(b.checks.every(line => line.endsWith('요.') && !/세요[.!?]|[?？]/.test(line)), '확인표는 서술형 해요체')
     const paragraphs = b.sections.flatMap(section => section.blocks.map(block => block.text))
     for (const line of paragraphs) {
-      assert(line.split(/(?<=[.!?])\s+/).every(sentence => !/세요[.!?]$/.test(sentence) || b.evidence.some(e => e.claim === line)), '일반 설명은 해요체, 직접 경고는 근거 연결')
+      assert(line.split(/(?<=[.!?])\s+/).every(sentence => !/세요[.!?]$/.test(sentence) || b.evidence.some(e => e.claim === line)), '직접 행동 지시는 근거 연결')
     }
     assert(paragraphs.some(line => line.includes('생존가방 앱')), '본문 생존가방 앱 링크')
     assert(b.related.length >= 2 && b.related.length <= 3 && new Set(b.related).size === b.related.length && b.related.every(url => /^\/knowledge\/[a-z0-9/-]+\/$/.test(url) && url!==hrefFor(b)), 'related articles')

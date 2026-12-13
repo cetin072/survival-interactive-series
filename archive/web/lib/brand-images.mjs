@@ -48,6 +48,7 @@ export async function writeIcons(root) {
   for (const [path, bytes] of [
     ['favicon.svg', marks.site], ['favicon.ico', await favicon()],
     ['apple-touch-icon.png', await icon('site', 180, true)],
+    ['barodaebi/shortcut-192.png', await icon('site', 192)],
     ['bag-lab/icons/apple-touch-icon.png', await icon('app', 180, true)],
     ['bag-lab/icons/bag-192.png', await icon('app', 192)],
     ['bag-lab/icons/bag-512.png', await icon('app', 512)],

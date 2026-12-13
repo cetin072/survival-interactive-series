@@ -2,6 +2,8 @@
 // Independently authored short labels and tips. Compare official Korean disaster advice;
 // do not copy foreign recommendations or imply these example quantities guarantee 72 hours.
 import {itemArticles} from './item-articles.mjs';
+export const FLASHLIGHT_CATALOG_ID='guide-43';
+export const isFlashlight=item=>item.id==='catalog-'+FLASHLIGHT_CATALOG_ID || item.name==='손전등' || Boolean(item.flashlightCheck);
 export const GROUPS = Object.freeze([
   {id:'documents',label:'서류·연락',help:'연락이 끊겨도 신원을 확인하고 가족과 다시 만날 준비'},
   {id:'clothing',label:'의류·보온',help:'계절과 이동 여건에 맞춰 가볍게 챙길 물품'},

@@ -1,5 +1,5 @@
 import {currentQuantity, shortage, localToday} from './logic.mjs';
-import {CATALOG, expectsMarkedDate} from './catalog.mjs';
+import {CATALOG, expectsMarkedDate, isFlashlight} from './catalog.mjs';
 import {batchStatus} from './inspection.mjs';
 import {articleForItem} from './knowledge-links.mjs';
 
@@ -54,6 +54,12 @@ export function itemDetails(item,status,bag,today=localToday()) {
     return action(item,'edit-batch',`묶음 ${i+1} · ${b.quantity}${unit} · 넣은 날 ${esc(b.packedAt??'미기록')} · 표시기한 ${esc(b.markedUntil??(b.dateType==='unknown'?'아직 모름':'없음'))} · 다음 확인 ${esc(next??'미정')} ›`,b);
   }).join('');
   return `<header class="sheet-header"><h2 id="detail-title">${esc(item.name)}</h2><button type="button" class="quiet-button" data-close-dialog>닫기</button></header>
+    ${isFlashlight(item)?`<section class="flashlight-check">
+      <h3>우리 집 손전등 점검</h3>
+      ${item.flashlightCheck?`<p><strong>보관 위치</strong> ${esc(item.flashlightCheck.location)}</p>
+      <p class="item-sub">${item.flashlightCheck.checkedAt?`직접 켜 봄 · ${esc(item.flashlightCheck.checkedAt)}`:'점등 미확인'}</p>`:''}
+      ${action(item,'flashlight-check',item.flashlightCheck?'점검 기록 수정':'손전등 점검 기록하기')}
+    </section>`:''}
     ${status?statusText(status)+checks(item,status):'<p>아직 담은 물품이 없어요.</p>'}${hint(item)}
     <div class="detail-step">${action(item,'take','−',null,!total)}<output aria-label="현재 수량">${total}${unit}</output>${action(item,'pack','＋')}</div>
     <h3>묶음별 날짜</h3><div class="batch-list">${batches}</div>

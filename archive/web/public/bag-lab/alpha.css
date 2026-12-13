@@ -410,6 +410,7 @@ footer{font-size:var(--fs-min)}
 .batch-list button {text-align:left;line-height:var(--lh-body)}
 .detail-secondary {display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-5)}
 .detail-secondary button {font-size:var(--fs-small)}
+.flashlight-check {margin-bottom:var(--sp-5);overflow-wrap:anywhere}
 .file-button {position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:var(--touch-small);border:1px solid var(--line);padding-inline:var(--sp-4);border-radius:var(--radius-control)}
 .file-button input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .file-button:focus-within {outline:2px solid var(--brand)}
