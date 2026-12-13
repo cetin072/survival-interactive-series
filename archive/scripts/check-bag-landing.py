@@ -54,7 +54,9 @@ def home(page,base,label,width):
     expect(page.get_by_role('heading',name='재난, 무엇부터 준비할까요?',exact=True)).to_be_visible()
     expect(page.get_by_role('searchbox',name='사이트 검색')).to_be_visible()
     chips=page.get_by_role('navigation',name='상황 바로가기')
-    expect(chips.get_by_role('link')).to_have_count(5)
+    expect(chips.get_by_role('link')).to_have_text([
+        '생존가방', '정전', '대피', '가족 연락', '비상용품', '비상 준비물 보기',
+    ])
     box=chips.bounding_box()
     assert box and box['y']+box['height']<=page.viewport_size['height']
     expect(page.locator('.home-bag .btn')).to_have_text('내 생존가방 열기')
@@ -187,7 +189,9 @@ def guide_entry_points(browser,base):
         assert page.goto(base+path).ok
         footer=page.locator('.site-footer a')
         expect(footer.nth(0)).to_have_text('생존가방 안내')
-        expect(footer.nth(1)).to_have_text('소개')
+        expect(footer.nth(1)).to_have_text('가족 비상연락 카드')
+        expect(footer.nth(2)).to_have_text('소개')
+        expect(footer.nth(2)).to_have_attribute('href','/about/')
         menu=page.get_by_role('navigation',name='주 메뉴')
         menu.get_by_role('link',name='내 생존가방',exact=True).tap()
         page.wait_for_url(re.compile(r'/bag-lab/alpha(?:\.html)?$'))
