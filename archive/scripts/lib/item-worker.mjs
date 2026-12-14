@@ -165,7 +165,11 @@ export function buildItems() {
     if (b.updated_at !== undefined) assert(day && date(b.updated_at) && b.updated_at >= day, '공개 후 수정일 ' + b.id)
     const entry={...b, manuscriptSha, readability:waiting ? reviewLabel(b) : undefined, href:hrefFor(b), published_at:day, updated_at:day && (b.updated_at || day), category:'bag', waiting,
       article:{sources:b.sources,internal:b.related.map(url=>({url}))}}
-    entry.guide={icon:b.icon, title:b.title, intro:[b.summary], checks:b.checks, sections:b.sections.map(s=>[s.heading,...s.blocks.map(k=>k.text)]),
+    // Show the city alongside the district only for this official checklist's attributed prose.
+    const districtClaims = new Set(b.evidence.filter(e => e.source_id === 'gangdong-survival-bag'
+      && b.sources.some(s => s.id === e.source_id && s.title.startsWith('서울특별시 강동구 · '))).map(e => e.claim))
+    const displayText = ({text}) => districtClaims.has(text) && /^강동구(?:는| )/.test(text) ? '서울시 ' + text : text
+    entry.guide={icon:b.icon, title:b.title, intro:[b.summary], checks:b.checks, sections:b.sections.map(s=>[s.heading,...s.blocks.map(displayText)]),
       sourceCheckedAt:b.source_checked_at, visuals:[
         {type:'facts',title:b.glance_title,rows:b.summary_cards.map(({title,text},i)=>({icon:['note','bag','calendar'][i],label:title,text}))},
         {type:'checklist',title:'가방에 넣기 전 확인',rows:b.checks.map((_,check)=>({check}))},
