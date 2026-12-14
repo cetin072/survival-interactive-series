@@ -1,80 +1,184 @@
 [
   {
+    "date": "2026-12-14",
+    "title": "겨울철 일산화탄소 중독, 어떻게 알아채고 막을까요 글을 추가했어요.",
+    "description": "겨울철 일산화탄소 중독 증상, 바로 할 일, 보일러·캠핑 난로 점검과 경보기 설치를 정리해요.",
+    "links": [
+      [
+        "/knowledge/winter-carbon-monoxide-safety/",
+        "겨울 일산화탄소 중독 증상과 대처법, 보일러·캠핑 난로 점검"
+      ]
+    ]
+  },
+  {
     "date": "2026-12-13",
     "title": "겨울 생존가방 담요 보관법을 추가했어요.",
     "description": "가족에게 필요한 담요를 고르고 마른 상태로 포장한 뒤 봉투가 찢어지거나 젖지 않았는지 확인해요.",
-    "links": [["/knowledge/bag/winter-blanket-dry-pack/", "겨울 생존가방 담요 챙기기"]]
+    "links": [
+      [
+        "/knowledge/bag/winter-blanket-dry-pack/",
+        "겨울 생존가방 담요 챙기기"
+      ]
+    ]
   },
   {
     "date": "2026-12-12",
     "title": "재난문자 조회와 수신 설정 안내를 추가했어요.",
     "description": "국민안전24에서 놓친 재난문자를 찾고, 아이폰과 갤럭시에서 수신 설정을 확인하는 방법을 정리했어요.",
-    "links": [["/knowledge/disaster-alerts-phone-settings/", "재난문자 다시 보는 법과 수신 설정"]]
+    "links": [
+      [
+        "/knowledge/disaster-alerts-phone-settings/",
+        "재난문자 다시 보는 법과 수신 설정"
+      ]
+    ]
   },
   {
     "date": "2026-12-11",
     "title": "우박 행동요령과 피해 처리 글을 추가했어요.",
     "description": "우박이 쏟아질 때 피하는 법, 차량 보험 확인, 집·농작물 피해 신고 기한과 예보 때 준비를 공식 자료 기준으로 정리했어요.",
-    "links": [["/knowledge/hail-safety-and-damage/", "우박 행동요령과 피해 처리"]]
+    "links": [
+      [
+        "/knowledge/hail-safety-and-damage/",
+        "우박 행동요령과 피해 처리"
+      ]
+    ]
   },
   {
     "date": "2026-12-11",
     "title": "수도계량기 동파 예방·대처 글을 추가했어요.",
     "description": "계량기함 보온, 동파예보 단계별 물 흘리기, 얼었을 때와 깨졌을 때 대처, 교체 비용과 한파 난방 안전을 공식 자료 기준으로 정리했어요.",
-    "links": [["/knowledge/winter-cold-wave-preparation/", "수도계량기 동파 예방·대처"]]
+    "links": [
+      [
+        "/knowledge/winter-cold-wave-preparation/",
+        "수도계량기 동파 예방·대처"
+      ]
+    ]
   },
   {
     "date": "release",
     "title": "우리 집 손전등 점검을 기록할 수 있어요.",
     "description": "정전 글과 손전등 글에서 바로 열어, 직접 켜 봤는지와 보관 위치를 남길 수 있어요.",
-    "links": [["/knowledge/apartment-power-outage-scope-check/", "정전 글"], ["/knowledge/bag/flashlight/", "손전등 글"]]
+    "links": [
+      [
+        "/knowledge/apartment-power-outage-scope-check/",
+        "정전 글"
+      ],
+      [
+        "/knowledge/bag/flashlight/",
+        "손전등 글"
+      ]
+    ]
   },
   {
     "date": "2026-12-08",
     "title": "생존가방 필수 준비물 체크리스트 글을 추가했어요.",
     "description": "3일분 기본 구성과 보관 위치, 6개월 점검 기준을 공식 자료 기준으로 정리했어요.",
-    "links": [["/knowledge/survival-bag-checklist/", "생존가방 필수 준비물"]]
+    "links": [
+      [
+        "/knowledge/survival-bag-checklist/",
+        "생존가방 필수 준비물"
+      ]
+    ]
   },
   {
     "date": "2026-12-07",
     "title": "재난 대처와 비상 준비물 15편을 다듬었어요.",
     "description": "목록에서 글의 내용을 미리 보고, 본문에서 필요한 점검 방법과 관련 글을 찾을 수 있어요.",
-    "links": [["/knowledge/", "재난 대처"], ["/knowledge/bag/", "비상 준비물"]]
+    "links": [
+      [
+        "/knowledge/",
+        "재난 대처"
+      ],
+      [
+        "/knowledge/bag/",
+        "비상 준비물"
+      ]
+    ]
   },
   {
     "date": "2026-12-07",
     "title": "비상용품 엑셀 다운로드를 종료했어요.",
     "description": "비상용품 점검 방법은 글에서 확인하고, 챙긴 물품은 내 생존가방에 기록할 수 있어요.",
-    "links": [["/knowledge/emergency-supplies-inventory/", "비상용품 점검 방법"], ["/bag-lab/alpha.html", "내 생존가방"]]
+    "links": [
+      [
+        "/knowledge/emergency-supplies-inventory/",
+        "비상용품 점검 방법"
+      ],
+      [
+        "/bag-lab/alpha.html",
+        "내 생존가방"
+      ]
+    ]
   },
   {
     "date": "2026-12-06",
     "title": "보조배터리 점검 글을 추가했어요.",
     "description": "생존가방에 넣기 전에 확인할 점과 안전한 보관 방법을 정리했어요.",
-    "links": [["/knowledge/bag/power-bank-safety-check/", "보조배터리 점검"]]
+    "links": [
+      [
+        "/knowledge/bag/power-bank-safety-check/",
+        "보조배터리 점검"
+      ]
+    ]
   },
   {
     "date": "release",
     "title": "메뉴 이름과 글의 이동 경로를 정리했어요.",
     "description": "재난 대처, 비상 준비물, 내 생존가방에서 필요한 글과 기록을 찾을 수 있어요.",
-    "links": [["/knowledge/", "재난 대처"], ["/knowledge/bag/", "비상 준비물"], ["/bag-lab/alpha.html", "내 생존가방"]]
+    "links": [
+      [
+        "/knowledge/",
+        "재난 대처"
+      ],
+      [
+        "/knowledge/bag/",
+        "비상 준비물"
+      ],
+      [
+        "/bag-lab/alpha.html",
+        "내 생존가방"
+      ]
+    ]
   },
   {
     "date": "2026-12-05",
     "title": "생수·우비 글에 ‘한눈에 보기’를 추가했어요.",
     "description": "준비할 양과 챙기기 전 확인할 내용을 글 앞에서 볼 수 있어요.",
-    "links": [["/knowledge/bag/bottled-water/", "생수"], ["/knowledge/bag/raincoat/", "우비"]]
+    "links": [
+      [
+        "/knowledge/bag/bottled-water/",
+        "생수"
+      ],
+      [
+        "/knowledge/bag/raincoat/",
+        "우비"
+      ]
+    ]
   },
   {
     "date": "2026-12-05",
     "title": "서류·연락처 등 대비 글 12편을 보강했어요.",
     "description": "정전 때 냉장 식품을 얼마나 보관할 수 있는지, 손전등은 언제 점검할지 등 공식 자료의 기준을 담았어요.",
-    "links": [["/knowledge/", "재난 대처"], ["/knowledge/bag/", "비상 준비물"]]
+    "links": [
+      [
+        "/knowledge/",
+        "재난 대처"
+      ],
+      [
+        "/knowledge/bag/",
+        "비상 준비물"
+      ]
+    ]
   },
   {
     "date": "2026-12-05",
     "title": "생존가방 설치와 공유가 쉬워졌어요.",
     "description": "첫 화면에서 설치 방법을 보고, 더보기에서 가족에게 사용 안내를 보낼 수 있어요.",
-    "links": [["/bag/", "생존가방 안내"]]
+    "links": [
+      [
+        "/bag/",
+        "생존가방 안내"
+      ]
+    ]
   }
 ]
