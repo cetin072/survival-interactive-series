@@ -1,0 +1,202 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-10",
+  "add": "guide-10",
+  "slug": "winter-warm-clothing-swap",
+  "title": "겨울 생존가방 보온 의류는 어떻게 바꿔 넣을까요?",
+  "summary": "생존가방에는 겹쳐 입을 얇은 옷과 따뜻한 겉옷을 넣되, 가족이 직접 입고 움직여 맞는지 확인해요. 갈아입을 마른 옷도 넣고 앱에 실제 수량과 다음 점검일을 적어 둡니다.",
+  "summary_cards": [
+    {
+      "title": "겹쳐 입을 옷",
+      "text": "내복이나 얇은 옷과 방한 겉옷을 함께 준비해 체온을 지켜요.",
+      "evidence_ids": [
+        "kdca-underwear-warmth",
+        "kdca-layered-clothes"
+      ]
+    },
+    {
+      "title": "갈아입을 마른 여벌",
+      "text": "젖은 옷은 바로 벗고 갈아입을 마른 옷을 따로 챙겨요.",
+      "evidence_ids": [
+        "kdca-spare-dry-clothes",
+        "kdca-change-dry"
+      ]
+    },
+    {
+      "title": "가족별 맞음새",
+      "text": "가족마다 옷을 입고 움직여 봐요. 물과 추위를 막는 옷인지도 확인해요.",
+      "evidence_ids": [
+        "gangdong-active-outerwear"
+      ]
+    }
+  ],
+  "checks": [
+    "가족별 얇은 옷과 방한 겉옷을 함께 입어 봐요.",
+    "갈아입을 마른 여벌이 있는지 확인해요.",
+    "생존가방 앱에 보온 의류 수량과 다음 점검일을 적어요."
+  ],
+  "sections": [
+    {
+      "heading": "겨울에는 어떤 옷으로 바꿀까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "질병관리청은 내복만 입어도 약 2.4℃의 보온효과가 있다고 설명해요."
+        },
+        {
+          "type": "prose",
+          "text": "겨울에는 내복이나 얇은 옷과 방한 겉옷을 겹쳐 입을 수 있게 바꿔요."
+        },
+        {
+          "type": "prose",
+          "text": "강동구 체크리스트는 긴 소매 상의와 긴 바지, 방한용 재킷을 생존배낭 의류로 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "이 수치는 특정 옷 한 벌의 보온 성능을 보장하지 않으므로, 실제 날씨와 개인의 추위 민감도도 함께 봐요."
+        }
+      ]
+    },
+    {
+      "heading": "가족마다 무엇을 확인할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "강동구는 의류를 활동하기 쉽고 방수·방한 기능이 있는 것으로 준비하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "가족마다 옷을 입고 팔과 다리를 움직여 옷이 끼거나 흘러내리지 않는지 살펴요."
+        },
+        {
+          "type": "prose",
+          "text": "가족별 옷은 계절이 바뀔 때 다시 입어 보고, 맞지 않으면 교체해요."
+        },
+        {
+          "type": "prose",
+          "text": "앱의 기본 수량은 등록 예시일 뿐 충분한 준비량이 아니므로 필요한 수량은 가족별로 정해요."
+        }
+      ]
+    },
+    {
+      "heading": "갈아입을 옷은 어떻게 보관할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "질병관리청은 겨울철 산행 때 갈아입을 여분의 옷을 준비하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "겨울 산행 안내에는 대피 상황마다 옷이 몇 벌 필요한지까지 나와 있지 않아요."
+        },
+        {
+          "type": "prose",
+          "text": "젖은 옷은 벗고 마른 옷으로 바로 갈아입으세요."
+        },
+        {
+          "type": "prose",
+          "text": "완전히 말린 여벌을 넣고, 가방을 열 때 옷과 안쪽에 습기가 없는지 살펴요."
+        }
+      ]
+    },
+    {
+      "heading": "겨울 옷은 언제 다시 점검할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "외출 전 체감온도 등 날씨 정보를 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "날씨가 추워지기 전 가방 옷을 실제로 입어 보고, 봄에는 다음 계절 옷으로 바꿔요."
+        },
+        {
+          "type": "prose",
+          "text": "생존가방 앱에 보온 의류 수량과 다음 점검일을 적으면, 날짜가 다가올 때 점검 목록에서 다시 볼 수 있어요."
+        },
+        {
+          "type": "prose",
+          "text": "앱의 점검일은 관리 일정이므로 옷의 안전이나 보온 성능을 보장하지 않아요."
+        }
+      ]
+    }
+  ],
+  "drafted_at": "2026-12-14",
+  "source_checked_at": "2026-12-14",
+  "sources": [
+    {
+      "id": "kdca-cold-booklet",
+      "title": "질병관리청 · 한파대비와 한랭질환 예방을 위한 건강수칙 바로알기",
+      "url": "https://www.kdca.go.kr/bbs/kdca/263/311130/download.do#page=16",
+      "note": "내복의 보온효과 수치와 겹쳐 입기, 겨울철 산행 때 갈아입을 여분의 옷을 준비하는 조건을 확인했어요.",
+      "checked_at": "2026-12-14"
+    },
+    {
+      "id": "kdca-cold-poster",
+      "title": "질병관리청 · 한파 대비 건강수칙",
+      "url": "https://www.kdca.go.kr/bbs/kdca/42/311075/download.do#page=3",
+      "note": "체감온도 확인, 얇은 옷 겹쳐 입기, 젖은 옷을 마른 옷으로 바로 갈아입는 안내를 확인했어요.",
+      "checked_at": "2026-12-14"
+    },
+    {
+      "id": "gangdong-survival-bag",
+      "title": "서울특별시 강동구 · 생존배낭 비상용품 체크리스트",
+      "url": "https://www.gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002",
+      "note": "활동하기 쉽고 방수·방한 기능이 있는 의류와 긴 소매 상의, 긴 바지, 방한용 재킷 준비를 확인했어요.",
+      "checked_at": "2026-12-14"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "kdca-underwear-warmth",
+      "source_id": "kdca-cold-booklet",
+      "claim": "질병관리청은 내복만 입어도 약 2.4℃의 보온효과가 있다고 설명해요.",
+      "quote": "내복을 입는 것만으로도 약 2.4℃의 보온효과가 발생합니다."
+    },
+    {
+      "id": "kdca-layered-clothes",
+      "source_id": "kdca-cold-poster",
+      "claim": "겨울에는 내복이나 얇은 옷과 방한 겉옷을 겹쳐 입을 수 있게 바꿔요.",
+      "quote": "얇은 옷을 여러 겹 입고 장갑·목도리·모자·마스크로 보온합니다."
+    },
+    {
+      "id": "gangdong-winter-clothes",
+      "source_id": "gangdong-survival-bag",
+      "claim": "강동구 체크리스트는 긴 소매 상의와 긴 바지, 방한용 재킷을 생존배낭 의류로 안내해요.",
+      "quote": "긴 소매 상의, 긴 바지 방한용 재킷, 우의"
+    },
+    {
+      "id": "gangdong-active-outerwear",
+      "source_id": "gangdong-survival-bag",
+      "claim": "강동구는 의류를 활동하기 쉽고 방수·방한 기능이 있는 것으로 준비하라고 안내해요.",
+      "quote": "의류는 활동하기 쉽고, 방수·방한 기능이 있는 것으로 준비합니다."
+    },
+    {
+      "id": "kdca-spare-dry-clothes",
+      "source_id": "kdca-cold-booklet",
+      "claim": "질병관리청은 겨울철 산행 때 갈아입을 여분의 옷을 준비하라고 안내해요.",
+      "quote": "땀 흡수가 잘되는 셔츠와 방한외투를 입고 갈아입을 여분의 옷과 따뜻한 음료, 열량이 높은 초콜릿 등의 간식을 준비합니다."
+    },
+    {
+      "id": "kdca-change-dry",
+      "source_id": "kdca-cold-poster",
+      "claim": "젖은 옷은 벗고 마른 옷으로 바로 갈아입으세요.",
+      "quote": "옷이나 신발이 젖으면 마른 옷이나 신발로 바로 갈아입거나 갈아 신습니다."
+    },
+    {
+      "id": "kdca-weather-check",
+      "source_id": "kdca-cold-poster",
+      "claim": "외출 전 체감온도 등 날씨 정보를 확인해요.",
+      "quote": "외출 전 체감온도 등 날씨 정보를 확인하고, 추운 날에는 야외활동을 가급적 줄입니다."
+    }
+  ],
+  "related": [
+    "/knowledge/bag/winter-blanket-dry-pack/",
+    "/knowledge/bag/raincoat/",
+    "/knowledge/bag/waterproof-document-pouch/"
+  ],
+  "icon": "shirt",
+  "caption": "얇은 옷과 방한 겉옷을 맞춰 보고 마르게 넣어요.",
+  "glance_title": "겨울 보온 의류의 겹침·건조·맞음새"
+}
