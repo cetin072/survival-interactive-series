@@ -1,8 +1,13 @@
+import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
+import { esc } from './lib/bag-item-article.mjs'
 import { illustrations } from '../content/barodaebi/illustrations.mjs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { root } from './lib/knowledge-content.mjs'
 import { buildItems, hrefFor } from './lib/item-worker.mjs'
+const { loadImage } = createRequire(new URL('../web/package.json', import.meta.url))('@napi-rs/canvas')
+const images = new Map()
 const dist=join(root,'archive/web/dist')
 const exceptions=JSON.parse(await readFile(join(root,'knowledge/automation/legacy-origin-exceptions.json')))
 async function scan(dir) {
@@ -46,14 +51,21 @@ if (!articlePaths.size) throw Error('한눈에 보기 검사 대상 글이 없�
 for (const path of articlePaths) {
   const page = await readFile(join(dist, path, 'index.html'), 'utf8')
   const slug = path.split('/').at(-2)
-  if (illustrations[slug]) {
-    const src = '/barodaebi/illustrations/' + slug + '.webp'
-    const url = page.match(/property="og:image" content="([^"]+)"/)?.[1]
-    const image = await readFile(join(dist, src))
-    if (image.toString('ascii', 8, 12) !== 'WEBP' || !url?.endsWith(src) ||
-        !page.includes(`name="twitter:image" content="${url}"`) || !page.includes(`"image":"${url}"`) ||
-        !page.includes(`class="guide-scene" src="${src}"`) || !page.includes(`alt="${illustrations[slug]}"`)) throw Error('본문·공유 이미지 불일치 · ' + path)
+  const src = '/barodaebi/illustrations/' + slug + '.webp'
+  const url = page.match(/property="og:image" content="([^"]+)"/)?.[1]
+  const image = await readFile(join(dist, src))
+  const hash = createHash('sha256').update(image).digest('hex')
+  if (images.has(hash)) throw Error('대표 그림 중복 · ' + images.get(hash) + ' · ' + path)
+  images.set(hash, path)
+  const {width, height} = await loadImage(image)
+  const scenes = [...page.matchAll(/<img class="guide-scene" [^>]+>/g)]
+  if (image.toString('ascii', 8, 12) !== 'WEBP' || width !== 1200 || height !== 675 ||
+      !url?.endsWith(src) || !page.includes(`name="twitter:image" content="${url}"`) ||
+      !page.includes(`"image":"${url}"`) || scenes.length !== 1 || !scenes[0][0].includes(`src="${src}"`) ||
+      !illustrations[slug]?.trim() || !scenes[0][0].includes(`alt="${esc(illustrations[slug])}"`)) {
+    throw Error('본문 그림·크기·대체 설명·공유 이미지 확인 · ' + path)
   }
+  if (page.includes('[object Object]') || /<d[dt]>\s*<\/d[dt]>/.test(page)) throw Error('본문 항목 확인 · ' + path)
   for (const [, id] of page.matchAll(/href="#(part-\d+)"/g)) {
     if (!page.includes(`id="${id}"`)) throw Error('본문 이동 링크 오류 · ' + path)
   }

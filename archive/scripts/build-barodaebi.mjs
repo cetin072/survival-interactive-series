@@ -94,9 +94,8 @@ await writeIcons(dist)
 await writeShareImages(dist, all, CATEGORIES)
 for (const entry of all) {
   const slug = entry.href.split('/').at(-2)
-  if (!Object.hasOwn(illustrations, slug)) {
-    if (!entry.waiting) console.warn('본문 일러스트 준비 필요 · ' + entry.href)
-    continue
+  if (!Object.hasOwn(illustrations, slug) || !illustrations[slug].trim()) {
+    throw Error('글 그림과 설명을 등록하세요 · ' + entry.href + ' · node archive/web/lib/prepare-guide-image.mjs')
   }
   entry.imageAlt = illustrations[slug]
   entry.ogImage = `/barodaebi/illustrations/${slug}.webp`
@@ -345,20 +344,24 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
     ? `<p>처음 공개일 · <time datetime="${entry.published_at}">${entry.published_at}</time></p>`
     : '<p>승인 대기 중인 원고예요.</p>'
   const sourceScope = entry.article && !entry.guide ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
-  const illustration = entry.imageAlt
-    ? `<img class="guide-scene" src="${entry.ogImage}" width="1200" height="675" loading="lazy" decoding="async" alt="${esc(entry.imageAlt)}">` : ''
+  const illustration = `<img class="guide-scene" src="${entry.ogImage}" width="1200" height="675" loading="lazy" decoding="async" alt="${esc(entry.imageAlt)}">`
   const contents = sections.length >= 3
     ? `<details class="guide-contents"><summary>필요한 내용 바로 찾기</summary><nav aria-label="본문 목차">${sections.map(([title], i) => titleLink('#part-' + (i + 1), title)).join('')}</nav></details>` : ''
-  const paragraph = text => {
+  const renderBlock = block => {
+    if (Array.isArray(block.rows)) {
+      return `<dl class="guide-cases">${block.rows.map(([label, answer]) =>
+        `<div><dt>${esc(label)}</dt><dd>${linkBagApp(answer)}</dd></div>`).join('')}</dl>`
+    }
+    const text = block
     const html = linkBagApp(text)
     const lookup = '국민안전24 재난문자 조회'
-    return entry.id === 'P-008' ? html.replace(lookup, titleLink(sources[0].url, lookup)) : html
+    return `<p>${entry.id === 'P-008' ? html.replace(lookup, titleLink(sources[0].url, lookup)) : html}</p>`
   }
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
 <section class="summary" aria-label="핵심 요약">${(guide.detailSummary ? [guide.detailSummary] : intro).map(text => `<p>${esc(text)}</p>`).join('')}</section>
 ${remainingChecks.length ? `<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${remainingChecks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul>${recordLink}</section>` : ''}
 ${contents}${illustration}
-${sections.map(([question, ...paragraphs], i) => `<section class="guide-part" id="part-${i + 1}"><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${paragraph(text)}</p>`).join('')}</section>`).join('')}
+${sections.map(([question, ...paragraphs], i) => `<section class="guide-part" id="part-${i + 1}"><h2>${esc(question)}</h2>${paragraphs.map(renderBlock).join('')}</section>`).join('')}
 ${entry.id === 'P-001' ? `<p class="actions"><a class="btn primary" href="${bagIntro}">생존가방 추천 구성 보기</a></p>` : ''}
 ${entry.id === 'K-002' ? `<p class="actions"><a class="btn outline" href="${bagApp}">생존가방에 기록하기</a></p>` : ''}
 ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
