@@ -34,3 +34,20 @@
 @media (min-width:760px) {
   .glance-facts:has(> div:nth-child(4):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.plain-guide h1 {text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.guide-scene {display:block;width:100%;height:auto;margin:1.25rem 0;border-radius:var(--radius-card)}
+.guide-contents {border-block:1px solid var(--line);color:var(--brand);font-size:var(--fs-label)}
+.guide-contents summary {cursor:pointer;padding:.7rem 0;font-weight:700}
+.guide-contents nav {display:grid;gap:0;padding-bottom:.5rem}
+.guide-contents a {min-height:44px;border-top:1px solid var(--line);padding:.5rem 0}
+.guide-contents a:hover,.glance-facts a {text-decoration:underline;text-underline-offset:.2em}
+.glance-facts>div:has(a) {position:relative}
+.glance-facts a::before {content:"";position:absolute;inset:0}
+.plain-guide .guide-part {margin-block:2rem;word-break:keep-all;overflow-wrap:anywhere}
+.plain-guide .guide-part h2 {padding-left:.65rem;border-left:4px solid var(--accent);margin-bottom:.85rem;text-wrap:balance}
+.plain-guide .guide-part p+p {margin-top:1rem}
+.plain-guide .guide-part:target h2 {color:var(--accent)}
+@media (max-width:840px) {
+  .article-shell:has(.plain-guide) .back-to-top {position:static;display:flex;width:fit-content;margin:1rem auto}
+}

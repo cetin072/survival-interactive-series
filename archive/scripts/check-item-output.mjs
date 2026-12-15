@@ -1,3 +1,4 @@
+import { illustrations } from '../content/barodaebi/illustrations.mjs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { root } from './lib/knowledge-content.mjs'
@@ -25,8 +26,14 @@ const articlePaths = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .filter(path => /^\/knowledge\/(?:bag\/)?[a-z0-9-]+\/$/.test(path) && path !== '/knowledge/bag/'))
 const publishedPaths = new Set(articlePaths)
 function articleRows(html) {
-  return [...html.matchAll(/<a class="article-row" href="([^"]+)">([\s\S]*?)<\/a>/g)]
+  const rows = [...html.matchAll(/<a class="article-row" href="([^"]+)">([\s\S]*?)<\/a>/g)]
+  for (const [, path, row] of rows) {
+    const svg = row.match(/<svg\b[^>]*>([\s\S]*?)<\/svg>/)?.[1]
+    if (!svg || !/<(?:path|circle|rect|line|polygon|polyline|ellipse)\b/.test(svg) || svg.includes('undefined')) throw Error('빈 목록 아이콘 · ' + path)
+  }
+  return rows
 }
+articleRows(await readFile(join(dist, 'index.html'), 'utf8'))
 for (const entry of entries) {
   if (!entry.related.every(path => publishedPaths.has(path))) throw Error('공개 글로만 연결 · ' + entry.id)
   articlePaths.add(hrefFor(entry))
@@ -38,10 +45,22 @@ for (const name of ['knowledge', 'knowledge/bag']) {
 if (!articlePaths.size) throw Error('한눈에 보기 검사 대상 글이 없어요')
 for (const path of articlePaths) {
   const page = await readFile(join(dist, path, 'index.html'), 'utf8')
+  const slug = path.split('/').at(-2)
+  if (illustrations[slug]) {
+    const src = '/barodaebi/illustrations/' + slug + '.webp'
+    const url = page.match(/property="og:image" content="([^"]+)"/)?.[1]
+    const image = await readFile(join(dist, src))
+    if (image.toString('ascii', 8, 12) !== 'WEBP' || !url?.endsWith(src) ||
+        !page.includes(`name="twitter:image" content="${url}"`) || !page.includes(`"image":"${url}"`) ||
+        !page.includes(`class="guide-scene" src="${src}"`) || !page.includes(`alt="${illustrations[slug]}"`)) throw Error('본문·공유 이미지 불일치 · ' + path)
+  }
+  for (const [, id] of page.matchAll(/href="#(part-\d+)"/g)) {
+    if (!page.includes(`id="${id}"`)) throw Error('본문 이동 링크 오류 · ' + path)
+  }
   const glance = page.match(/<section class="guide-glance" id="at-a-glance"[\s\S]*?(?=<h2 class="detail-heading")/)?.[0] || ''
   const facts = glance.match(/<dl class="glance-facts">([\s\S]*?)<\/dl>/)?.[1] || ''
   const checks = glance.match(/<ul class="glance-checks">([\s\S]*?)<\/ul>/)?.[1] || ''
-  const cards = [...facts.matchAll(/<dt>[\s\S]*?<\/dt><dd>[^<]+<\/dd>/g)].length
+  const cards = [...facts.replace(/<a href="[^"]+">([^<]+)<\/a>/g, '$1').matchAll(/<dt>[\s\S]*?<\/dt><dd>[^<]+<\/dd>/g)].length
   const expectedCards = path === '/knowledge/bag/flashlight/' ? 4 : 3
   if (cards !== expectedCards || /<h3>먼저 볼 내용<\/h3>/.test(glance)) throw Error('주제형 요약 카드 · ' + path)
   const labels = [...checks.matchAll(/<input type="checkbox"><span>([^<]+)<\/span>/g)]

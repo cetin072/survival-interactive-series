@@ -1,0 +1,5 @@
+<svg class="glyph" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+  <rect x="5" y="5" width="14" height="16" rx="4"/>
+  <circle cx="12" cy="10" r="1"/>
+  <path d="M9 15h6m-6 3h6M5 2 2 5m17-3 3 3"/>
+</svg>

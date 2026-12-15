@@ -1,14 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { buildItems, kstDay, roster } from './lib/item-worker.mjs'
 import {itemArticles} from '../web/public/bag-lab/item-articles.mjs'
-import { rm, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
+import { rm, readdir, mkdir, readFile, writeFile, access, copyFile } from 'node:fs/promises'
 import { writeBagShell } from './build-bag-pwa.mjs'
 import { loadKnowledge } from './lib/knowledge-content.mjs'
 import { retired, gonePage } from '../web/lib/retired-knowledge.mjs'
 import { isHouseholdBrief, publicBriefs } from './lib/knowledge-public.mjs'
 import { approvedBagArticles } from './lib/bag-item-publication.mjs'
 import { esc } from './lib/bag-item-article.mjs'
-import { icon as bagIcon } from '../web/public/bag-lab/picker-icons.mjs'
+import { icon as bagIcon, hasIcon } from '../web/public/bag-lab/picker-icons.mjs'
 import { CATALOG } from '../web/public/bag-lab/catalog.mjs'
 
 import { writeIcons, writeShareImages } from '../web/lib/brand-images.mjs'
@@ -16,6 +16,7 @@ import { homeTopics } from '../content/barodaebi/home-topics.mjs'
 import { guides } from '../content/barodaebi/household-guides.mjs'
 import { pillarGuides } from '../content/barodaebi/pillar-guides.mjs'
 import { guideVisuals } from './lib/guide-visuals.mjs'
+import { illustrations } from '../content/barodaebi/illustrations.mjs'
 import { captions } from '../content/barodaebi/list-captions.mjs'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -89,19 +90,40 @@ if (queue.entries.length) {
   await write('bag-lab/item-articles.mjs', 'export const itemArticles = '+JSON.stringify(map,null,2)+';\n')
 }
 await writeIcons(dist)
+// Preserve the existing PNG URLs for links that were shared before this change.
 await writeShareImages(dist, all, CATEGORIES)
-const iconNames = new Set(['file-text', ...all.filter(entry => !entry.guide).map(entry => entry.icon || 'file-text')])
-const icons = Object.fromEntries(await Promise.all([...iconNames].map(async name => {
+for (const entry of all) {
+  const slug = entry.href.split('/').at(-2)
+  if (!Object.hasOwn(illustrations, slug)) {
+    if (!entry.waiting) console.warn('본문 일러스트 준비 필요 · ' + entry.href)
+    continue
+  }
+  entry.imageAlt = illustrations[slug]
+  entry.ogImage = `/barodaebi/illustrations/${slug}.webp`
+  await write(entry.ogImage.slice(1), await readFile(new URL('../content' + entry.ogImage, import.meta.url)))
+}
+const iconNames = (await readdir(new URL('./lib/topic-icons/', import.meta.url)))
+  .filter(file => file.endsWith('.svg')).map(file => file.slice(0, -4))
+const icons = Object.fromEntries(await Promise.all(iconNames.map(async name => {
   const svg = await readFile(new URL(`./lib/topic-icons/${name}.svg`, import.meta.url), 'utf8')
   return [name, svg.slice(svg.indexOf('<svg')).replace('<svg', '<svg aria-hidden="true" focusable="false"').replace('class="lucide ', 'class="glyph ')]
 })))
+function articleIcon(name = 'file-text') {
+  if (Object.hasOwn(icons, name)) return icons[name]
+  if (hasIcon(name)) return bagIcon(name).replace('<svg ', '<svg class="glyph" ')
+  console.warn('알 수 없는 목록 아이콘 · 기본 아이콘 사용', name)
+  return icons['file-text']
+}
 const siteIcons = '<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/barodaebi/shortcut-192.png">'
 function shareMeta(path, alt) {
+  const height = path.startsWith('/barodaebi/illustrations/') ? 675 : 630
   const url = new URL(path, BASE_URL)
   if (url.origin !== BASE_URL) throw new Error('Share image must use the site origin')
-  return `<meta property="og:image" content="${esc(url.href)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(alt)}"><meta name="twitter:card" content="summary_large_image">`
+  return `<meta property="og:image" content="${esc(url.href)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="${height}"><meta property="og:image:alt" content="${esc(alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(url.href)}"><meta name="twitter:image:alt" content="${esc(alt)}">`
 }
-const imagesByPath = new Map(all.map(entry => [entry.href, entry.ogImage || `/barodaebi/share/${entry.id}.png`]))
+const imagesByPath = new Map(all.map(entry => [entry.href, {
+  path: entry.ogImage || `/barodaebi/share/${entry.id}.png`, alt: entry.imageAlt || entry.title,
+}]))
 const publisher = {
   '@type': 'Organization', '@id': BASE_URL + '/#organization', name: SITE_NAME, url: BASE_URL + '/',
   logo: { '@type': 'ImageObject', url: BASE_URL + '/barodaebi/brand/mark-site.svg' },
@@ -186,12 +208,13 @@ function unlinkArchive(html) {
 }
 function page({ path, title, headTitle, description, body, category = 'life', structured = '', extra = '', index = true, klass = '' }) {
   const canonical = BASE_URL + path
+  const image = imagesByPath.get(path)
   const fullTitle = headTitle || (title === SITE_NAME ? title : `${title} | ${SITE_NAME}`)
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${THEME['brand-strong']}">
 <title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}">
 <meta name="robots" content="${robots(index)}"><link rel="canonical" href="${canonical}">
-${siteIcons}${path === bagIntro ? appMeta : shareMeta(imagesByPath.get(path) || '/barodaebi/share/site.png', imagesByPath.has(path) ? title : '바로대비 · 바로 쓰는 재난 대비')}
+${siteIcons}${path === bagIntro ? appMeta : shareMeta(image?.path || '/barodaebi/share/site.png', image?.alt || '바로대비 · 바로 쓰는 재난 대비')}
 <meta property="og:site_name" content="${SITE_NAME}"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}"><meta property="og:type" content="${imagesByPath.has(path) ? 'article' : 'website'}">${css}<script defer src="/barodaebi/bag-links.js"></script>${structured || webPage(path, title, description)}${extra}
@@ -202,7 +225,7 @@ ${siteIcons}${path === bagIntro ? appMeta : shareMeta(imagesByPath.get(path) || 
 const searchBox = `<form class="site-search" action="/search/" role="search"><label for="site-query">사이트 검색</label>
 <div class="search-controls"><span class="money-shell"><input id="site-query" name="q" type="search" placeholder="예: 정전, 우비, 비상용품 점검" required></span><button class="btn primary">검색</button></div></form>`
 const heading = (id, title, href, label) => `<div class="section-title"><h2 id="${id}">${title}</h2>${href ? titleLink(href, label) : ''}</div>`
-const row = entry => `<li><a class="article-row" href="${esc(entry.href)}">${entry.guide ? bagIcon(entry.icon).replace('<svg ', '<svg class="glyph" ') : icons[entry.icon || 'file-text']}<span><strong>${esc(entry.title)}</strong><small>${esc(entry.caption || '')}</small></span><span aria-hidden="true">›</span></a></li>`
+const row = entry => `<li><a class="article-row" href="${esc(entry.href)}">${articleIcon(entry.icon)}<span><strong>${esc(entry.title)}</strong><small>${esc(entry.caption || '')}</small></span><span aria-hidden="true">›</span></a></li>`
 const rowList = entries => `<ul class="articles">${entries.map(row).join('')}</ul>`
 const chips = homeTopics.flatMap(topic => {
   const entry = all.find(article => topic.article ? article.id === topic.article : article.category === topic.category)
@@ -265,7 +288,7 @@ function articleSchemas(entry) {
     '@context': 'https://schema.org', '@type': 'Article', headline: entry.title,
     description: entry.meta_description || entry.summary, mainEntityOfPage: canonical, inLanguage: 'ko',
     datePublished: entry.published_at, dateModified: entry.updated_at,
-    publisher, image: new URL(imagesByPath.get(entry.href), BASE_URL).href,
+    publisher, image: new URL(imagesByPath.get(entry.href).path, BASE_URL).href,
     author: { '@type': 'Organization', name: SITE_NAME },
   })
 }
@@ -322,10 +345,20 @@ for (const entry of all.filter(entry => entry.guide || guides[entry.id])) {
     ? `<p>처음 공개일 · <time datetime="${entry.published_at}">${entry.published_at}</time></p>`
     : '<p>승인 대기 중인 원고예요.</p>'
   const sourceScope = entry.article && !entry.guide ? '<p>공식 자료에서 준비물 목록을 확인했어요. 제품을 고르고 보관하는 방법은 집에서 쓸 때 참고할 제안이에요.</p>' : ''
+  const illustration = entry.imageAlt
+    ? `<img class="guide-scene" src="${entry.ogImage}" width="1200" height="675" loading="lazy" decoding="async" alt="${esc(entry.imageAlt)}">` : ''
+  const contents = sections.length >= 3
+    ? `<details class="guide-contents"><summary>필요한 내용 바로 찾기</summary><nav aria-label="본문 목차">${sections.map(([title], i) => titleLink('#part-' + (i + 1), title)).join('')}</nav></details>` : ''
+  const paragraph = text => {
+    const html = linkBagApp(text)
+    const lookup = '국민안전24 재난문자 조회'
+    return entry.id === 'P-008' ? html.replace(lookup, titleLink(sources[0].url, lookup)) : html
+  }
   const content = `<article class="reader plain-guide"><h1>${esc(entry.title)}</h1>${glance ? '\n' + glance + '<h2 class="detail-heading" id="details">자세한 설명</h2>' : ''}
 <section class="summary" aria-label="핵심 요약">${(guide.detailSummary ? [guide.detailSummary] : intro).map(text => `<p>${esc(text)}</p>`).join('')}</section>
 ${remainingChecks.length ? `<section ${checklistInGlance ? '' : 'id="checklist" '}class="checklist"><h2>지금 바로 할 일</h2><ul>${remainingChecks.map(text => checklistInGlance ? `<li>${esc(text)}</li>` : `<li><label><input type="checkbox"> <span>${esc(text)}</span></label></li>`).join('')}</ul>${recordLink}</section>` : ''}
-${sections.map(([question, ...paragraphs]) => `<section><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${linkBagApp(text)}</p>`).join('')}</section>`).join('')}
+${contents}${illustration}
+${sections.map(([question, ...paragraphs], i) => `<section class="guide-part" id="part-${i + 1}"><h2>${esc(question)}</h2>${paragraphs.map(text => `<p>${paragraph(text)}</p>`).join('')}</section>`).join('')}
 ${entry.id === 'P-001' ? `<p class="actions"><a class="btn primary" href="${bagIntro}">생존가방 추천 구성 보기</a></p>` : ''}
 ${entry.id === 'K-002' ? `<p class="actions"><a class="btn outline" href="${bagApp}">생존가방에 기록하기</a></p>` : ''}
 ${entry.id === 'K-003' ? `<p class="actions"><a class="btn primary" href="${contactCard}">우리 가족 비상연락 카드 만들기</a></p>` : ''}
