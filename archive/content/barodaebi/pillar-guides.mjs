@@ -15,7 +15,7 @@ export const pillarGuides = [
     guide: {
       icon: 'phone',
       ogImage: null,
-      modified: '2026-12-12',
+      modified: '2026-12-15',
       sourceCheckedAt: '2026-12-12',
       title: '재난문자 다시 보는 법과 수신 설정',
       detailSummary: '닫아 버린 재난문자는 국민안전24에서 지역과 날짜로 다시 찾을 수 있어요. 아이폰과 갤럭시에서 긴급재난문자와 안전안내문자 수신이 켜져 있는지도 확인해 보세요.',
@@ -28,9 +28,9 @@ export const pillarGuides = [
           type: 'facts',
           title: '조회·수신 설정 바로 찾기',
           rows: [
-            { icon: 'place', label: '놓친 문자', text: '국민안전24 재난문자 조회' },
-            { icon: 'phone', label: '아이폰', text: '설정 → 알림 화면 맨 아래' },
-            { icon: 'phone', label: '갤럭시', text: '설정에서 ‘재난문자’ 검색' },
+            { icon: 'place', label: '놓친 문자', text: '국민안전24 재난문자 조회', source: 0 },
+            { icon: 'phone', label: '아이폰', text: '설정 → 알림 화면 맨 아래', section: 2 },
+            { icon: 'phone', label: '갤럭시', text: '설정에서 ‘재난문자’ 검색', section: 3 },
           ],
         },
         {
@@ -61,7 +61,7 @@ export const pillarGuides = [
       sections: [
         [
           '놓친 재난문자를 다시 보려면',
-          '아래 출처에서 국민안전24 재난문자 조회를 여세요. ‘대상지역’에서 확인할 지역을 고르고, ‘등록일’에 찾는 날짜가 포함되도록 기간을 지정한 뒤 검색하세요.',
+          '국민안전24 재난문자 조회에서 ‘대상지역’을 고르세요. ‘등록일’에 찾는 날짜가 포함되도록 기간을 지정한 뒤 검색하세요.',
           '목록에서 발송일시와 송출지역을 확인하세요. 같은 지역에 문자가 여러 건이면 발송 시각을 비교해 후속 안내가 있는지 살펴보세요.',
           '문자 내용에서 해당 장소와 안내된 행동을 확인하세요. 예를 들어 도로 통제 문자라면 시·군·구 이름에 더해 통제 구간과 시간을 살펴보세요.',
         ],
@@ -344,7 +344,7 @@ export const pillarGuides = [
     "id": "P-005",
     "slug": "winter-carbon-monoxide-safety",
     "category": "life",
-    "icon": "bulb",
+    "icon": "alarm",
     "published_at": "2026-12-14",
     "updated_at": "2026-12-14",
     "source_checked_at": "2026-12-12",
@@ -367,7 +367,7 @@ export const pillarGuides = [
       "가스 중독 대처"
     ],
     "guide": {
-      "icon": "bulb",
+      "icon": "alarm",
       "ogImage": null,
       "modified": "2026-12-14",
       "sourceCheckedAt": "2026-12-12",

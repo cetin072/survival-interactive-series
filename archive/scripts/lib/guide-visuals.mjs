@@ -11,8 +11,11 @@ const layouts = {
     <span class="glance-arrow" aria-hidden="true">→</span>
     <strong class="glance-outcome ${row.status === 'contact' ? 'is-contact' : ''}">${esc(row.text)}</strong>`),
   actions: rows => list('actions', rows, row => `${icon(row.icon)}<strong>${esc(row.text)}</strong>`),
-  facts: rows => `<dl class="glance-facts">${rows.map(row =>
-    `<div><dt>${icon(row.icon)}${esc(row.label)}</dt><dd>${esc(row.text)}</dd></div>`).join('')}</dl>`,
+  facts: (rows, guide) => `<dl class="glance-facts">${rows.map(row => {
+    const href = row.section ? '#part-' + row.section : guide.sources?.[row.source]?.url
+    const text = href ? `<a href="${esc(href)}">${esc(row.text)}</a>` : esc(row.text)
+    return `<div><dt>${icon(row.icon)}${esc(row.label)}</dt><dd>${text}</dd></div>`
+  }).join('')}</dl>`,
   steps: rows => list('steps', rows, ({ icon: name, text }) =>
     `${icon(name)}<strong>${esc(text)}</strong>`, 'ol'),
   checklist: (rows, guide, bagUrl, bagLabel) => list('checks', rows, row =>
