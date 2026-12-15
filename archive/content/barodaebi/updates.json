@@ -1,9 +1,25 @@
 [
   {
+    "date": "2026-12-16",
+    "title": "폭설이 예보되면 집과 차는 어떻게 대비할까요 글을 추가했어요.",
+    "description": "대설특보 기준, 집 주변 붕괴 위험, 내 집 앞 눈 치우기, 차량 고립 대비를 정리해요.",
+    "links": [
+      [
+        "/knowledge/heavy-snow-preparation/",
+        "폭설 대비 대설주의보 기준과 차량 고립 행동요령"
+      ]
+    ]
+  },
+  {
     "date": "2026-12-15",
     "title": "글마다 그림을 넣고 긴 설명에 목차를 달았어요.",
     "description": "재난문자 글에서 국민안전24 조회 화면과 아이폰·갤럭시 설정 설명을 바로 열 수 있어요.",
-    "links": [["/knowledge/disaster-alerts-phone-settings/", "재난문자 다시 보는 법과 수신 설정"]]
+    "links": [
+      [
+        "/knowledge/disaster-alerts-phone-settings/",
+        "재난문자 다시 보는 법과 수신 설정"
+      ]
+    ]
   },
   {
     "date": "2026-12-14",
