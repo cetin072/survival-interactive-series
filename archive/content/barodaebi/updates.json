@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-15",
+    "title": "긴 설명을 상황별로 나눠 볼 수 있어요.",
+    "description": "정전 때 식품 보관 시간, 서울 동파예보 단계, 갤럭시 재난문자 설정 등 여섯 글에서 필요한 항목을 쉽게 찾을 수 있어요.",
+    "links": [["/knowledge/apartment-power-outage-scope-check/", "정전 때 냉장고와 냉동고 확인하기"], ["/knowledge/winter-cold-wave-preparation/", "동파예보 단계별 대처 보기"]]
+  },
+  {
+    "date": "2026-12-15",
     "title": "글마다 그림을 넣고 긴 설명에 목차를 달았어요.",
     "description": "재난문자 글에서 국민안전24 조회 화면과 아이폰·갤럭시 설정 설명을 바로 열 수 있어요.",
     "links": [["/knowledge/disaster-alerts-phone-settings/", "재난문자 다시 보는 법과 수신 설정"]]
