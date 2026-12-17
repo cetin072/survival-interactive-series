@@ -26,7 +26,7 @@ def run(browser, width, height, base_url):
     if os.environ.get("BAG_LAB_BASE_URL"):
         response=page.request.get(demo_url,max_redirects=0)
         assert response.status==301
-        assert urljoin(demo_url,response.headers["location"])==base_url.rstrip("/")+"/bag-lab/alpha.html"
+        assert urljoin(demo_url,response.headers["location"])==base_url.rstrip("/")+"/bag-lab/alpha"
         page.goto(demo_url+suffix,wait_until="networkidle")
         assert urlsplit(page.url).path in ("/bag-lab/alpha","/bag-lab/alpha.html")
         assert page.locator('[data-command="add"]').first.is_enabled()

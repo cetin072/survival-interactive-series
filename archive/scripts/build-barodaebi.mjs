@@ -30,7 +30,7 @@ const aliases = JSON.parse(await readFile(new URL('../web/public/barodaebi/searc
 const { SITE_NAME, BASE_URL, DESCRIPTION, THEME, CATEGORIES, ADS_ENABLED } = config
 const date = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) ? value : undefined
 const oldOrigin = 'https://survival-diary-archive.netlify.app'
-const bagApp = '/bag-lab/alpha.html'
+const bagApp = '/bag-lab/alpha'
 const bagPath = '/knowledge/bag/'
 const bagIntro = '/bag/'
 const contactCard = '/tools/family-contact-card/'
@@ -311,7 +311,7 @@ function articleDates(sourceCheckedAt, modified) {
     .map(([key, label, value]) => `<p>${label} · <time data-date="${key}" datetime="${value}">${value}</time></p>`).join('')
 }
 
-const bagReturn = '<a class="btn outline" hidden data-bag-return href="/bag-lab/alpha.html">← 내 생존가방으로</a>';
+const bagReturn = `<a class="btn outline" hidden data-bag-return href="${bagApp}">← 내 생존가방으로</a>`;
 const backToTop = '<a class="back-to-top" href="#top" aria-label="맨 위로 이동">↑ 위로</a>';
 const linkBagApp = text => esc(text).replaceAll('생존가방 앱', `<a href="${bagApp}">생존가방 앱</a>`);
 const linksByPath = new Map(all.map(entry => [entry.href, entry]))
@@ -430,7 +430,7 @@ await write('bag-lab/alpha.html', bagAlpha.replace('</head>',
   '<script type="module" src="/bag-lab/barodaebi-metrics.js"></script></head>'))
 // The historical demo source remains available for its isolated tests.
 await rm(new URL('bag-lab/index.html', dist))
-const demoRedirect = '/bag-lab/ /bag-lab/alpha.html 301'
+const demoRedirect = `/bag-lab/ ${bagApp} 301`
 const contactFile = contactCard.slice(1) + 'index.html'
 const contactDesc = '가족의 연락 순서와 만날 곳을 한 장에 적어 이미지로 저장하거나 인쇄해요.'
 await write(contactFile, (await read(contactFile)).replace('</head>', siteIcons
@@ -504,8 +504,9 @@ for (const path of paths) await access(new URL(path.slice(1) + 'index.html', dis
 const articleLastmod = new Map(publicArticles.map(entry => [entry.href, entry.updated_at]))
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path => `  <url><loc>${BASE_URL + path}</loc>${articleLastmod.get(path) ? `<lastmod>${articleLastmod.get(path)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)
 const oldLabels = /생존 지식|생활 대비|물품 가이드/
-for (const path of [...paths, '/search/', '/404.html', bagApp]) {
+for (const path of [...paths, '/search/', '/404.html', bagApp + '.html']) {
   const html = await read(path.endsWith('/') ? path.slice(1) + 'index.html' : path.slice(1))
+  if (html.includes(`href="${bagApp}.html`)) throw Error('생존가방 앱 리디렉션 링크 · ' + path)
   const oldLabel = html.match(oldLabels)
   if (oldLabel) throw Error(`이전 메뉴 이름 · ${path} · ${oldLabel[0]}`)
 }
