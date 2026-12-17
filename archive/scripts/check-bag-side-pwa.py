@@ -1,6 +1,7 @@
 """BAG-only PWA offline/cohort/persistence gate. Synthetic data; never QA or Production writes."""
 from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
+from bag_local_http import QuietHTTP
 from threading import Thread
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,8 +11,7 @@ import importlib.util
 spec=importlib.util.spec_from_file_location('bag_alpha',Path(__file__).with_name('check-bag-side-alpha.py'))
 alpha=importlib.util.module_from_spec(spec);spec.loader.exec_module(alpha)
 ROOT=alpha.ROOT
-class Quiet(SimpleHTTPRequestHandler):
-    def log_message(self,*args): pass
+class Quiet(QuietHTTP):
     def end_headers(self):
         self.send_header('Cache-Control','no-store')
         super().end_headers()
