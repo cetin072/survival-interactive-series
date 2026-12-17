@@ -11,7 +11,7 @@ test('Landing references the current Alpha preset contract without applying inve
     assert.ok(card.includes(`<h3>${preset.name}</h3>`));
     assert.ok(card.includes(`${preset.items.length}종`));
     assert.ok(card.includes(`참고 ${preset.budget}kg`));
-    assert.ok(card.includes(`href="/bag-lab/alpha.html?preset=${preset.id}"`));
+    assert.ok(card.includes(`href="/bag-lab/alpha?preset=${preset.id}"`));
   }
   assert.deepEqual([...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match=>match[1]),['/bag-lab/pwa.mjs']);
   assert.ok(!html.includes('rel="manifest"'),'landing must not become a PWA install target');
@@ -24,7 +24,7 @@ test('Public landing is indexable while personal inventory and unapproved drafts
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
   assert.equal((html.match(/<details>/g)||[]).length,4);
   assert.doesNotMatch(html,/href="\/bag-lab\/"|<button[^>]+disabled|app-preview|result-example/);
-  assert.equal((html.match(/href="\/bag-lab\/alpha\.html"/g) || []).length, 1);
+  assert.equal((html.match(/href="\/bag-lab\/alpha"/g) || []).length, 1);
   assert.ok(html.includes('웹에서 점검 일정을 파일로 받아 휴대폰이나 PC 캘린더에 추가할 수 있어요.'));
   assert.ok(html.includes('브라우저 데이터 삭제나 기기 교체'));
   assert.ok(html.includes('https://barodaebi.pages.dev/bag/'));

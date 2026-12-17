@@ -4,7 +4,8 @@ Article links are verified on the same local build or exact preview as the BAG.
 """
 from __future__ import annotations
 from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
+from bag_local_http import QuietHTTP
 from pathlib import Path
 from threading import Thread
 from tempfile import TemporaryDirectory
@@ -14,8 +15,6 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(os.environ.get('BAG_APP_ROOT', Path(__file__).resolve().parent.parent/'web'/'public'))
 REPORT=Path(__file__).resolve().parent.parent/'reports'/'bag-side-alpha'
-class QuietHTTP(SimpleHTTPRequestHandler):
-    def log_message(self, *_args): pass
 
 from check_bag_picker import check_picker
 
@@ -158,7 +157,7 @@ def check_more_screen(page,width):
         assert urlsplit(page.locator('link[rel=canonical]').get_attribute('href')).path==href
         if index==0:
             expect(page.locator('main article a[download]')).to_have_count(0)
-            expect(page.get_by_role('link',name='생존가방에 기록하기')).to_have_attribute('href','/bag-lab/alpha.html')
+            expect(page.get_by_role('link',name='생존가방에 기록하기')).to_have_attribute('href','/bag-lab/alpha')
         else: expect(page.locator('main h1')).to_have_text('재난 대처')
         page.go_back()
         settings_page(page,'guide')

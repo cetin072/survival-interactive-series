@@ -2,7 +2,8 @@
 CI captures the real #516 before build and current build, then exact-SHA Preview.
 """
 from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
+from bag_local_http import QuietHTTP
 from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit
@@ -12,8 +13,6 @@ from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parent.parent
 REPORT=ROOT/'reports'/'bag-landing'
 
-class QuietHTTP(SimpleHTTPRequestHandler):
-    def log_message(self,*_): pass
 
 def serve(root):
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHTTP,directory=str(root)))
@@ -64,7 +63,7 @@ def home(page,base,label,width):
     expect(menu.get_by_role('link')).to_have_count(3)
     for href in ['/knowledge/','/knowledge/bag/']:
         assert menu.locator(f'a[href="{href}"]').count()==1
-    assert menu.get_by_role('link',name='내 생존가방',exact=True).get_attribute('href') in ('/bag-lab/alpha.html','/bag-lab/alpha')
+    assert menu.get_by_role('link',name='내 생존가방',exact=True).get_attribute('href') == '/bag-lab/alpha'
     assert page.locator('#static-site a[href*="view="]').count()==0
     assert page.locator('#root').count()==0
     page.screenshot(path=str(REPORT/f'{label}-home-{width}.png'),full_page=True)
@@ -111,7 +110,7 @@ def landing(browser,base,width,height,label):
     assert page.locator('.guide-intro .lead').bounding_box()['y']<height
     expect(page.locator('.guide-intro img')).to_be_visible()
     assert page.locator('.guide-intro img').evaluate('(el)=>el.complete && el.naturalWidth>0')
-    expect(page.locator('main a:is([href="/bag-lab/alpha.html"],[href="/bag-lab/alpha"])')).to_have_count(1)
+    expect(page.locator('main a[href="/bag-lab/alpha"]')).to_have_count(1)
     expect(page.locator('a[href="/bag-lab/"],.app-preview,button[disabled]')).to_have_count(0)
     overflow(page)
     for level in ['h1','h2','h3']:
@@ -136,18 +135,17 @@ def landing(browser,base,width,height,label):
     page.locator('.guide-intro .primary').focus()
     assert page.locator('.guide-intro .primary').evaluate('(el)=>getComputedStyle(el).outlineStyle')!='none'
     page=open_app(page,lambda:page.keyboard.press('Enter'),width)
-    # Netlify Pretty URLs can canonicalize alpha.html to alpha; the app is the same.
-    page.wait_for_url(lambda url:urlsplit(url).path.rstrip('/') in ('/bag-lab/alpha.html','/bag-lab/alpha'))
+    page.wait_for_url(lambda url:urlsplit(url).path.rstrip('/') == '/bag-lab/alpha')
     expect(page.locator('[data-command="add"]').first).to_be_enabled()
     assert await_bag(page)['bag']['items']==[],'landing must not apply a preset or sample inventory'
     # Round-trip a committed synthetic bag through landing and knowledge; preserve exact record.
     bag=page.evaluate("""async()=>{const {emptyBag,newBatch}=await import('/bag-lab/personal.mjs');const {saveBag}=await import('/bag-lab/storage.mjs');const b=emptyBag();b.bagName='랜딩 회귀용 가상 가방';b.items=[{id:'landing-synthetic',name:'가상 손전등',category:'equipment',unit:'개',target:2,orderedQuantity:0,batches:[{...newBatch(1),nextInspection:'2027-01-01'}]}];await saveBag(b,0);return (await import('/bag-lab/storage.mjs')).readBag()}""")
     if label=='preview':
         response=ctx.request.get(base+'/bag-lab/',max_redirects=0)
-        assert response.status==301 and urlsplit(response.headers['location']).path=='/bag-lab/alpha.html'
+        assert response.status==301 and urlsplit(response.headers['location']).path=='/bag-lab/alpha'
     else:
         root=Path(os.environ.get('BAG_LANDING_ROOT',ROOT/'web'/'dist'))
-        assert '/bag-lab/ /bag-lab/alpha.html 301' in (root/'_redirects').read_text().splitlines()
+        assert '/bag-lab/ /bag-lab/alpha 301' in (root/'_redirects').read_text().splitlines()
         assert not (root/'bag-lab'/'index.html').exists()
     page.goto(base+'/bag/');page.get_by_role('link',name='집에 둔 비상용품 기록하기').click()
     page.wait_for_url('**/knowledge/emergency-supplies-inventory/')
@@ -176,7 +174,7 @@ def landing(browser,base,width,height,label):
 def guide_entry_points(browser,base):
     ctx=browser.new_context(viewport={'width':360,'height':800},is_mobile=True,has_touch=True)
     page=ctx.new_page()
-    app='/bag-lab/alpha.html'
+    app='/bag-lab/alpha'
     article='/knowledge/apartment-power-outage-scope-check/'
 
     def open_guide(link):

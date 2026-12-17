@@ -83,7 +83,7 @@ for (const path of articlePaths) {
   }
   if (!/id="details">자세한 설명<\/h2>\s*<section class="summary"[^>]*><p>[^<]+/.test(page)) throw Error('상세 요약 누락 · ' + path)
   const body = page.split('id="details">').pop().split('<section id="sources">')[0]
-  if (!body.includes('<a href="/bag-lab/alpha.html">생존가방 앱</a>')) throw Error('본문 앱 링크 · ' + path)
+  if (!body.includes('<a href="/bag-lab/alpha">생존가방 앱</a>')) throw Error('본문 앱 링크 · ' + path)
   const related = articleRows(page.match(/<section class="related">[\s\S]*?<\/section>/)?.[0] || '').map(match => match[1])
   if (related.length < 2 || related.length > 3 || new Set(related).size !== related.length || related.some(href => href === path || !publishedPaths.has(href))) throw Error('관련 공개 글 2~3편 · ' + path)
   const published = page.match(/처음 공개일 · <time datetime="([^"]+)"/)?.[1]
