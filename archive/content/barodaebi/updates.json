@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-12-18",
+    "title": "아파트에 불이 나면 바로 나가야 할까요, 기다려야 할까요 글을 추가했어요.",
+    "description": "불이 우리 집인지 다른 곳인지에 따라 대피할지, 집 안에서 기다릴지 정리해요.",
+    "links": [
+      [
+        "/knowledge/apartment-fire-evacuation/",
+        "아파트 화재 대피 요령, 살펴서 대피와 경량칸막이 확인법"
+      ]
+    ]
+  },
+  {
     "date": "2026-12-16",
     "title": "폭설이 예보되면 집과 차는 어떻게 대비할까요 글을 추가했어요.",
     "description": "대설특보 기준, 집 주변 붕괴 위험, 내 집 앞 눈 치우기, 차량 고립 대비를 정리해요.",
@@ -14,7 +25,16 @@
     "date": "2026-12-15",
     "title": "긴 설명을 상황별로 나눠 볼 수 있어요.",
     "description": "정전 때 식품 보관 시간, 서울 동파예보 단계, 갤럭시 재난문자 설정 등 여섯 글에서 필요한 항목을 쉽게 찾을 수 있어요.",
-    "links": [["/knowledge/apartment-power-outage-scope-check/", "정전 때 냉장고와 냉동고 확인하기"], ["/knowledge/winter-cold-wave-preparation/", "동파예보 단계별 대처 보기"]]
+    "links": [
+      [
+        "/knowledge/apartment-power-outage-scope-check/",
+        "정전 때 냉장고와 냉동고 확인하기"
+      ],
+      [
+        "/knowledge/winter-cold-wave-preparation/",
+        "동파예보 단계별 대처 보기"
+      ]
+    ]
   },
   {
     "date": "2026-12-15",
