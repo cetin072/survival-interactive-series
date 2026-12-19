@@ -90,16 +90,7 @@ main 직접 수정, Draft 해제, merge, Production 범위 확대는 사용자/�
 `docs/CODEX_MODEL_POLICY.md`
 
 이 파일에서 Luna/Terra/Sol 기준을 복제하거나 별도 해석하지 않는다.
-현재 Issue 맨 위의 `Codex 권장 실행` 값을 따른다.
-
-빠른 기억용 한 줄만 유지한다:
-> **Luna = 실행이 단순 / Terra = 구현 / Sol = 설계 판단. Terra 안에서는 복잡도에 따라 Medium ↔ High.**
-
-중요:
-- 작업이 중요하다는 이유만으로 Sol을 사용하지 않는다.
-- 파일 수가 많다는 이유만으로 Sol을 사용하지 않는다.
-- 설계가 확정된 복잡 구현은 Terra + High가 우선이다.
-- 설계/상태계약 자체를 다시 결정해야 할 때 Sol + High 승급을 검토한다.
+현재 Issue에 실행값이 있으면 위 정책의 지원 환경 기준에 따라 적용한다. 별도 지정이 없으면 해당 정책의 환경별 기준을 따른다.
 
 현재 Issue #22 권장값은 Issue 본문을 따른다.
 
