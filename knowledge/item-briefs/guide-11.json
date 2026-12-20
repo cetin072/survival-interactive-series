@@ -1,0 +1,201 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-11",
+  "add": "guide-11",
+  "slug": "winter-hat-gloves-check",
+  "title": "겨울 생존가방 모자와 장갑은 어떻게 챙길까요?",
+  "summary": "체감온도를 확인해 보온 모자와 장갑을 고르고, 젖었을 때 바꿀 마른 여벌도 함께 챙겨요. 생존가방 앱에는 실제 세트 수와 다음 점검일을 적어 둡니다.",
+  "summary_cards": [
+    {
+      "title": "체감온도와 보온",
+      "text": "체감온도를 확인하고 모자와 장갑으로 머리와 손을 보온해요.",
+      "evidence_ids": [
+        "kdca-wind-chill-check",
+        "kdca-hat-gloves"
+      ]
+    },
+    {
+      "title": "손모아장갑",
+      "text": "손모아장갑은 손가락장갑보다 보온효과가 높아요.",
+      "evidence_ids": [
+        "kdca-mittens"
+      ]
+    },
+    {
+      "title": "젖음 대비 여벌",
+      "text": "물이나 땀에 젖을 수 있으면 마른 여벌을 함께 넣어요.",
+      "evidence_ids": [
+        "kdca-waterproof-gloves",
+        "kdca-dry-spare"
+      ]
+    }
+  ],
+  "checks": [
+    "가족이 각자 모자를 써 보고 장갑을 껴 봐요.",
+    "장갑과 마른 여벌에 젖거나 손상된 곳이 없는지 살펴봐요.",
+    "생존가방 앱에 모자·장갑 세트 수와 다음 점검일을 적어요."
+  ],
+  "sections": [
+    {
+      "heading": "한파 날씨에는 무엇부터 볼까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "외출 전에는 기상예보에서 체감온도를 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "체감온도가 낮으면 짧게 노출돼도 동상이 생기기 쉬워요."
+        },
+        {
+          "type": "prose",
+          "text": "질병관리청은 한파 외출 때 모자와 장갑을 착용하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "가방을 점검할 때는 그날의 예보를 보고, 가족이 각자 모자와 장갑을 꺼내 크기가 맞는지 확인합니다."
+        }
+      ]
+    },
+    {
+      "heading": "모자와 장갑은 어떤 기준으로 고를까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "모자와 목도리, 마스크로 머리와 목을 감싸요."
+        },
+        {
+          "type": "prose",
+          "text": "손모아장갑은 손가락장갑보다 보온효과가 높아요."
+        },
+        {
+          "type": "prose",
+          "text": "모자와 장갑이 머리와 손을 잘 가리고 쉽게 벗겨지지 않는지 직접 써 보고 껴 봐요. 찢어진 곳도 살펴봅니다."
+        },
+        {
+          "type": "prose",
+          "text": "손모아장갑의 보온 비교는 모든 제품의 성능이나 개인에게 맞는 정도를 보장하지 않아요."
+        }
+      ]
+    },
+    {
+      "heading": "젖음과 금속 접촉은 어떻게 대비할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "물에 젖기 쉬운 저온 작업에는 방수 기능이 더해진 장갑을 착용해요."
+        },
+        {
+          "type": "prose",
+          "text": "물이나 땀에 젖을 수 있으면 마른 여벌을 준비해요."
+        },
+        {
+          "type": "prose",
+          "text": "저온 환경에서 일할 때 영하 7℃ 이하면 맨손으로 금속 표면을 잡지 말고 반드시 장갑을 착용하세요."
+        },
+        {
+          "type": "prose",
+          "text": "이 온도는 저온 작업 수칙이며, 일상 외출의 안전 시간이나 장갑 성능 기준을 뜻하지 않아요."
+        }
+      ]
+    },
+    {
+      "heading": "언제 꺼내 보고 앱에 무엇을 적을까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "추워지기 전에 가족이 모자와 장갑을 직접 착용하고, 날씨가 바뀌면 다시 꺼내 봐요."
+        },
+        {
+          "type": "prose",
+          "text": "젖은 장갑은 말린 뒤 넣고, 마른 여벌도 함께 있는지 확인해요."
+        },
+        {
+          "type": "prose",
+          "text": "생존가방 앱에서 모자·장갑을 등록한 뒤 실제 세트 수와 다음 점검일을 적어요."
+        },
+        {
+          "type": "prose",
+          "text": "앱의 기본 수량은 등록 예시이고, 점검일은 제품의 보온 성능을 보장하지 않아요."
+        }
+      ]
+    }
+  ],
+  "drafted_at": "2026-12-15",
+  "source_checked_at": "2026-12-15",
+  "sources": [
+    {
+      "id": "kdca-cold-booklet",
+      "title": "질병관리청 · 한파대비와 한랭질환 예방을 위한 건강수칙 바로알기",
+      "url": "https://www.kdca.go.kr/bbs/kdca/263/311130/download.do#page=16",
+      "note": "모자와 장갑의 보온 기준, 손모아장갑 비교, 젖기 쉬운 저온 작업의 장갑과 여벌, 금속 접촉 안전 온도를 확인했어요.",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "id": "kdca-cold-health",
+      "title": "질병관리청 국가건강정보포털 · 겨울철 한파대비 건강수칙",
+      "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=2048",
+      "note": "외출 전 체감온도 확인과 체감온도가 낮을 때 노출된 피부의 동상 위험을 확인했어요.",
+      "checked_at": "2026-12-15"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "kdca-wind-chill-check",
+      "source_id": "kdca-cold-health",
+      "claim": "외출 전에는 기상예보에서 체감온도를 확인해요.",
+      "quote": "기상예보를 통해 우리 신체가 실제로 느끼는 체감온도(Wind Chill)를 확인합니다."
+    },
+    {
+      "id": "kdca-wind-chill-frostbite",
+      "source_id": "kdca-cold-health",
+      "claim": "체감온도가 낮으면 짧게 노출돼도 동상이 생기기 쉬워요.",
+      "quote": "우리가 느끼는 체감온도가 낮은 경우에는 단시간만 추위에 노출이 되어도 동상이 쉽게 발생될 수 있습니다."
+    },
+    {
+      "id": "kdca-hat-gloves",
+      "source_id": "kdca-cold-booklet",
+      "claim": "질병관리청은 한파 외출 때 모자와 장갑을 착용하라고 안내해요.",
+      "quote": "외출 시 보온을 위하여 옷을 여러 벌 겹쳐 입고, 모자와 목도리, 마스크, 장갑을 착용합니다."
+    },
+    {
+      "id": "kdca-head-neck",
+      "source_id": "kdca-cold-booklet",
+      "claim": "모자와 목도리, 마스크로 머리와 목을 감싸요.",
+      "quote": "모자, 목도리, 마스크로 머리와 목을 감싸도록 합니다."
+    },
+    {
+      "id": "kdca-mittens",
+      "source_id": "kdca-cold-booklet",
+      "claim": "손모아장갑은 손가락장갑보다 보온효과가 높아요.",
+      "quote": "손모아 장갑이 손가락장갑보다 보온효과가 높습니다."
+    },
+    {
+      "id": "kdca-waterproof-gloves",
+      "source_id": "kdca-cold-booklet",
+      "claim": "물에 젖기 쉬운 저온 작업에는 방수 기능이 더해진 장갑을 착용해요.",
+      "quote": "물에 젖기 쉬운 작업을 하는 경우에는 방수 기능이 추가된 장갑을 착용하세요."
+    },
+    {
+      "id": "kdca-dry-spare",
+      "source_id": "kdca-cold-booklet",
+      "claim": "물이나 땀에 젖을 수 있으면 마른 여벌을 준비해요.",
+      "quote": "물이나 땀에 젖을 수 있음을 고려하여 가능하다면 여분을 준비하세요."
+    },
+    {
+      "id": "kdca-metal-gloves",
+      "source_id": "kdca-cold-booklet",
+      "claim": "저온 환경에서 일할 때 영하 7℃ 이하면 맨손으로 금속 표면을 잡지 말고 반드시 장갑을 착용하세요.",
+      "quote": "영하 7℃ 이하에서는 맨 손으로 금속 표면을 잡지 말고 반드시 장갑을 착용하세요."
+    }
+  ],
+  "related": [
+    "/knowledge/bag/winter-warm-clothing-swap/",
+    "/knowledge/bag/winter-blanket-dry-pack/",
+    "/knowledge/bag/raincoat/"
+  ],
+  "icon": "hat-glasses",
+  "caption": "체감온도를 보고 모자와 마른 장갑을 함께 챙겨요.",
+  "glance_title": "겨울 모자·장갑의 보온·젖음·점검"
+}
