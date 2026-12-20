@@ -57,6 +57,21 @@ async function queuedFiles(id,api) {
   return items.sort((a,b)=>a.slug.localeCompare(b.slug));
 }
 
+// The human-review branch is separate from scheduled publication. Never read or
+// forward the manuscript, title, branch URL or proposed publication date.
+async function waitingBriefs(prs,site,api) {
+  const pr=prs.find(p=>p.state==='open' && p.draft===false && p.base?.ref==='main' &&
+    p.head?.ref==='knowledge-drafts' && p.head.repo?.full_name==='cetin072/'+site.repo &&
+    p.user?.login==='cetin072' && /^[0-9a-f]{40}$/.test(p.head.sha) && Number.isSafeInteger(p.number));
+  if (!pr) return 0;
+  const files=await api('pulls/'+pr.number+'/files?per_page=100');
+  if (files.length>=100) throw Error('Incomplete PR');
+  const current=await api('pulls/'+pr.number);
+  if (current.state!=='open' || current.draft!==false || current.head?.sha!==pr.head.sha ||
+      current.base?.ref!=='main' || current.changed_files!==files.length) throw Error('PR changed');
+  return files.filter(f=>f.status==='added' && /^knowledge\/item-briefs\/guide-\d+\.json$/.test(f.filename)).length;
+}
+
 async function queue(site,api,now) {
   const id=site.id;
   if (id==='boothfig') {
@@ -71,7 +86,7 @@ async function queue(site,api,now) {
   // Approved PRs have priority over files already due on the same run.
   const items=[...reviewed,...files].sort((a,b)=>a.date.localeCompare(b.date));
   const item=reviewsDue(reviewed,day(now)) || items[0];
-  if (!item) return {stock:0};
+  if (!item) return {stock:0,waiting:id==='barodaebi' ? await waitingBriefs(prs,site,api).catch(()=>null) : 0};
   if (item.file) {
     const meta=await repoFile(api,item.file,item.sha);
     if (id==='baromulryu' && (meta.published!==item.date || meta.updated!==item.date || meta.draft!==undefined || '/guide/'+meta.slug+'/'!==item.path)) throw Error('Release mismatch');
@@ -125,7 +140,21 @@ async function released(id,api) {
   }
 }
 
-async function latest(site,get,release) {
+async function latest(site,get,release,now) {
+  // The updates registry omits bag articles. Use the live feed's KST day and
+  // verify the canonical public page. Keep main deployment checks independent.
+  if (site.id==='barodaebi') {
+    const rss=await get(new URL('/rss.xml',site.home).href);
+    for (const [item] of rss.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/gi)) {
+      const url=new URL(clean(item.match(/<link>([^<]+)<\/link>/i)?.[1]));
+      if (url.origin!==new URL(site.home).origin || !url.pathname.startsWith('/knowledge/')) continue;
+      const at=day(new Date(clean(item.match(/<pubDate>([^<]+)<\/pubDate>/i)?.[1])));
+      const title=clean(item.match(/<title>([\s\S]*?)<\/title>/i)?.[1]);
+      if (!title || at>day(now)) throw Error('Unexpected live article');
+      if (release && at<release.date) break;
+      return {url:await article(site,get,url.pathname),title,at};
+    }
+  }
   if (site.id==='barogyesan' || site.id==='barodaebi') {
     const row=site.id==='barodaebi' && release || updateRow(await get(new URL('/updates/',site.home).href));
     if (row) return {url:await article(site,get,row.path),title:row.title,at:row.date};
@@ -148,7 +177,7 @@ export async function collect(site,{get,github,now=new Date()}) {
   const release=api ? released(site.id,api).catch(()=>null) : Promise.resolve();
   const [run,live,pending,merged]=await Promise.all([
     lastRun(site.id,api).catch(()=>({status:'확인 실패'})),
-    (site.id==='barodaebi' ? release : Promise.resolve()).then(row=>latest(site,get,row)).catch(()=>null),
+    (site.id==='barodaebi' ? release : Promise.resolve()).then(row=>latest(site,get,row,now)).catch(()=>null),
     api ? queue(site,api,now).catch(()=>null) : {}, release
   ]);
   const item=pending?.item;
@@ -180,5 +209,7 @@ export async function collect(site,{get,github,now=new Date()}) {
   if (!api) return result('미연동','공개 글 확인 · 예약 원천 미연동');
   if (site.id==='boothfig' && pending.stock) return result('미확정','검수된 초안 · T3 발행 시각 미확정');
   if (item) return result('예약','승인 대기열 및 최근 공개 글 확인');
+  if (pending.waiting===null) return result('확인 실패','물품 원고 승인 대기 조회 실패 · 자동 발행 예약 없음');
+  if (pending.waiting) return result('확인 필요','물품 원고 '+pending.waiting+'편 승인 대기 · 자동 발행 예약 없음');
   return result('예약 없음','최근 공개 글 확인 · 대기열 비어 있음');
 }
