@@ -26,4 +26,5 @@ export const illustrations = {
   'apartment-fire-evacuation': '창문에서 연기가 나는 아파트 앞에 도착한 소방차',
   'winter-hat-gloves-check': "가방 옆에 놓인 겨울 모자와 벙어리장갑, 투명 주머니에 따로 담은 여벌 한 세트",
   'winter-sleeping-mat-fit': "접어 둔 옷과 물병이 담긴 배낭 옆에 끈으로 묶어 둔 단열 매트",
+  'winter-sleeping-bag-label-check': "펼쳐 둔 침낭의 라벨과 지퍼를 확인하고 생존가방에 넣기 전 말리는 장면",
 }
