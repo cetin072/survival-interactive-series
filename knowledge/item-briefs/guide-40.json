@@ -1,0 +1,136 @@
+{
+  "content_type": "BRIEF",
+  "publication_policy": "HUMAN_APPROVED",
+  "id": "guide-40",
+  "add": "guide-40",
+  "slug": "winter-sleeping-mat-fit",
+  "title": "겨울 생존가방에 단열 매트가 들어갈까요?",
+  "caption": "접은 매트를 다른 짐과 함께 넣고 지퍼를 닫아 봐요.",
+  "icon": "layers",
+  "glance_title": "단열 매트를 고를 때 살펴볼 점",
+  "summary": "펼쳤을 때 몸이 닿는 면적과 접었을 때 가방에 들어가는 크기는 달라요. 물과 옷을 챙긴 가방에 매트를 넣고 직접 메 보면 들고 갈 수 있을지 판단하기 쉽습니다.",
+  "summary_cards": [
+    {
+      "title": "바닥 냉기",
+      "text": "매트는 차가운 바닥과 몸 사이에 깔아 냉기를 줄여요.",
+      "evidence_ids": [
+        "floor"
+      ]
+    },
+    {
+      "title": "매트 종류",
+      "text": "발포형과 공기 주입식 중 직접 펴고 정리하기 편한 쪽을 골라요.",
+      "evidence_ids": [
+        "type"
+      ]
+    },
+    {
+      "title": "이동할 짐",
+      "text": "다른 짐도 넣은 가방을 직접 메 보고 무리 없이 움직일 수 있는지 확인해요.",
+      "evidence_ids": [
+        "carry"
+      ]
+    }
+  ],
+  "checks": [
+    "매트를 접거나 말아 가로와 세로, 두께를 재요.",
+    "물과 옷을 넣은 가방에 매트까지 넣고 지퍼를 닫아 봐요.",
+    "가방을 메고 걸을 때 매트가 자꾸 밀리거나 걸리지 않는지 살펴봐요."
+  ],
+  "sections": [
+    {
+      "heading": "담요가 있어도 매트가 필요할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "매트는 바닥에서 올라오는 냉기를 줄이는 데 쓰입니다."
+        },
+        {
+          "type": "prose",
+          "text": "담요를 덮어도 등이 닿는 바닥이 차갑다면 매트를 추가할지 생각해 볼 만해요. 바로대비에서는 선택 물품으로 분류합니다."
+        }
+      ]
+    },
+    {
+      "heading": "어떤 매트를 고르면 좋을까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "발포 매트는 보관하기 쉽고, 공기 주입식은 바닥 냉기를 줄이는 데 도움이 돼요."
+        },
+        {
+          "type": "prose",
+          "text": "집에서 직접 펼쳐 누워 보면 어깨와 발이 매트 밖으로 나오는지 알 수 있어요. 공기를 넣는 제품이라면 공기를 뺀 뒤 다시 접는 과정까지 해 봅니다."
+        }
+      ]
+    },
+    {
+      "heading": "접은 크기는 어떻게 확인할까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "행정안전부는 각자 들고 이동할 수 있도록 생존배낭을 한 사람 분량씩 준비하라고 안내해요."
+        },
+        {
+          "type": "prose",
+          "text": "납작하게 접는 매트는 접은 두께를, 돌돌 마는 매트는 묶었을 때의 지름을 살펴봐요. 가방 안쪽이 넓어도 입구가 좁으면 넣기 어렵습니다."
+        },
+        {
+          "type": "prose",
+          "text": "평소 챙기는 물과 옷을 먼저 넣고 시험해 보면 매트가 다른 물품을 꺼내는 데 방해가 되는지도 알 수 있어요."
+        }
+      ]
+    },
+    {
+      "heading": "다음 점검을 위해 무엇을 남길까요?",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "생존가방 앱에 실제 넣은 매트 수량과 다음 점검일을 기록해요. 다음에 꺼냈을 때는 찢어진 곳이 있는지, 펴고 접는 데 문제가 없는지 살펴봅니다."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "law",
+      "title": "찾기 쉬운 생활법령정보 · 캠핑 장비 준비하기",
+      "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/697/2-1-1-12/parsed/content.view.html?v=20261126",
+      "note": "침낭과 매트리스 고르기에서 바닥 냉기와 종류별 특징을 확인했어요.",
+      "checked_at": "2026-12-20"
+    },
+    {
+      "id": "safe",
+      "title": "행정안전부 국민안전24 · 비상시 국민행동요령",
+      "url": "https://safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=stateOfEmergency&menuSn=4",
+      "note": "생존배낭을 각자 들고 이동할 수 있게 준비하는 기준을 확인했어요.",
+      "checked_at": "2026-12-20"
+    }
+  ],
+  "drafted_at": "2026-12-20",
+  "source_checked_at": "2026-12-20",
+  "evidence": [
+    {
+      "id": "floor",
+      "source_id": "law",
+      "claim": "매트는 바닥에서 올라오는 냉기를 줄이는 데 쓰입니다.",
+      "quote": "딱딱한 바닥에서 올라오는 냉기"
+    },
+    {
+      "id": "type",
+      "source_id": "law",
+      "claim": "발포 매트는 보관하기 쉽고, 공기 주입식은 바닥 냉기를 줄이는 데 도움이 돼요.",
+      "quote": "발포 매트리스는 가격이 저렴하고 보관이 쉬운 반면, 에어 매트리스는 발포 매트리스보다 상대적으로 가격이 비싸지만 바닥에서 올라오는 냉기를 효과적으로 막아주므로"
+    },
+    {
+      "id": "carry",
+      "source_id": "safe",
+      "claim": "행정안전부는 각자 들고 이동할 수 있도록 생존배낭을 한 사람 분량씩 준비하라고 안내해요.",
+      "quote": "생존배낭은 각자 들고 이동할 수 있도록 한 사람 분량씩 준비합니다."
+    }
+  ],
+  "related": [
+    "/knowledge/bag/winter-blanket-dry-pack/",
+    "/knowledge/bag/winter-hat-gloves-check/"
+  ]
+}
