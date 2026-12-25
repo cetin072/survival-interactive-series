@@ -551,7 +551,7 @@ if (config.INDEXNOW_KEY) {
 await write('barodaebi/indexnow-articles.json', JSON.stringify(articleHashes, null, 2) + '\n')
 const daumPin = config.DAUM_PIN?.replace(/^#DaumWebMasterTool:/, '')
 if (daumPin && !/^[A-Za-z\d+=/_-]+:[A-Za-z\d+=/_-]+$/.test(daumPin)) throw Error('DAUM_PIN 형식 오류')
-await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nDisallow: /search/\nSitemap: ${BASE_URL}/sitemap.xml\n`
+await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /operator\nDisallow: /bag-lab/\nSitemap: ${BASE_URL}/sitemap.xml\n`
   + (daumPin ? `\n#DaumWebMasterTool:${daumPin}\n` : ''))
 await write('llms.txt', `# ${SITE_NAME}\n\n> ${DESCRIPTION}\n\n${navSections.slice(0, 2).map(([href, name], index) => `## ${name}\n\n- [${name}](${BASE_URL + href})\n${publicArticles.filter(entry => entry.category === (index ? 'bag' : 'life')).map(entry => `- [${entry.title}](${BASE_URL + entry.href})`).join('\n')}`).join('\n\n')}\n\n## 도구\n\n- [생존가방 안내](${BASE_URL + bagIntro})\n- [가족 비상연락 카드 만들기](${BASE_URL + contactCard})\n- [내 생존가방](${BASE_URL + bagApp})\n`)
 // The Cloudflare public site keeps operator features deferred. The existing
