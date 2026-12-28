@@ -29,4 +29,7 @@ export const illustrations = {
   'gas-leak-response': "불이 꺼진 가스레인지와 배관의 중간밸브, 옆 벽에 있는 전등 스위치",
   'year-end-crowd-safety': "조명이 켜진 연말 행사장에 겨울옷을 입은 사람들이 빽빽하게 모인 모습",
   'elevator-entrapment-rescue': "승강기 안 스피커 아래에 있는 수화기 그림의 노란 비상통화 버튼",
+  'hypothermia-first-aid': "실내에서 저체온증이 의심되는 사람을 담요로 감싸고 119에 구조를 요청하는 모습",
+  'black-ice-driving-safety': "겨울철 교량에서 앞차와 안전거리를 넉넉히 두고 달리는 차량들",
+  'icy-road-fall-prevention': "장갑을 낀 어르신이 눈을 치운 보도에서 보폭을 줄여 걷는 모습",
 }
