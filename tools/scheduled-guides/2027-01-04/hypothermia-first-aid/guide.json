@@ -2,7 +2,7 @@
   "id": "P-012",
   "slug": "hypothermia-first-aid",
   "category": "life",
-  "icon": "people",
+  "icon": "phone",
   "published_at": "2027-01-04",
   "updated_at": "2027-01-04",
   "source_checked_at": "2026-12-28",
@@ -20,7 +20,7 @@
     "저체온증 보온 방법"
   ],
   "guide": {
-    "icon": "people",
+    "icon": "phone",
     "ogImage": null,
     "modified": "2027-01-04",
     "sourceCheckedAt": "2026-12-28",
